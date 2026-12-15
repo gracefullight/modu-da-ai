@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.10](https://github.com/gracefullight/modu-da-ai/compare/v0.4.9...v0.4.10) (2026-12-15)
+
+
+### 기능
+
+* 대화 검색을 답변까지 넓히고 관련도 순으로 정렬 ([8273955](https://github.com/gracefullight/modu-da-ai/commit/8273955d16dd0c0cfc613f543e71ace527d4cd34))
+
 ## [0.4.9](https://github.com/gracefullight/modu-da-ai/compare/v0.4.8...v0.4.9) (2026-12-15)
 
 
