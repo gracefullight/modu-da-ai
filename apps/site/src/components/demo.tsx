@@ -98,18 +98,18 @@ export function Demo() {
   return (
     <div ref={ref} className="relative">
       <div className="absolute inset-x-0 -inset-y-16 -z-10 bg-[radial-gradient(60%_60%_at_50%_40%,rgb(79_109_255/0.18),transparent)] blur-2xl" />
-      <div className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0a0e1a]/90 shadow-[0_40px_120px_-30px_rgb(59_130_255/0.45)] backdrop-blur">
-        <div className="order-first flex items-center gap-2 border-b border-white/5 px-4 py-3 md:order-none">
+      <div className="border-foreground/10 bg-surface/90 flex flex-col overflow-hidden rounded-2xl border shadow-[0_40px_120px_-30px_rgb(59_130_255/0.45)] backdrop-blur">
+        <div className="border-foreground/5 order-first flex items-center gap-2 border-b px-4 py-3 md:order-none">
           <div className="text-muted-foreground flex items-center gap-2 text-xs">
             <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-4 rounded" />
             모두다아이
           </div>
-          <span className="text-foreground/80 ml-auto rounded-full border border-white/10 px-2.5 py-1 text-xs">
+          <span className="text-foreground/80 border-foreground/10 ml-auto rounded-full border px-2.5 py-1 text-xs">
             예시 답변
           </span>
         </div>
 
-        <div className="flex snap-x snap-mandatory [scrollbar-width:none] gap-px overflow-x-auto bg-white/5 md:grid md:grid-cols-3 md:overflow-visible">
+        <div className="bg-foreground/5 flex snap-x snap-mandatory [scrollbar-width:none] gap-px overflow-x-auto md:grid md:grid-cols-3 md:overflow-visible">
           {services.map((s, i) => {
             const p = progress[i];
             const text = script.answers[i];
@@ -118,7 +118,7 @@ export function Demo() {
             return (
               <div
                 key={s.name}
-                className="flex min-h-48 w-[85%] shrink-0 snap-center flex-col bg-[#0a0e1a] p-4 md:min-h-64 md:w-auto"
+                className="bg-surface flex min-h-48 w-[85%] shrink-0 snap-center flex-col p-4 md:min-h-64 md:w-auto"
               >
                 <div className="mb-3 flex items-center gap-2">
                   <span
@@ -158,7 +158,7 @@ export function Demo() {
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
-                      className="text-foreground mt-3 flex items-center gap-1.5 self-start rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium"
+                      className="text-foreground border-foreground/10 bg-foreground/5 mt-3 flex items-center gap-1.5 self-start rounded-full border px-2.5 py-1 text-xs font-medium"
                     >
                       <span className="size-1.5 rounded-full" style={{ background: s.color }} />
                       가장 빠른 답변
@@ -170,8 +170,8 @@ export function Demo() {
           })}
         </div>
 
-        <div className="order-first border-b border-white/5 p-3 md:order-none md:border-t md:border-b-0">
-          <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
+        <div className="border-foreground/5 order-first border-b p-3 md:order-none md:border-t md:border-b-0">
+          <div className="border-foreground/10 bg-foreground/[0.03] flex items-center gap-3 rounded-xl border px-4 py-3">
             <span className="flex-1 truncate text-sm">
               {script.prompt.slice(0, typed)}
               {phase === "typing" && (
@@ -183,7 +183,7 @@ export function Demo() {
             </span>
             <span className="text-muted-foreground hidden text-xs sm:inline">3곳에 전송</span>
             <span
-              className={`grid size-8 place-items-center rounded-lg transition-colors ${phase === "typing" ? "text-muted-foreground bg-white/10" : "bg-foreground text-background"}`}
+              className={`grid size-8 place-items-center rounded-lg transition-colors ${phase === "typing" ? "text-muted-foreground bg-foreground/10" : "bg-foreground text-background"}`}
             >
               <ArrowUp weight="bold" />
             </span>

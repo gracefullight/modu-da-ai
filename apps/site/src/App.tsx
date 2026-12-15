@@ -37,6 +37,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { faqs } from "@/content";
+import { useDark } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { AD_INQUIRY, CONTACT, DOWNLOAD, PRIVACY, REPO, SPONSOR, STORE, services } from "@/site";
 
@@ -44,7 +45,10 @@ const HeroScene = lazy(() => import("@/components/hero-scene"));
 const Aurora = lazy(() => import("@/components/react-bits/Aurora"));
 
 const BASE = import.meta.env.BASE_URL;
-const BRAND = ["#6aa2ff", "#a78bfa", "#ffd25c", "#6aa2ff"];
+const BRAND = {
+  dark: ["#6aa2ff", "#a78bfa", "#ffd25c", "#6aa2ff"],
+  light: ["#2f5bd8", "#7c3aed", "#d97706", "#2f5bd8"],
+};
 // Until the Web Store listing is live, installing means a ZIP + developer mode, so the
 // buttons say so and point to the install steps.
 const INSTALL_LABEL = STORE ? "Chrome에 추가하기" : "설치 파일 받기";
@@ -75,7 +79,7 @@ function Nav() {
     <header className="fixed inset-x-0 top-0 z-50 px-3">
       <nav
         aria-label="주요 메뉴"
-        className="bg-background/70 mx-auto mt-3 max-w-6xl rounded-2xl border border-white/10 px-3 py-2 backdrop-blur-xl md:px-4"
+        className="bg-background/70 border-foreground/10 mx-auto mt-3 max-w-6xl rounded-2xl border px-3 py-2 backdrop-blur-xl md:px-4"
       >
         <div className="flex items-center gap-2">
           <a href="#top" className="flex items-center gap-2 rounded-lg font-semibold">
@@ -87,7 +91,7 @@ function Nav() {
               <a
                 key={href}
                 href={href}
-                className="hover:text-foreground rounded-lg px-3 py-1.5 transition-colors hover:bg-white/5"
+                className="hover:text-foreground hover:bg-foreground/5 rounded-lg px-3 py-1.5 transition-colors"
               >
                 {label}
               </a>
@@ -118,13 +122,13 @@ function Nav() {
           </div>
         </div>
         {open && (
-          <div id="mobile-menu" className="mt-2 grid border-t border-white/10 pt-2 md:hidden">
+          <div id="mobile-menu" className="border-foreground/10 mt-2 grid border-t pt-2 md:hidden">
             {links.map(([href, label]) => (
               <a
                 key={href}
                 href={href}
                 onClick={() => setOpen(false)}
-                className="text-muted-foreground hover:text-foreground rounded-lg px-2 py-2.5 text-sm hover:bg-white/5"
+                className="text-muted-foreground hover:text-foreground hover:bg-foreground/5 rounded-lg px-2 py-2.5 text-sm"
               >
                 {label}
               </a>
@@ -159,7 +163,7 @@ function InstallNote({ className }: { className?: string }) {
   return (
     <p className={cn("text-foreground/80 text-sm", className)}>
       {INSTALL_NOTE}{" "}
-      <a href="#how" className="text-[#a9b8ff] underline-offset-4 hover:underline">
+      <a href="#how" className="text-link underline-offset-4 hover:underline">
         설치 방법 보기
       </a>
     </p>
@@ -168,6 +172,7 @@ function InstallNote({ className }: { className?: string }) {
 
 function Hero() {
   const reduce = useReducedMotion() ?? false;
+  const dark = useDark();
   const narrow = useIsNarrow();
   const ref = useRef<HTMLElement>(null);
   const visible = useInView(ref, { amount: 0.05 });
@@ -177,7 +182,7 @@ function Hero() {
       id="top"
       className="relative isolate overflow-hidden pt-24 pb-12 lg:min-h-[88svh] lg:pb-0"
     >
-      <div className="absolute inset-0 -z-20 opacity-60">
+      <div className="absolute inset-0 -z-20 opacity-35 dark:opacity-60">
         {narrow ? (
           <div className="size-full bg-[radial-gradient(80%_50%_at_50%_0%,rgb(76_70_200/0.45),transparent_70%)]" />
         ) : (
@@ -199,7 +204,7 @@ function Hero() {
         <div className="order-2 text-center lg:order-1 lg:text-left">
           <Badge
             variant="outline"
-            className="text-foreground/80 mb-6 rounded-full border-white/15 bg-white/5 px-3 py-1 text-xs backdrop-blur"
+            className="text-foreground/80 border-foreground/15 bg-foreground/5 mb-6 rounded-full px-3 py-1 text-xs backdrop-blur"
           >
             '모두의 AI' 비공식 확장 프로그램
           </Badge>
@@ -217,7 +222,11 @@ function Hero() {
               trigger="load"
             />
             <span className="block">
-              <GradientText colors={BRAND} animationSpeed={6} className="!m-0 inline">
+              <GradientText
+                colors={dark ? BRAND.dark : BRAND.light}
+                animationSpeed={6}
+                className="!m-0 inline"
+              >
                 세 AI를 나란히.
               </GradientText>
             </span>
@@ -252,7 +261,7 @@ function Hero() {
               href={REPO}
               className={cn(
                 buttonVariants({ variant: "outline", size: "lg" }),
-                "h-12 rounded-xl border-white/15 bg-white/5 px-6 text-base",
+                "border-foreground/15 bg-foreground/5 h-12 rounded-xl px-6 text-base",
               )}
             >
               <GithubLogo weight="bold" className="size-5" />
@@ -269,7 +278,7 @@ function Hero() {
                 <div className="size-full rounded-full bg-[radial-gradient(circle,rgb(79_109_255/0.25),transparent_60%)]" />
               }
             >
-              <HeroScene reduced={reduce} active={visible} />
+              <HeroScene reduced={reduce} active={visible} dark={dark} />
             </Suspense>
           </div>
         </div>
@@ -314,15 +323,18 @@ function Showcase() {
     <section className="px-5 py-12 md:py-16">
       <figure ref={ref} className="mx-auto max-w-5xl [perspective:1400px]">
         <motion.div style={reduce ? undefined : { rotateX, scale }} className="origin-bottom">
-          <div className="rounded-[1.4rem] border border-white/10 bg-white/[0.03] p-2">
-            <img
-              src={`${BASE}compare-dark.jpg`}
-              alt="모두다아이에서 세 서비스의 답변을 나란히 비교하는 실제 화면"
-              className="w-full rounded-2xl"
-              width={1280}
-              height={800}
-              loading="lazy"
-            />
+          <div className="border-foreground/10 bg-foreground/[0.03] rounded-[1.4rem] border p-2">
+            <picture>
+              <source srcSet={`${BASE}compare-dark.jpg`} media="(prefers-color-scheme: dark)" />
+              <img
+                src={`${BASE}compare-light.jpg`}
+                alt="모두다아이에서 세 서비스의 답변을 나란히 비교하는 실제 화면"
+                className="w-full rounded-2xl"
+                width={1280}
+                height={800}
+                loading="lazy"
+              />
+            </picture>
           </div>
         </motion.div>
         <figcaption className="text-muted-foreground mt-4 text-center text-sm">
@@ -400,13 +412,13 @@ function Features() {
             >
               <SpotlightCard
                 spotlightColor="rgba(109,140,255,0.18)"
-                className="bg-card/70 flex h-full flex-col rounded-2xl border border-white/10 p-6"
+                className="bg-card/70 border-foreground/10 flex h-full flex-col rounded-2xl border p-6"
               >
-                <f.icon weight="duotone" className="mb-4 size-7 text-[#a9b8ff]" />
+                <f.icon weight="duotone" className="text-link mb-4 size-7" />
                 <h3 className="mb-2 text-lg font-semibold">{f.title}</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">{f.desc}</p>
                 {f.image && (
-                  <div className="relative mt-5 aspect-[16/10] overflow-hidden rounded-xl border border-white/10 bg-white md:mt-auto">
+                  <div className="border-foreground/10 relative mt-5 aspect-[16/10] overflow-hidden rounded-xl border bg-white md:mt-auto">
                     <img
                       src={`${BASE}rename.jpg`}
                       alt="이름 변경 창에 다른 서비스가 지은 제목이 제안된 화면"
@@ -466,7 +478,7 @@ function Steps() {
               transition={{ delay: i * 0.12, duration: 0.5 }}
               className="relative text-center"
             >
-              <div className="bg-card relative mx-auto mb-5 grid size-16 place-items-center rounded-2xl border border-white/10">
+              <div className="bg-card border-foreground/10 relative mx-auto mb-5 grid size-16 place-items-center rounded-2xl border">
                 <s.icon weight="duotone" className="size-8" style={{ color: services[i].hex }} />
                 <span className="bg-foreground text-background absolute -top-2 -right-2 grid size-6 place-items-center rounded-full text-xs font-bold">
                   {i + 1}
@@ -481,7 +493,7 @@ function Steps() {
                   href={s.action.href}
                   className={cn(
                     buttonVariants({ variant: "outline", size: "sm" }),
-                    "mt-4 rounded-lg border-white/15 bg-white/5",
+                    "border-foreground/15 bg-foreground/5 mt-4 rounded-lg",
                   )}
                 >
                   <DownloadSimple weight="bold" />
@@ -504,11 +516,11 @@ function Privacy() {
   ];
   return (
     <section id="privacy" className="scroll-mt-24 px-5 py-12 md:py-16">
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-white/10 bg-[linear-gradient(160deg,#0d1430,#070a14_60%)] px-6 py-12 md:px-14 md:py-16">
+      <div className="border-foreground/10 relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border bg-[linear-gradient(160deg,var(--deep-from),var(--deep-to)_60%)] px-6 py-12 md:px-14 md:py-16">
         <div className="absolute -top-40 -right-40 size-96 rounded-full bg-[#3b82ff]/15 blur-3xl" />
         <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
           <div>
-            <LockKey weight="duotone" className="mb-5 size-9 text-[#a9b8ff]" />
+            <LockKey weight="duotone" className="text-link mb-5 size-9" />
             <h2 className="text-3xl leading-tight font-bold tracking-[-0.03em] sm:text-[2.4rem]">
               <DecryptedText
                 text="대화 기록은 이 브라우저에만 저장돼요"
@@ -524,7 +536,7 @@ function Privacy() {
             </p>
             <a
               href={PRIVACY}
-              className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#a9b8ff] underline-offset-4 hover:underline"
+              className="text-link mt-6 inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
             >
               개인정보처리방침 <ArrowRight />
             </a>
@@ -533,7 +545,7 @@ function Privacy() {
             {stats.map((s) => (
               <div
                 key={s.label}
-                className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-center sm:p-6"
+                className="border-foreground/10 bg-foreground/[0.03] rounded-2xl border p-4 text-center sm:p-6"
               >
                 <p className="text-4xl font-extrabold tracking-tight tabular-nums sm:text-6xl">
                   {s.value > 0 ? <CountUp from={0} to={s.value} duration={1.2} /> : s.value}
@@ -557,7 +569,7 @@ function Faq() {
       <SectionTitle title="자주 묻는 질문" />
       <Accordion className="mx-auto max-w-3xl">
         {faqs.map((f) => (
-          <AccordionItem key={f.q} value={f.q} className="border-white/10">
+          <AccordionItem key={f.q} value={f.q} className="border-foreground/10">
             <AccordionTrigger className="py-5 text-left text-base font-semibold hover:no-underline">
               {f.q}
             </AccordionTrigger>
@@ -577,9 +589,9 @@ function DevApi() {
     <section aria-labelledby="dev-api" className="px-5 py-8 md:py-10">
       <a
         href={`${BASE}api/`}
-        className="group mx-auto flex max-w-5xl flex-col gap-5 rounded-[1.5rem] border border-white/10 bg-[linear-gradient(120deg,rgba(59,130,255,0.10),rgba(139,92,246,0.06)_55%,transparent)] px-6 py-7 transition-colors hover:border-white/25 sm:flex-row sm:items-center md:px-10"
+        className="group border-foreground/10 hover:border-foreground/25 mx-auto flex max-w-5xl flex-col gap-5 rounded-[1.5rem] border bg-[linear-gradient(120deg,rgba(59,130,255,0.10),rgba(139,92,246,0.06)_55%,transparent)] px-6 py-7 transition-colors sm:flex-row sm:items-center md:px-10"
       >
-        <TerminalWindow weight="duotone" className="size-10 shrink-0 text-[#a9b8ff]" />
+        <TerminalWindow weight="duotone" className="text-link size-10 shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="text-muted-foreground text-xs font-semibold tracking-wide">
             개발자용 · 선택 기능
@@ -592,7 +604,7 @@ function DevApi() {
             파일과 AI에게 맡길 프롬프트를 바로 복사할 수 있어요.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#a9b8ff]">
+        <span className="text-link inline-flex items-center gap-1.5 text-sm font-medium">
           설정 가이드
           <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
         </span>
@@ -605,10 +617,10 @@ function DevApi() {
 function Ad() {
   return (
     <section aria-label="광고" className="px-5 py-8 md:py-10">
-      <div className="mx-auto flex max-w-5xl flex-col gap-5 rounded-[1.5rem] border border-dashed border-white/20 bg-white/[0.02] px-6 py-7 sm:flex-row sm:items-center md:px-10">
+      <div className="border-foreground/20 bg-foreground/[0.02] mx-auto flex max-w-5xl flex-col gap-5 rounded-[1.5rem] border border-dashed px-6 py-7 sm:flex-row sm:items-center md:px-10">
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 text-lg font-semibold">
-            <Badge variant="outline" className="border-white/25 text-[11px]">
+            <Badge variant="outline" className="border-foreground/25 text-[11px]">
               광고
             </Badge>
             이 자리에 광고를 실어 보세요
@@ -624,13 +636,19 @@ function Ad() {
         <div className="flex flex-wrap gap-2">
           <a
             href={SPONSOR}
-            className={cn(buttonVariants({ variant: "outline" }), "border-white/15 bg-white/5")}
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "border-foreground/15 bg-foreground/5",
+            )}
           >
             <Heart weight="fill" className="text-pink-400" /> 후원하기
           </a>
           <a
             href={AD_INQUIRY}
-            className={cn(buttonVariants({ variant: "outline" }), "border-white/15 bg-white/5")}
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "border-foreground/15 bg-foreground/5",
+            )}
           >
             <EnvelopeSimple weight="bold" /> 메일 문의
           </a>
@@ -643,7 +661,7 @@ function Ad() {
 function Cta() {
   return (
     <section className="px-5 pt-8 pb-20">
-      <div className="relative isolate mx-auto max-w-5xl overflow-hidden rounded-[2rem] border border-white/10 px-6 py-16 text-center md:py-20">
+      <div className="border-foreground/10 relative isolate mx-auto max-w-5xl overflow-hidden rounded-[2rem] border px-6 py-16 text-center md:py-20">
         <div className="absolute inset-0 -z-10 bg-[conic-gradient(from_200deg_at_50%_120%,#2f5bd8,#8b5cf6,#ffc21a,#2f5bd8)] opacity-25 blur-2xl" />
         <div className="bg-background/40 absolute inset-0 -z-10" />
         <img src={`${BASE}favicon.svg`} alt="" className="mx-auto mb-6 size-14 rounded-2xl" />

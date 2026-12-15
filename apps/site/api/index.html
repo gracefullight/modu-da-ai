@@ -1,7 +1,16 @@
 <!doctype html>
-<html lang="ko" class="dark">
+<html lang="ko">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Follow the OS theme before the first paint, and whenever it changes.
+      (() => {
+        const q = matchMedia("(prefers-color-scheme: dark)");
+        const apply = () => document.documentElement.classList.toggle("dark", q.matches);
+        apply();
+        q.addEventListener("change", apply);
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>OpenAI 호환 API 설정 가이드 · 모두다아이</title>
     <meta name="description" content="모두다아이 로컬 API로 이음큐브·에이닷올·톡톡박사를 OpenCode, Qwen Code 같은 OpenAI 호환 클라이언트에 연결하는 방법. 설정 파일과 AI에게 맡길 프롬프트를 바로 복사할 수 있어요." />
@@ -9,8 +18,9 @@
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://gracefullight.dev/modu-da-ai/api/" />
 
-    <meta name="theme-color" content="#05070d" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#f7f8fc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#05070d" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="format-detection" content="telephone=no" />
 
     <link rel="icon" href="/modu-da-ai/favicon.ico" sizes="48x48" />

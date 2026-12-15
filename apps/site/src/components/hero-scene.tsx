@@ -186,9 +186,11 @@ function Rig({ children }: { children: React.ReactNode }) {
 export default function HeroScene({
   reduced = false,
   active = true,
+  dark = true,
 }: {
   reduced?: boolean;
   active?: boolean;
+  dark?: boolean;
 }) {
   return (
     <Canvas
@@ -236,12 +238,15 @@ export default function HeroScene({
           size={2.2}
           speed={0.35}
           opacity={0.6}
-          color="#c7d2fe"
+          color={dark ? "#c7d2fe" : "#6d7fe0"}
         />
       </Rig>
-      <EffectComposer multisampling={4} enableNormalPass={false}>
-        <Bloom mipmapBlur intensity={0.9} luminanceThreshold={0.6} luminanceSmoothing={0.2} />
-      </EffectComposer>
+      {/* Bloom brightens the transparent backdrop into a white haze on a light page. */}
+      {dark && (
+        <EffectComposer multisampling={4} enableNormalPass={false}>
+          <Bloom mipmapBlur intensity={0.9} luminanceThreshold={0.6} luminanceSmoothing={0.2} />
+        </EffectComposer>
+      )}
     </Canvas>
   );
 }

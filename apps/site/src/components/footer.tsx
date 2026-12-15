@@ -5,7 +5,7 @@ const BASE = import.meta.env.BASE_URL;
 
 export function Footer() {
   return (
-    <footer className="text-muted-foreground border-t border-white/10 px-5 py-12 text-sm">
+    <footer className="text-muted-foreground border-foreground/10 border-t px-5 py-12 text-sm">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 md:flex-row md:justify-between">
         <div className="max-w-md">
           <div className="text-foreground mb-3 flex items-center gap-2 font-semibold">
@@ -36,7 +36,7 @@ export function Footer() {
           </a>
         </div>
       </div>
-      <div className="mx-auto mt-10 flex max-w-6xl flex-col gap-2 border-t border-white/5 pt-6 text-xs md:flex-row md:justify-between">
+      <div className="border-foreground/5 mx-auto mt-10 flex max-w-6xl flex-col gap-2 border-t pt-6 text-xs md:flex-row md:justify-between">
         <span>
           만든 사람{" "}
           <a href={AUTHOR} className="text-foreground hover:underline">

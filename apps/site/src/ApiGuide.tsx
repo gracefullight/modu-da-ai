@@ -32,7 +32,7 @@ function Header() {
     <header className="fixed inset-x-0 top-0 z-50 px-3">
       <nav
         aria-label="주요 메뉴"
-        className="bg-background/70 mx-auto mt-3 flex max-w-5xl items-center gap-2 rounded-2xl border border-white/10 px-3 py-2 backdrop-blur-xl md:px-4"
+        className="bg-background/70 border-foreground/10 mx-auto mt-3 flex max-w-5xl items-center gap-2 rounded-2xl border px-3 py-2 backdrop-blur-xl md:px-4"
       >
         <a href={BASE} className="flex items-center gap-2 rounded-lg font-semibold">
           <img src={`${BASE}favicon.svg`} alt="" className="size-7 rounded-lg" />
@@ -76,7 +76,7 @@ function Step({
   return (
     <section aria-labelledby={id} className="scroll-mt-24">
       <h2 id={id} className="flex items-center gap-3 text-2xl font-bold tracking-[-0.02em]">
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white/10 text-sm tabular-nums">
+        <span className="bg-foreground/10 grid size-8 shrink-0 place-items-center rounded-full text-sm tabular-nums">
           {n}
         </span>
         {title}
@@ -93,15 +93,15 @@ function Note({ tone = "info", children }: { tone?: "info" | "warn"; children: R
       className={cn(
         "flex gap-3 rounded-xl border px-4 py-3 text-sm leading-relaxed break-keep",
         tone === "warn"
-          ? "border-amber-400/25 bg-amber-400/[0.06] text-amber-100/90"
-          : "text-muted-foreground border-white/10 bg-white/[0.03]",
+          ? "border-amber-400/25 bg-amber-400/[0.06] text-amber-900 dark:text-amber-100/90"
+          : "text-muted-foreground border-foreground/10 bg-foreground/[0.03]",
       )}
     >
       <Icon
         weight="fill"
         className={cn(
           "mt-0.5 size-4 shrink-0",
-          tone === "warn" ? "text-amber-300" : "text-[#a9b8ff]",
+          tone === "warn" ? "text-amber-700 dark:text-amber-300" : "text-link",
         )}
       />
       <div>{children}</div>
@@ -110,7 +110,7 @@ function Note({ tone = "info", children }: { tone?: "info" | "warn"; children: R
 }
 
 const C = ({ children }: { children: ReactNode }) => (
-  <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[0.85em] text-[#dbe3ff]">
+  <code className="bg-foreground/10 text-code rounded px-1.5 py-0.5 font-mono text-[0.85em]">
     {children}
   </code>
 );
@@ -250,7 +250,7 @@ export default function ApiGuide() {
               <a
                 key={href}
                 href={href}
-                className="hover:text-foreground rounded-lg border border-white/10 px-3 py-1.5 hover:bg-white/5"
+                className="hover:text-foreground border-foreground/10 hover:bg-foreground/5 rounded-lg border px-3 py-1.5"
               >
                 {label}
               </a>
@@ -300,7 +300,7 @@ export default function ApiGuide() {
               <Tabs.Root defaultValue="opencode">
                 <Tabs.List
                   aria-label="클라이언트"
-                  className="relative flex w-fit gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1"
+                  className="border-foreground/10 bg-foreground/[0.03] relative flex w-fit gap-1 rounded-xl border p-1"
                 >
                   {clients.map((c) => (
                     <Tabs.Tab
@@ -311,7 +311,7 @@ export default function ApiGuide() {
                       {c.label}
                     </Tabs.Tab>
                   ))}
-                  <Tabs.Indicator className="absolute top-1/2 left-0 h-[var(--active-tab-height)] w-[var(--active-tab-width)] translate-x-[var(--active-tab-left)] -translate-y-1/2 rounded-lg bg-white/10 transition-all duration-200" />
+                  <Tabs.Indicator className="bg-foreground/10 absolute top-1/2 left-0 h-[var(--active-tab-height)] w-[var(--active-tab-width)] translate-x-[var(--active-tab-left)] -translate-y-1/2 rounded-lg transition-all duration-200" />
                 </Tabs.List>
                 {clients.map(({ value, Panel }) => (
                   <Tabs.Panel key={value} value={value} className="mt-6 outline-none">
@@ -330,9 +330,9 @@ export default function ApiGuide() {
             </Step>
 
             <Step n={4} id="models" title="모델">
-              <div className="overflow-hidden rounded-xl border border-white/10">
+              <div className="border-foreground/10 overflow-hidden rounded-xl border">
                 <table className="w-full text-left text-sm">
-                  <thead className="text-muted-foreground bg-white/[0.03] text-xs">
+                  <thead className="text-muted-foreground bg-foreground/[0.03] text-xs">
                     <tr>
                       <th scope="col" className="px-4 py-2.5 font-medium">
                         모델 ID
@@ -344,7 +344,7 @@ export default function ApiGuide() {
                   </thead>
                   <tbody>
                     {apiModels.map((m, i) => (
-                      <tr key={m.id} className="border-t border-white/10">
+                      <tr key={m.id} className="border-foreground/10 border-t">
                         <td className="px-4 py-3">
                           <C>{m.id}</C>
                         </td>
@@ -397,7 +397,7 @@ export default function ApiGuide() {
               <p className="text-sm">
                 <a
                   href={API_README}
-                  className="font-medium text-[#a9b8ff] underline-offset-4 hover:underline"
+                  className="text-link font-medium underline-offset-4 hover:underline"
                 >
                   API README
                 </a>

@@ -4,6 +4,40 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  color-scheme: light;
+  --background: #f7f8fc;
+  --foreground: #0b1020;
+  --card: #ffffff;
+  --card-foreground: #0b1020;
+  --popover: #ffffff;
+  --popover-foreground: #0b1020;
+  --primary: #0b1020;
+  --primary-foreground: #f7f8fc;
+  --secondary: #eceff7;
+  --secondary-foreground: #0b1020;
+  --muted: #eceff7;
+  --muted-foreground: #556079;
+  --accent: #e6ebfa;
+  --accent-foreground: #0b1020;
+  --destructive: #dc2626;
+  --border: rgb(11 16 32 / 0.1);
+  --input: rgb(11 16 32 / 0.14);
+  --ring: #4f6dff;
+  --radius: 0.9rem;
+  --eum: #2563eb;
+  --adot: #7c3aed;
+  --kakao: #b7791f;
+  /* Landing-only surfaces: links, code, the demo window and the privacy panel. */
+  --link: #3651d6;
+  --code: #2b3a8c;
+  --surface: #ffffff;
+  --deep-from: #e9eeff;
+  --deep-to: #f7f8fc;
+}
+
+/* Set from the OS theme by the inline script in index.html. */
+.dark {
+  color-scheme: dark;
   --background: #05070d;
   --foreground: #eef2ff;
   --card: #0b1020;
@@ -22,10 +56,14 @@
   --border: rgb(255 255 255 / 0.09);
   --input: rgb(255 255 255 / 0.12);
   --ring: #6d8cff;
-  --radius: 0.9rem;
   --eum: #3b82ff;
   --adot: #8b5cf6;
   --kakao: #ffc21a;
+  --link: #a9b8ff;
+  --code: #dbe3ff;
+  --surface: #0a0e1a;
+  --deep-from: #0d1430;
+  --deep-to: #070a14;
 }
 
 @theme inline {
@@ -51,6 +89,9 @@
   --color-eum: var(--eum);
   --color-adot: var(--adot);
   --color-kakao: var(--kakao);
+  --color-link: var(--link);
+  --color-code: var(--code);
+  --color-surface: var(--surface);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -81,7 +122,6 @@
   }
   html {
     scroll-behavior: smooth;
-    color-scheme: dark;
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;

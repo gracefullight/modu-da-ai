@@ -78,11 +78,11 @@ export function CodeBlock({
   return (
     <figure
       className={cn(
-        "overflow-hidden rounded-xl border border-white/10 bg-[#0a0e1a] text-left",
+        "border-foreground/10 bg-surface overflow-hidden rounded-xl border text-left",
         className,
       )}
     >
-      <figcaption className="flex items-center gap-2 border-b border-white/10 py-1.5 pr-1.5 pl-4 text-xs">
+      <figcaption className="border-foreground/10 flex items-center gap-2 border-b py-1.5 pr-1.5 pl-4 text-xs">
         <span className="text-muted-foreground truncate font-mono">{title ?? lang}</span>
         <CopyButton
           text={block.copyText}
