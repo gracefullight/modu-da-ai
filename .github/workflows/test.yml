@@ -2,8 +2,18 @@ name: Extension checks
 on:
   push:
     paths-ignore: ["apps/site/**", ".github/workflows/pages.yml"]
+  # Release PRs only bump versions and are merged by release.yml seconds after they open. The
+  # run they would start loses its PR ref mid-flight and fails with no jobs, so skip them; the
+  # same commit is still checked on main before any release is cut.
   pull_request:
-    paths-ignore: ["apps/site/**", ".github/workflows/pages.yml"]
+    paths-ignore:
+      - "apps/site/**"
+      - ".github/workflows/pages.yml"
+      - "CHANGELOG.md"
+      - ".release-please-manifest.json"
+      - "package.json"
+      - "apps/extension/package.json"
+      - "apps/extension/public/manifest.json"
 permissions:
   contents: read
 jobs:
