@@ -151,15 +151,51 @@ function Emblem() {
   );
 }
 const REPO = "https://github.com/gracefullight/modu-da-ai";
+const SPONSOR = "https://github.com/sponsors/gracefullight";
 const OMA = "https://github.com/first-fluke/oh-my-agent";
 const about = [
   [GithubLogo, "만든 사람", "gracefullight", "https://github.com/gracefullight"],
   [Bug, "문제 제보", "GitHub 이슈", `${REPO}/issues/new`],
-  [Heart, "후원하기", "GitHub Sponsors", "https://github.com/sponsors/gracefullight"],
+  [Heart, "후원하기", "GitHub Sponsors", SPONSOR],
   [Code, "소스 코드", "GitHub", REPO],
   [ShieldCheck, "개인정보처리방침", "", `${REPO}/blob/main/PRIVACY.md`],
 ] as const;
 const version = globalThis.chrome?.runtime?.getManifest?.().version ?? "";
+const CONTACT = "gracefullight.dev@gmail.com";
+const AD_INQUIRY = `mailto:${CONTACT}?subject=${encodeURIComponent("[모두다아이] 광고 문의")}`;
+/** Sponsored slot: a static notice and links only, no ad script or tracking. */
+function Ad() {
+  return (
+    <section
+      aria-label="광고"
+      className="border-line mb-2.5 rounded-xl border border-dashed px-3 py-2.5 text-[13px]"
+    >
+      <p className="flex items-center gap-1.5 font-bold">
+        <span className="border-line text-muted rounded border px-1 text-[11px] font-bold">
+          광고
+        </span>
+        광고 영역
+      </p>
+      <p className="text-muted mt-1 leading-[1.6] break-keep">
+        GitHub Sponsors로 후원하신 뒤 메일로 문의 부탁드려요.
+      </p>
+      <p className="mt-1.5 flex gap-3">
+        <a href={SPONSOR} target="_blank" rel="noreferrer" className="text-accent font-bold">
+          후원하기
+        </a>
+        <a
+          href={AD_INQUIRY}
+          target="_blank"
+          rel="noreferrer"
+          className="text-accent font-bold"
+          title={CONTACT}
+        >
+          메일 문의
+        </a>
+      </p>
+    </section>
+  );
+}
 
 function App() {
   const [rooms, setRooms] = useState(read);
@@ -733,6 +769,7 @@ function App() {
             )}
           </nav>
           <footer className="border-line border-t pt-[11px] pb-5">
+            <Ad />
             <button
               type="button"
               className="w-full justify-start px-2.5 py-[11px] text-left"

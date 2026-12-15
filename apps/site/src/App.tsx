@@ -4,12 +4,14 @@ import {
   Browser,
   ChatsCircle,
   DownloadSimple,
+  EnvelopeSimple,
   GithubLogo,
   Heart,
   Lightning,
   List,
   LockKey,
   MagicWand,
+  Megaphone,
   Paperclip,
   PaperPlaneTilt,
   SignIn,
@@ -35,7 +37,19 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { faqs } from "@/content";
 import { cn } from "@/lib/utils";
-import { AUTHOR, DOWNLOAD, ISSUES, OMA, PRIVACY, REPO, SPONSOR, STORE, services } from "@/site";
+import {
+  AD_INQUIRY,
+  AUTHOR,
+  CONTACT,
+  DOWNLOAD,
+  ISSUES,
+  OMA,
+  PRIVACY,
+  REPO,
+  SPONSOR,
+  STORE,
+  services,
+} from "@/site";
 
 const HeroScene = lazy(() => import("@/components/hero-scene"));
 const Aurora = lazy(() => import("@/components/react-bits/Aurora"));
@@ -495,7 +509,7 @@ function Steps() {
 function Privacy() {
   const stats = [
     { value: 0, label: "개발자 서버", note: "질문은 고른 서비스로만 가요" },
-    { value: 0, label: "분석·추적 코드", note: "광고도, 통계 수집도 없어요" },
+    { value: 0, label: "분석·추적 코드", note: "광고 스크립트도, 통계 수집도 없어요" },
     { value: 3, label: "연결하는 서비스", note: "권한도 세 서비스 관련 주소뿐이에요" },
   ];
   return (
@@ -564,6 +578,46 @@ function Faq() {
           </AccordionItem>
         ))}
       </Accordion>
+    </section>
+  );
+}
+
+/** Sponsored slot: a static notice and links only, no ad script or tracking. */
+function Ad() {
+  return (
+    <section aria-label="광고" className="px-5 py-8 md:py-10">
+      <div className="mx-auto flex max-w-5xl flex-col gap-5 rounded-[1.5rem] border border-dashed border-white/20 bg-white/[0.02] px-6 py-7 sm:flex-row sm:items-center md:px-10">
+        <Megaphone weight="duotone" className="size-9 flex-none text-[#ffc21a]" />
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-2 text-lg font-semibold">
+            <Badge variant="outline" className="border-white/25 text-[11px]">
+              광고
+            </Badge>
+            이 자리에 광고를 실어 보세요
+          </p>
+          <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed break-keep">
+            GitHub Sponsors로 후원하신 뒤{" "}
+            <a href={AD_INQUIRY} className="text-foreground underline-offset-4 hover:underline">
+              {CONTACT}
+            </a>
+            로 메일 문의 부탁드려요.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <a
+            href={SPONSOR}
+            className={cn(buttonVariants({ variant: "outline" }), "border-white/15 bg-white/5")}
+          >
+            <Heart weight="fill" className="text-pink-400" /> 후원하기
+          </a>
+          <a
+            href={AD_INQUIRY}
+            className={cn(buttonVariants({ variant: "outline" }), "border-white/15 bg-white/5")}
+          >
+            <EnvelopeSimple weight="bold" /> 메일 문의
+          </a>
+        </div>
+      </div>
     </section>
   );
 }
@@ -659,6 +713,7 @@ export default function App() {
         <Steps />
         <Privacy />
         <Faq />
+        <Ad />
         <Cta />
       </main>
       <Footer />
