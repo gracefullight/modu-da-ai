@@ -31,11 +31,12 @@ jobs:
           skip-github-release: true
       # 2) Merge it right away. A merge made with GITHUB_TOKEN does not trigger new workflows,
       #    so the release is cut in the next step of this same run.
-      - if: steps.pr.outputs.pr
+      - if: steps.pr.outputs.prs_created == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ fromJSON(steps.pr.outputs.pr).number }}
+          PR_JSON: ${{ steps.pr.outputs.pr }}
         run: |
+          PR="$(jq -r .number <<<"$PR_JSON")"
           gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
           for i in $(seq 1 20); do
             [ "$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json state -q .state)" = MERGED ] && break
