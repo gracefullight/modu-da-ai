@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.9](https://github.com/gracefullight/modu-da-ai/compare/v0.4.8...v0.4.9) (2026-12-15)
+
+
+### 버그 수정
+
+* 사이드바의 기록 저장 안내 문구 제거 ([ecef50e](https://github.com/gracefullight/modu-da-ai/commit/ecef50e85614a4558988f1ce50fe861a8281f493))
+
 ## [0.4.8](https://github.com/gracefullight/modu-da-ai/compare/v0.4.7...v0.4.8) (2026-12-15)
 
 
