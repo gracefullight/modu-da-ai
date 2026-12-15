@@ -1,3 +1,4 @@
+import { localSites } from "./fixture.mjs";
 import { shell } from "./shell.mjs";
 
 const useShell = process.env.SHELL_TEST === "1";
@@ -24,7 +25,7 @@ test((useShell ? "shell transport" : "unpacked MV3") +
   ": UI, parallel turns, closed tab recovery and persistence", {
   timeout: 65000,
 }, async () => {
-  const dir = path.resolve("dist");
+  const { dir, visits, close } = await localSites(path.resolve("dist"), mock);
   const browser = useShell ? await chromium.launch() : null;
   const ctx = browser
     ? await browser.newContext()
@@ -40,14 +41,6 @@ test((useShell ? "shell transport" : "unpacked MV3") +
     const origin = worker
       ? `chrome-extension://${new URL(worker.url()).host}`
       : "https://extension.test";
-    const visits = [];
-    await ctx.route(/^https?:/, (route) => {
-      const url = new URL(route.request().url());
-      if (!["ai.daum.net", "all.adot.ai", "ai4all.kakao.com"].includes(url.hostname))
-        return route.abort();
-      visits.push(url);
-      return route.fulfill({ contentType: "text/html", body: mock(url.hostname) });
-    });
     if (useShell) await shell(ctx, dir);
     const p = await ctx.newPage();
     p.setDefaultTimeout(24000);
@@ -92,10 +85,10 @@ test((useShell ? "shell transport" : "unpacked MV3") +
     await send("첫 질문", 3);
     assert.equal(pages().length, 3);
     function pages() {
-      return ctx.pages().filter((x) => x.url().startsWith("https:") && x !== p);
+      return ctx.pages().filter((x) => x.url().startsWith("http://site") && x !== p);
     }
     await pages()
-      .find((x) => x.url().includes("daum.net"))
+      .find((x) => x.url().includes("site0.localhost"))
       .close();
     await p.getByRole("button", { name: "에이닷올", exact: true }).click();
     await send("후속 질문", 2);
@@ -111,5 +104,6 @@ test((useShell ? "shell transport" : "unpacked MV3") +
   } finally {
     await ctx.close();
     await browser?.close();
+    await close();
   }
 });
