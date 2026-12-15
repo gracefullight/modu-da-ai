@@ -41,6 +41,7 @@ import {
   type Result,
   type Room,
   services,
+  serviceTitle,
   status,
   type Turn,
 } from "./session";
@@ -230,11 +231,30 @@ function App() {
         results: { ...y.results, [i]: { ...a, pending: false, started, ended: Date.now() } },
       }));
     return ask(r, i, t.prompt, media)
-      .then(done, (e) => {
-        done({ error: "답변을 받지 못했어요. 원본 탭을 확인하세요." });
-        throw e;
-      })
+      .then(
+        (a) => {
+          done(a);
+          if (a.answer) adopt(r, i, a.url, t.prompt);
+        },
+        (e) => {
+          done({ error: "답변을 받지 못했어요. 원본 탭을 확인하세요." });
+          throw e;
+        },
+      )
       .finally(refresh);
+  }
+  // Use the first title any service generates instead of the raw first question.
+  // A room the user renamed (or titled before this existed) keeps its name.
+  function adopt(r: Room, i: number, url: string | undefined, prompt: string) {
+    serviceTitle(r, i, url).then((title) => {
+      const name = title?.replace(/\s+/g, " ").trim().slice(0, 60);
+      if (!name || name === prompt.trim()) return;
+      update(r.id, (x) =>
+        x.named || x.auto !== undefined || x.title !== x.turns[0]?.prompt.slice(0, 42)
+          ? x
+          : { ...x, title: name, auto: i },
+      );
+    });
   }
   // The turn is complete only when every selected service has settled, success or not.
   async function settle(r: Room, t: Turn, jobs: Promise<unknown>[]) {
@@ -720,7 +740,7 @@ function App() {
                 title="이름 변경"
                 onClick={() => {
                   const title = prompt("대화 이름", active.title)?.trim();
-                  if (title) update(id, (r) => ({ ...r, title }));
+                  if (title) update(id, (r) => ({ ...r, title, named: true }));
                 }}
               >
                 <PencilSimple />

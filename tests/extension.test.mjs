@@ -8,10 +8,14 @@ import path from "node:path";
 import test from "node:test";
 import { chromium } from "playwright-core";
 
-function mock(host) {
+function mock(host, url = "/") {
   const daum = host === "ai.daum.net",
     adot = host === "all.adot.ai";
   const id = "1234567890abcdef1234567890abcdef";
+  if (daum && url.startsWith(`/ai/moai/threads/${id}`))
+    return { delay: 2500, json: { data: { title: "이음큐브가 지은 제목" } } };
+  if (adot && url.startsWith(`/api/v1/conversations/${id}`))
+    return { json: { title: "에이닷올이 지은 제목" } };
   const route = daum ? `/moai?w=ai&tid=${id}` : adot ? `/modu/chat/${id}` : `/chat/${id}`;
   const [box, input, send] = daum
     ? ["moai-composer", "moai-composer__input", "moai-composer__send"]
@@ -122,6 +126,8 @@ test((useShell ? "shell transport" : "unpacked MV3") +
     await p.getByText("회의록.pdf", { exact: true }).waitFor();
     if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, "media.png") });
     await send("첫 질문", 3);
+    // The fastest service-generated title replaces the first question as the room name.
+    await p.getByRole("navigation").getByText("에이닷올이 지은 제목").waitFor();
     for (const t of pages())
       assert.equal(await t.evaluate(() => document.body.dataset.file), "sample-file-content");
     assert.ok(
@@ -190,7 +196,12 @@ test((useShell ? "shell transport" : "unpacked MV3") +
     await p.getByTitle("메뉴 펼치기").click();
     assert.equal(await panes.count(), 3);
     await p.reload();
-    await p.getByRole("navigation").getByText("첫 질문").click();
+    await p.getByRole("navigation").getByText("에이닷올이 지은 제목").click();
+    assert.equal(await p.getByRole("navigation").getByText("이음큐브가 지은 제목").count(), 0);
+    p.once("dialog", (d) => d.accept("내가 정한 이름"));
+    await p.getByTitle("이름 변경").click();
+    await p.getByRole("navigation").getByText("내가 정한 이름").waitFor();
+    assert.ok(await p.evaluate(() => localStorage["samsori.rooms.v1"].includes('"named":true')));
     assert.equal(await p.locator("article").count(), 5);
     await p.getByTitle("대화 고정").click();
     await p.getByRole("button", { name: "이음큐브", exact: true }).click();

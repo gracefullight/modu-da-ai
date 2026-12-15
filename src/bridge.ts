@@ -29,6 +29,32 @@ import { chips, upload } from "./upload";
       reply: ".chat_block[data-message-id]",
     },
   };
+  // Each service names a thread on its own shortly after the first answer. Read-only lookups.
+  const json = async (url: string, init?: RequestInit) => {
+    const r = await fetch(url, { credentials: "include", ...init });
+    if (!r.ok) throw Error(String(r.status));
+    return r.json();
+  };
+  const titles: Record<keyof typeof sites, (id: string) => Promise<unknown>> = {
+    "ai.daum.net": async (id) =>
+      (
+        await json(`/ai/moai/threads/${encodeURIComponent(id)}?profile=AURORA_CHAT`, {
+          headers: { "X-Requested-With": "XMLHttpRequest" },
+        })
+      )?.data?.title,
+    "all.adot.ai": async (id) =>
+      (await json(`/api/v1/conversations/${encodeURIComponent(id)}`))?.title,
+    "ai4all.kakao.com": async (id) => {
+      const token = (await json("/api/v1/users/me"))?.accessToken;
+      if (typeof token !== "string") return;
+      return (
+        await json(`https://chatkit.kakao.com/api/v1/threads/${encodeURIComponent(id)}`, {
+          credentials: "omit",
+          headers: { Authorization: token },
+        })
+      )?.title;
+    },
+  };
   const site = sites[location.hostname as keyof typeof sites];
   const world = globalThis as typeof globalThis & { moduDaAiBridge?: boolean };
   if (!site || world.moduDaAiBridge) return;
@@ -199,6 +225,17 @@ import { chips, upload } from "./upload";
       const el = editor();
       respond({ ready: !busy && !!el && !el.value && !hasAttachments(el), url: location.href });
       return false;
+    }
+    if (request?.type === "title") {
+      const read = titles[location.hostname as keyof typeof sites];
+      if (typeof request.id !== "string" || !/^[\da-f-]{16,64}$/i.test(request.id)) {
+        respond({});
+        return false;
+      }
+      read(request.id)
+        .then((title) => respond({ title: typeof title === "string" ? title.trim() : undefined }))
+        .catch(() => respond({}));
+      return true;
     }
     if (request?.type !== "ask" && request?.type !== "resume") return false;
     if (

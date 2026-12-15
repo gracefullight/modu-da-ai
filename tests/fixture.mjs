@@ -16,8 +16,16 @@ export async function localSites(source, mock) {
     const ip = `site${i}.localhost`;
     const server = createServer((req, res) => {
       visits.push(new URL(req.url, `https://${host}`));
+      const out = mock(host, req.url);
+      if (typeof out === "object") {
+        setTimeout(() => {
+          res.writeHead(200, { "Content-Type": "application/json" });
+          res.end(JSON.stringify(out.json));
+        }, out.delay ?? 0);
+        return;
+      }
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-      res.end(mock(host));
+      res.end(out);
     });
     server.listen(0, "127.0.0.1");
     await once(server, "listening");

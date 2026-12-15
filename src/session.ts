@@ -23,6 +23,10 @@ export interface Turn {
 export interface Room {
   id: string;
   title: string;
+  /** The user renamed the room; never replace the title automatically. */
+  named?: boolean;
+  /** Index of the service whose generated title the room uses. */
+  auto?: number;
   updated: number;
   turns: Turn[];
   pin?: boolean;
@@ -70,6 +74,39 @@ export async function status() {
   return services.map((s) =>
     states.some((x) => x?.ready && x.url.startsWith(`${new URL(s.home).origin}/`)),
   );
+}
+function threadId(i: number, url: string) {
+  const u = new URL(url);
+  return i === 0 ? u.searchParams.get("tid") : u.pathname.split("/").pop();
+}
+/** Poll one service for the title it generated for this thread. Read-only. */
+export async function serviceTitle(room: Room, i: number, url?: string) {
+  const normalized = thread(i, url);
+  if (!extension || !normalized) return;
+  const id = threadId(i, normalized);
+  if (!id) return;
+  const origin = new URL(services[i].home).origin;
+  for (const wait of [800, 1500, 2500, 4000, 6000]) {
+    await pause(wait);
+    const own = tabs.get(`${room.id}:${i}`);
+    const ids = own ? [own] : [];
+    if (!own)
+      try {
+        // Without host permissions tab.url is hidden, so ask each bridge where it is.
+        const open = await chrome.tabs.query({});
+        for (const t of open)
+          if (t.id && t.id !== own && (await probe(t.id))?.url.startsWith(`${origin}/`))
+            ids.push(t.id);
+      } catch {}
+    for (const tab of ids) {
+      try {
+        const reply = (await chrome.tabs.sendMessage(tab, { type: "title", id })) as {
+          title?: string;
+        };
+        if (reply?.title) return reply.title;
+      } catch {}
+    }
+  }
 }
 export async function openSite(i: number, url?: string) {
   const dest = thread(i, url) ?? services[i].home;
