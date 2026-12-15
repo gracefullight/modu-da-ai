@@ -951,7 +951,7 @@ function App() {
             <div className="w-[min(100%,820px)] min-w-0 text-center">
               <Emblem />
               <h1 className="m-0 text-[clamp(27px,3.1vw,42px)] leading-[1.32] font-bold tracking-[-0.055em] break-keep">
-                AI 답변을 나란히 비교하세요
+                한 번 물으면 세 AI가 답해요
               </h1>
               <p className="text-muted max-tablet:text-[15px] max-phone:break-keep mt-3 mb-[34px] text-[17px]">
                 질문을 보낼 AI를 아래에서 선택하세요.
