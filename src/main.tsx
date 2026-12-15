@@ -989,6 +989,35 @@ function App() {
             <span className="absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform in-aria-checked:translate-x-5" />
           </button>
         </div>
+        <h3 className="text-muted mt-4 mb-1 text-[13px] font-bold">기록</h3>
+        <div className="border-line flex items-center gap-[9px] border-t py-3">
+          <ChatsCircle />
+          <span>저장된 대화</span>
+          <small className="text-muted text-[13px]">{rooms.length}개</small>
+          <div className="flex-1" />
+          <button
+            type="button"
+            disabled={busy || !rooms.length}
+            className="rounded-lg px-3 py-1.5 text-[14px] font-bold text-[#d6332a] hover:bg-[#d6332a14] disabled:opacity-40"
+            onClick={() => {
+              if (
+                !confirm(
+                  `모두다아이에 저장된 대화 ${rooms.length}개를 모두 삭제할까요? 되돌릴 수 없어요. 각 AI 서비스의 원본 대화는 그대로 남아요.`,
+                )
+              )
+                return;
+              setRooms([]);
+              go("");
+              say("대화를 모두 삭제했어요.");
+            }}
+          >
+            <Trash />
+            모두 삭제
+          </button>
+        </div>
+        <small className="text-muted block pt-1 text-[13px]">
+          대화 기록은 이 브라우저에만 저장돼요.
+        </small>
         <h3 className="text-muted mt-4 mb-1 text-[13px] font-bold">정보</h3>
         {about.map(([Icon, label, value, href]) => (
           <a

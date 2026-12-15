@@ -218,6 +218,10 @@ test((useShell ? "shell transport" : "unpacked MV3") +
       await prefs.getByRole("link", { name: /oh-my-agent/ }).getAttribute("href"),
       /first-fluke\/oh-my-agent$/,
     );
+    // "Delete all" asks first; dismissing keeps every conversation.
+    p.once("dialog", (d) => d.dismiss());
+    await prefs.getByRole("button", { name: "모두 삭제" }).click();
+    assert.ok((await p.getByRole("navigation").getByRole("button").count()) > 0);
     await prefs.getByRole("button", { name: "닫기" }).click();
     // Text questions go straight to the APIs: the closed 이음큐브 tab is not reopened.
     assert.equal(pages().length, 2);
