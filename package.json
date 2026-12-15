@@ -1,0 +1,31 @@
+{
+  "name": "samsori",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build && esbuild src/bridge.ts --bundle --format=iife --outfile=dist/bridge.js && esbuild src/worker.ts --bundle --format=iife --outfile=dist/worker.js",
+    "check": "biome check src tests",
+    "test": "node --test tests/*.test.mjs",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "@gracefullight/krds-tokens": "^1.0.1",
+    "@phosphor-icons/react": "^2.1.10",
+    "pretendard": "^1.3.9",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/chrome": "^0.3.10",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3"
+  }
+}

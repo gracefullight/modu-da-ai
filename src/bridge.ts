@@ -1,0 +1,208 @@
+// Isolated world. Only interact with the site's rendered chat controls.
+(() => {
+  const sites = {
+    "ai.daum.net": {
+      landing: "/moai",
+      editor: "textarea.moai-composer__input",
+      composer: "form.moai-composer",
+      send: 'button[type="submit"],button.moai-composer__send,button[aria-label*="전송"],button[aria-label*="보내기"]',
+      user: ".aio-chat-msg--user dds-chat-bubble",
+      reply: ".aio-chat-msg--ai",
+    },
+    "all.adot.ai": {
+      landing: "/modu/home",
+      editor: "textarea.modu-chat-input__field",
+      composer: ".modu-chat-input",
+      send: 'button.modu-chat-input__send[aria-label="전송 버튼"]',
+      user: "main .modu-user-bubble__text",
+      reply: "main .modu-message-list__flow",
+    },
+    "ai4all.kakao.com": {
+      landing: "/chat",
+      editor: "textarea.chat-composer-input",
+      composer: ".chat-composer",
+      send: 'button.chat-composer-send,button[data-log="composerSendButton"],button[aria-label^="Send"],button[aria-label*="전송"]',
+      user: "[data-user-message-text]",
+      reply: ".chat_block[data-message-id]",
+    },
+  };
+  const site = sites[location.hostname as keyof typeof sites];
+  const world = globalThis as typeof globalThis & { samsoriBridge?: boolean };
+  if (!site || world.samsoriBridge) return;
+  world.samsoriBridge = true;
+  let busy = false;
+  const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+  const normalize = (s: string) => s.replace(/\r\n?/g, "\n").trim();
+  const visible = (el: HTMLElement) =>
+    el.getClientRects().length > 0 &&
+    el.offsetWidth > 0 &&
+    el.offsetHeight > 0 &&
+    el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+  function editor() {
+    return Array.from(document.querySelectorAll<HTMLTextAreaElement>(site.editor)).find(
+      (el) => visible(el) && !el.disabled && !el.readOnly && el.ariaReadOnly !== "true",
+    );
+  }
+  function hasAttachments(el: HTMLTextAreaElement) {
+    const box = el.closest(site.composer);
+    return (
+      !box ||
+      box.matches('[data-has-attachments="true"]') ||
+      !!box.querySelector('[aria-label*="첨부 삭제"],[aria-label*="파일 삭제"]') ||
+      Array.from(box.querySelectorAll<HTMLInputElement>("input[type=file]")).some(
+        (file) => file.files?.length,
+      )
+    );
+  }
+  function messages() {
+    // Kakao slots the ordinary textarea into the chatkit, but owns messages in its shadow root.
+    const root =
+      site === sites["ai4all.kakao.com"]
+        ? document.querySelector("ai-chatkit")?.shadowRoot
+        : document;
+    return {
+      users: Array.from(root?.querySelectorAll<HTMLElement>(site.user) ?? []),
+      replies: Array.from(root?.querySelectorAll<HTMLElement>(site.reply) ?? []),
+    };
+  }
+  // biome-ignore lint/performance/useDomNodeTextContent: Preserve rendered paragraph breaks and exclude hidden labels.
+  const rendered = (el?: HTMLElement | null) => el?.innerText ?? "";
+  function completed(reply: HTMLElement) {
+    if (reply.ariaBusy === "true") return "";
+    if (site === sites["ai.daum.net"]) {
+      if (!reply.querySelector(".aio-chat-msg__footer")) return "";
+      return Array.from(reply.querySelectorAll("aurora-ui"), (host) =>
+        rendered(host.shadowRoot?.querySelector<HTMLElement>(".aurora-ui")),
+      )
+        .filter(Boolean)
+        .join("\n\n")
+        .trim();
+    }
+    if (site === sites["all.adot.ai"]) {
+      // A completed flow has its own timestamp, not the preceding user's timestamp.
+      if (!reply.nextElementSibling?.matches(".modu-message-list__time")) return "";
+      return Array.from(reply.querySelectorAll<HTMLElement>(".modu-md"), rendered)
+        .join("\n\n")
+        .trim();
+    }
+    if (!reply.querySelector('[data-response-action="copy"]')) return "";
+    return Array.from(reply.querySelectorAll<HTMLElement>(".response_block"), rendered)
+      .join("\n\n")
+      .trim();
+  }
+  async function readAnswer(prompt: string, previousUsers: number) {
+    const deadline = Date.now() + 120000;
+    let last = "",
+      since = 0;
+    while (Date.now() < deadline) {
+      const { users, replies } = messages();
+      const user = users.at(-1),
+        reply = replies.at(-1);
+      const matched =
+        users.length > previousUsers &&
+        user &&
+        reply &&
+        normalize(user.textContent ?? "") === normalize(prompt) &&
+        user.compareDocumentPosition(reply) & Node.DOCUMENT_POSITION_FOLLOWING;
+      const answer = matched ? completed(reply) : "";
+      if (answer !== last) {
+        last = answer;
+        since = Date.now();
+      } else if (answer && Date.now() - since >= 1500) return answer;
+      await delay(350);
+    }
+    throw new Error("2분 안에 답변 완료를 확인하지 못했어요. 원본을 확인하세요.");
+  }
+  async function ask(prompt: string, fresh: boolean) {
+    const start = location.href;
+    const url = new URL(start);
+    if (
+      fresh &&
+      (url.pathname.replace(/\/$/, "") !== site.landing ||
+        url.searchParams.has("tid") ||
+        url.searchParams.has("q"))
+    )
+      throw new Error("새 대화 화면이 아닙니다.");
+    const deadline = Date.now() + 15000;
+    let el = editor();
+    while (!el && Date.now() < deadline) {
+      await delay(250);
+      el = editor();
+    }
+    if (!el) throw new Error("입력창을 찾지 못했어요. 로그인을 확인하세요.");
+    if (el.maxLength >= 0 && prompt.length > el.maxLength)
+      throw new Error(`질문은 ${el.maxLength}자 이하로 입력하세요.`);
+    const before = messages();
+    if (fresh && (before.users.length || before.replies.length))
+      throw new Error("기존 대화가 있어 전송하지 않았어요.");
+    if (el.value || hasAttachments(el))
+      throw new Error("작성 중인 내용이나 첨부가 있어 전송하지 않았어요.");
+    el.focus();
+    if (el.value || editor() !== el || location.href !== start)
+      throw new Error("입력창이 바뀌어 중단했어요.");
+    // Native setter lets controlled textareas observe the subsequent input event.
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set?.call(el, prompt);
+    el.dispatchEvent(
+      new InputEvent("input", {
+        bubbles: true,
+        composed: true,
+        data: prompt,
+        inputType: "insertText",
+      }),
+    );
+    const until = Date.now() + 4000;
+    do {
+      await delay(100);
+      if (
+        location.href !== start ||
+        editor() !== el ||
+        el.value !== prompt ||
+        hasAttachments(el) ||
+        messages().users.length !== before.users.length
+      )
+        throw new Error("화면이 변경되어 전송을 중단했어요.");
+      const button = el.closest(site.composer)?.querySelector<HTMLButtonElement>(site.send);
+      if (button && visible(button) && !button.disabled && button.ariaDisabled !== "true") {
+        button.click();
+        return readAnswer(prompt, before.users.length);
+      }
+    } while (Date.now() < until);
+    throw new Error("전송 버튼이 없어 질문을 입력창에 남겼어요.");
+  }
+  chrome.runtime.onMessage.addListener((request, _sender, respond) => {
+    if (request?.type === "status") {
+      const el = editor();
+      respond({ ready: !busy && !!el && !el.value && !hasAttachments(el), url: location.href });
+      return false;
+    }
+    if (request?.type !== "ask" && request?.type !== "resume") return false;
+    if (
+      busy ||
+      typeof request.prompt !== "string" ||
+      !request.prompt.trim() ||
+      (request.type === "ask" && typeof request.fresh !== "boolean")
+    ) {
+      respond({
+        error: busy ? "이미 답변을 받고 있어요." : "질문을 다시 확인하세요.",
+        url: location.href,
+      });
+      return false;
+    }
+    busy = true;
+    const prompt = request.prompt.replace(/\r\n?/g, "\n");
+    const result = request.type === "resume" ? readAnswer(prompt, 0) : ask(prompt, request.fresh);
+    result
+      .then(
+        (answer) => respond({ answer, url: location.href }),
+        (error) =>
+          respond({
+            error: String(error instanceof Error ? error.message : error),
+            url: location.href,
+          }),
+      )
+      .finally(() => {
+        busy = false;
+      });
+    return true;
+  });
+})();
