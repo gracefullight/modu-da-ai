@@ -11,7 +11,6 @@ import {
   List,
   LockKey,
   MagicWand,
-  Megaphone,
   Paperclip,
   PaperPlaneTilt,
   SignIn,
@@ -587,7 +586,6 @@ function Ad() {
   return (
     <section aria-label="광고" className="px-5 py-8 md:py-10">
       <div className="mx-auto flex max-w-5xl flex-col gap-5 rounded-[1.5rem] border border-dashed border-white/20 bg-white/[0.02] px-6 py-7 sm:flex-row sm:items-center md:px-10">
-        <Megaphone weight="duotone" className="size-9 flex-none text-[#ffc21a]" />
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 text-lg font-semibold">
             <Badge variant="outline" className="border-white/25 text-[11px]">
