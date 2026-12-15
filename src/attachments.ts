@@ -41,7 +41,7 @@ export function validation(files: File[], enabled: boolean[], names: string[]) {
     return reason ? [`${names[i]}: ${reason}`] : [];
   });
   if (files.reduce((s, f) => s + f.size, 0) > 24 * 1048576)
-    errors.push("삼소리는 한 번에 총 24 MiB까지 전송해요.");
+    errors.push("모두다아이는 한 번에 총 24 MiB까지 전송해요.");
   return errors;
 }
 export function pack(files: File[]): Promise<Upload[]> {

@@ -30,9 +30,9 @@ import { chips, upload } from "./upload";
     },
   };
   const site = sites[location.hostname as keyof typeof sites];
-  const world = globalThis as typeof globalThis & { samsoriBridge?: boolean };
-  if (!site || world.samsoriBridge) return;
-  world.samsoriBridge = true;
+  const world = globalThis as typeof globalThis & { moduDaAiBridge?: boolean };
+  if (!site || world.moduDaAiBridge) return;
+  world.moduDaAiBridge = true;
   let busy = false;
   const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
   const normalize = (s: string) => s.replace(/\r\n?/g, "\n").trim();

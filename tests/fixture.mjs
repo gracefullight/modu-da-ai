@@ -6,7 +6,7 @@ import path from "node:path";
 // Playwright routing can miss the first navigation created by chrome.tabs.create.
 // Change only the origins in a temporary copy, never the production manifest.
 export async function localSites(source, mock) {
-  const dir = await mkdtemp(path.join(os.tmpdir(), "samsori-test-"));
+  const dir = await mkdtemp(path.join(os.tmpdir(), "modu-da-ai-test-"));
   await cp(source, dir, { recursive: true });
   const hosts = ["ai.daum.net", "all.adot.ai", "ai4all.kakao.com"];
   const visits = [];

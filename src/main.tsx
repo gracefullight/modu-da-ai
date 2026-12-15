@@ -47,6 +47,7 @@ import { VoiceButton } from "./voice";
 import "./style.css";
 
 const icons = [Cube, StarFour, ChatCircleDots];
+// Retain the original storage namespace for existing installations.
 const key = "samsori.rooms.v1";
 function read(): Room[] {
   try {
@@ -353,7 +354,7 @@ function App() {
             </div>
           ))}
           <small>
-            전송하면 선택한 서비스에 파일이 올라갑니다. 삼소리에는 파일명만 남아요.
+            전송하면 선택한 서비스에 파일이 올라갑니다. 모두다아이에는 파일명만 남아요.
             {enabled[1] ? " 에이닷올은 하루 3개까지 가능해요." : ""}
           </small>
           {warnings.map((w) => (
@@ -449,7 +450,7 @@ function App() {
               <i />
               <i />
             </div>
-            <b>삼소리</b>
+            <b>모두다아이</b>
             <div className="space" />
             <button
               type="button"
@@ -504,7 +505,7 @@ function App() {
               {dark ? <Sun /> : <Moon />}
               {dark ? "라이트 모드" : "다크 모드"}
             </button>
-            <small>삼소리 기록은 이 브라우저에 저장돼요.</small>
+            <small>모두다아이 기록은 이 브라우저에 저장돼요.</small>
           </footer>
         </aside>
       )}
@@ -555,7 +556,9 @@ function App() {
                 title="대화 삭제"
                 disabled={busy || locked}
                 onClick={() => {
-                  if (confirm("삼소리에서 이 대화를 삭제할까요? 각 AI의 원본은 그대로 남습니다.")) {
+                  if (
+                    confirm("모두다아이에서 이 대화를 삭제할까요? 각 AI의 원본은 그대로 남습니다.")
+                  ) {
                     setRooms(rooms.filter((r) => r.id !== id));
                     go("");
                   }

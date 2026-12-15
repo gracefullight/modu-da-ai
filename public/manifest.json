@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "삼소리 · AI 답변 비교",
-  "version": "0.2.0",
+  "name": "모두다아이 · AI 답변 비교",
+  "version": "0.2.1",
   "description": "이음큐브, 에이닷올, 톡톡박사에 한 번에 질문하고 대화별로 답변을 비교합니다.",
   "action": {
-    "default_title": "삼소리 열기"
+    "default_title": "모두다아이 열기"
   },
   "background": {
     "service_worker": "worker.js"
