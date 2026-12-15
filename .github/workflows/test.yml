@@ -8,11 +8,13 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run check && npm run build
-      - run: npx playwright-core install chromium --no-shell
-      - run: npm test
+      - run: bun install --frozen-lockfile
+      - run: bun run check && bun run build
+      - run: bunx playwright-core install chromium --no-shell
+      - run: bun run test

@@ -218,6 +218,10 @@ test((useShell ? "shell transport" : "unpacked MV3") +
       await prefs.getByRole("link", { name: /oh-my-agent/ }).getAttribute("href"),
       /first-fluke\/oh-my-agent$/,
     );
+    assert.equal(
+      await prefs.getByRole("link", { name: /후원하기/ }).getAttribute("href"),
+      "https://github.com/sponsors/gracefullight",
+    );
     // "Delete all" asks first; dismissing keeps every conversation.
     p.once("dialog", (d) => d.dismiss());
     await prefs.getByRole("button", { name: "모두 삭제" }).click();

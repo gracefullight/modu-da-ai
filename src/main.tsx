@@ -14,6 +14,7 @@ import {
   FileText,
   GearSix,
   GithubLogo,
+  Heart,
   Lightbulb,
   MagnifyingGlass,
   Moon,
@@ -154,6 +155,7 @@ const OMA = "https://github.com/first-fluke/oh-my-agent";
 const about = [
   [GithubLogo, "만든 사람", "gracefullight", "https://github.com/gracefullight"],
   [Bug, "문제 제보", "GitHub 이슈", `${REPO}/issues/new`],
+  [Heart, "후원하기", "GitHub Sponsors", "https://github.com/sponsors/gracefullight"],
   [Code, "소스 코드", "GitHub", REPO],
   [ShieldCheck, "개인정보처리방침", "", `${REPO}/blob/main/PRIVACY.md`],
 ] as const;

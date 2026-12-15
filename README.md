@@ -48,24 +48,28 @@
 - 음성 입력은 Chrome Web Speech API를 사용하며, 브라우저가 인식 서비스에 음성을 보낼 수 있습니다. 녹음은 저장하지 않습니다.
 - 자세한 내용은 [개인정보처리방침](PRIVACY.md)을 확인하세요.
 
+## 후원
+
+모두다아이가 도움이 됐다면 [GitHub Sponsors](https://github.com/sponsors/gracefullight)로 응원해 주세요. 앱의 **설정 → 후원하기**에서도 열 수 있습니다.
+
 ## 문제 제보
 
 버그나 제안은 [GitHub 이슈](https://github.com/gracefullight/modu-da-ai/issues)로 남겨 주세요. 앱의 **설정 → 문제 제보**에서도 바로 열 수 있습니다.
 
 ## 개발
 
-Node.js 24 이상, npm. React + TypeScript, Tailwind CSS v4(KRDS 토큰), Pretendard, Phosphor, Biome, Vite, Manifest V3.
+[Bun](https://bun.sh) 1.4 이상(패키지 관리·스크립트), Node.js 24 이상(테스트 러너). React + TypeScript, Tailwind CSS v4(KRDS 토큰), Pretendard, Phosphor, Biome, Vite, Manifest V3.
 
 ```sh
-mise install        # hk, pkl
+mise install        # bun, hk, pkl
 hk install          # pre-commit·pre-push 훅: Biome(GritQL 플러그인 포함) + TypeScript 7 타입체크
-npm ci
-npm run check       # Biome 포맷·린트 (@gracefullight/biome-plugin 규칙 12개)
-npm run typecheck   # tsc --noEmit (TypeScript 7)
-npm run build
-npx playwright-core install chromium
-npm test            # 빌드된 확장을 Chromium에 로드해 모의 API로 검증
-SHELL_TEST=1 npm test  # GUI를 띄울 수 없는 환경용
+bun install
+bun run check       # Biome 포맷·린트 (@gracefullight/biome-plugin 규칙 12개)
+bun run typecheck   # tsc --noEmit (TypeScript 7)
+bun run build
+bunx playwright-core install chromium
+bun run test        # 빌드된 확장을 Chromium에 로드해 모의 API로 검증
+SHELL_TEST=1 bun run test  # GUI를 띄울 수 없는 환경용
 ```
 
 테스트는 실제 서비스 대신 로컬 모의 API를 사용합니다. 실제 서비스의 전송 성공을 보증하지는 않습니다.

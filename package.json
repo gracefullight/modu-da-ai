@@ -1,10 +1,10 @@
 {
   "name": "modu-da-ai",
-  "version": "0.4.5",
+  "version": "0.4.6",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "npm run typecheck && vite build && esbuild src/bridge.ts --bundle --format=iife --outfile=dist/bridge.js && esbuild src/worker.ts --bundle --format=iife --outfile=dist/worker.js",
+    "build": "bun run typecheck && vite build && esbuild src/bridge.ts --bundle --format=iife --outfile=dist/bridge.js && esbuild src/worker.ts --bundle --format=iife --outfile=dist/worker.js",
     "check": "biome check",
     "lint": "biome lint",
     "typecheck": "tsc --noEmit",
@@ -36,5 +36,6 @@
   "imports": {
     "#src/*": "./src/*",
     "#tests/*": "./tests/*"
-  }
+  },
+  "packageManager": "bun@1.4.5"
 }
