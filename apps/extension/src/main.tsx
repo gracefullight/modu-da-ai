@@ -789,9 +789,6 @@ function App() {
               {dark ? <Sun /> : <Moon />}
               {dark ? "라이트 모드" : "다크 모드"}
             </button>
-            <small className="text-muted mx-2.5 mt-[9px] block text-[13px]">
-              모두다아이 기록은 이 브라우저에 저장돼요.
-            </small>
           </footer>
         </aside>
       )}
