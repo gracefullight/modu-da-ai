@@ -1,0 +1,13 @@
+# Changelog
+
+## [0.4.7](https://github.com/gracefullight/modu-da-ai/compare/v0.4.6...v0.4.7) (2026-12-15)
+
+
+### 기능
+
+* **api:** OpenAI 호환 로컬 API 선택 빌드 추가 ([6f15562](https://github.com/gracefullight/modu-da-ai/commit/6f15562ad790e0bebb98ea37414ae87c4bbefea7))
+
+
+### 버그 수정
+
+* **api:** 톡톡박사 스트리밍에서 첫 토큰이 빠지던 문제 수정 ([e8b4ef2](https://github.com/gracefullight/modu-da-ai/commit/e8b4ef2533b17e08f9c4cb685bf3302a22343e29))
