@@ -32,13 +32,14 @@ import {
   Trash,
   X,
 } from "@phosphor-icons/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Markdown from "react-markdown";
 import gfm from "remark-gfm";
 import { acceptFor, pack, type Upload, validation } from "@/attachments";
 import LatticeLoader from "@/react-bits/LatticeLoader";
 import { PromptBar } from "@/react-bits/PromptBar";
+import { search as find, index } from "@/search";
 import {
   ask,
   extension,
@@ -551,11 +552,8 @@ function App() {
       };
     });
   }
-  const list = rooms
-    .filter((r) =>
-      [r.title, ...r.turns.map((t) => t.prompt)].join(" ").toLowerCase().includes(q.toLowerCase()),
-    )
-    .sort((a, b) => Number(!!b.pin) - Number(!!a.pin) || b.updated - a.updated);
+  const docs = useMemo(() => index(rooms), [rooms]);
+  const hits = useMemo(() => find(docs, q), [docs, q]);
   const composer = (docked: boolean) => (
     <PromptBar
       key={id}
@@ -747,22 +745,49 @@ function App() {
             />
           </label>
           <h3 className="text-muted mx-2.5 mt-4 mb-2.5 text-[13px] font-bold">
-            내 대화 <small className="ml-1 text-[13px]">{list.length}</small>
+            {q.trim() ? "검색 결과" : "내 대화"}{" "}
+            <small className="ml-1 text-[13px]">{hits.length}</small>
           </h3>
           <nav className="flex-1 overflow-auto">
-            {list.map((r) => (
+            {hits.map(({ room: r, snippet }) => (
               <button
                 type="button"
                 key={r.id}
                 aria-current={id === r.id}
                 onClick={() => go(r.id)}
-                className="aria-[current=true]:bg-hover aria-[current=true]:text-accent w-full justify-start px-2.5 py-[11px] text-left"
+                className="aria-[current=true]:bg-hover aria-[current=true]:text-accent w-full items-start justify-start px-2.5 py-[11px] text-left"
               >
-                {r.pin ? <PushPin weight="fill" /> : <ChatsCircle />}
-                <span className="truncate">{r.title}</span>
+                {r.pin ? (
+                  <PushPin weight="fill" className="mt-0.5 flex-none" />
+                ) : (
+                  <ChatsCircle className="mt-0.5 flex-none" />
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">{r.title}</span>
+                  {snippet && (
+                    <small className="text-muted mt-0.5 line-clamp-2 text-[12px] leading-[1.5] font-normal break-all">
+                      <span className="mr-1 font-bold">
+                        {snippet.field === "prompt" ? "질문" : "답변"}
+                      </span>
+                      {snippet.parts.map((p, n) =>
+                        p.hit ? (
+                          <mark
+                            // biome-ignore lint/suspicious/noArrayIndexKey: parts never reorder.
+                            key={n}
+                            className="text-ink rounded-sm bg-[color-mix(in_srgb,var(--accent)_22%,transparent)]"
+                          >
+                            {p.text}
+                          </mark>
+                        ) : (
+                          p.text
+                        ),
+                      )}
+                    </small>
+                  )}
+                </span>
               </button>
             ))}
-            {!list.length && (
+            {!hits.length && (
               <p className="text-muted my-[13px] px-2.5 text-[13px] leading-[1.75] whitespace-pre-line">
                 {q ? "검색 결과가 없어요." : "아직 대화가 없어요."}
               </p>
