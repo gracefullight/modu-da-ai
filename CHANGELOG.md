@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.14](https://github.com/gracefullight/modu-da-ai/compare/v0.4.13...v0.4.14) (2026-12-15)
+
+
+### 버그 수정
+
+* 이음큐브 답변의 [cite-N] 인용 표기를 출처 링크로 바꿈 ([b5d437d](https://github.com/gracefullight/modu-da-ai/commit/b5d437d4529008155b0117da5869028e29ca4e79))
+
 ## [0.4.13](https://github.com/gracefullight/modu-da-ai/compare/v0.4.12...v0.4.13) (2026-12-15)
 
 
