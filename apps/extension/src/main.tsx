@@ -16,6 +16,7 @@ import {
   GithubLogo,
   Heart,
   Lightbulb,
+  LinkSimple,
   MagnifyingGlass,
   Moon,
   Paperclip,
@@ -32,6 +33,7 @@ import {
   Trash,
   X,
 } from "@phosphor-icons/react";
+import { useAtom } from "jotai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Markdown from "react-markdown";
@@ -52,6 +54,7 @@ import {
   status,
   type Turn,
 } from "@/session";
+import { syncScrollAtom } from "@/settings";
 import { Speaker } from "@/speaker";
 import { type Pane, SplitView, type Tone } from "@/split";
 import { TitleEditor } from "@/title";
@@ -198,8 +201,24 @@ function Ad() {
   );
 }
 
+function Switch({ label, on, set }: { label: string; on: boolean; set: (on: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      onClick={() => set(!on)}
+      className="bg-line aria-checked:bg-brand relative h-7 w-12 shrink-0 rounded-full p-0 transition-colors"
+    >
+      <span className="absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform in-aria-checked:translate-x-5" />
+    </button>
+  );
+}
+
 function App() {
   const [rooms, setRooms] = useState(read);
+  const [sync, setSync] = useAtom(syncScrollAtom);
   const [id, select] = useState("");
   const [fold, toggle] = useState(innerWidth < 950 || localStorage.fold === "yes");
   const [dark, theme] = useState(localStorage.theme === "dark");
@@ -1038,19 +1057,25 @@ function App() {
           {dark ? <Moon /> : <Sun />}
           <span>다크 모드</span>
           <div className="flex-1" />
-          <button
-            type="button"
-            role="switch"
-            aria-checked={dark}
-            aria-label="다크 모드"
-            onClick={() => {
-              theme(!dark);
-              localStorage.theme = dark ? "light" : "dark";
+          <Switch
+            label="다크 모드"
+            on={dark}
+            set={(on) => {
+              theme(on);
+              localStorage.theme = on ? "dark" : "light";
             }}
-            className="bg-line aria-checked:bg-brand relative h-7 w-12 rounded-full p-0 transition-colors"
-          >
-            <span className="absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform in-aria-checked:translate-x-5" />
-          </button>
+          />
+        </div>
+        <div className="border-line flex items-center gap-[9px] border-t py-3">
+          <LinkSimple />
+          <span className="min-w-0">
+            스크롤 함께 움직이기
+            <small className="text-muted block text-[13px]">
+              답변 하나를 스크롤하면 다른 답변도 같은 질문 위치로 따라가요.
+            </small>
+          </span>
+          <div className="flex-1" />
+          <Switch label="스크롤 함께 움직이기" on={sync} set={setSync} />
         </div>
         <h3 className="text-muted mt-4 mb-1 text-[13px] font-bold">기록</h3>
         <div className="border-line flex items-center gap-[9px] border-t py-3">

@@ -9,6 +9,7 @@ import {
   Rows,
   Tabs,
 } from "@phosphor-icons/react";
+import { useAtom } from "jotai";
 import {
   type KeyboardEvent,
   type PointerEvent,
@@ -19,6 +20,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { syncScrollAtom } from "@/settings";
 import { cn, mini } from "@/ui";
 
 const dot =
@@ -40,11 +42,10 @@ interface Layout {
   sizes: Record<number, number>;
   hidden: number[];
   max: number | null;
-  sync: boolean;
   tab: number;
 }
 const store = "modu.split.v1";
-const fallback: Layout = { mode: "row", sizes: {}, hidden: [], max: null, sync: true, tab: 0 };
+const fallback: Layout = { mode: "row", sizes: {}, hidden: [], max: null, tab: 0 };
 function load(): Layout {
   try {
     const v = JSON.parse(localStorage.getItem(store) || "{}");
@@ -80,6 +81,7 @@ export function SplitView({
   stamp?: string;
 }) {
   const [layout, setLayout] = useState(load);
+  const [sync, setSync] = useAtom(syncScrollAtom);
   const [box, setBox] = useState({ w: 1200, h: 800 });
   const [dragging, setDragging] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -158,7 +160,7 @@ export function SplitView({
   }, [layout.max, patch]);
 
   function follow(from: number) {
-    if (!layout.sync || syncing.current !== null) return;
+    if (!sync || syncing.current !== null) return;
     const src = scrollers.current.get(from);
     if (!src) return;
     const turns = [...src.querySelectorAll<HTMLElement>("[data-turn]")];
@@ -304,11 +306,11 @@ export function SplitView({
           </button>
           <button
             type="button"
-            title={layout.sync ? "스크롤 따로 움직이기" : "스크롤 함께 움직이기"}
+            title={sync ? "스크롤 따로 움직이기" : "스크롤 함께 움직이기"}
             aria-label="스크롤 함께 움직이기"
-            aria-pressed={layout.sync}
+            aria-pressed={sync}
             disabled={open.length < 2}
-            onClick={() => patch({ sync: !layout.sync })}
+            onClick={() => setSync(!sync)}
           >
             <LinkSimple />
           </button>

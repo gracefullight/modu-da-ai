@@ -10,9 +10,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@modu-da-ai/protocol": "workspace:*",
     "@gracefullight/krds-tokens": "^1.0.1",
+    "@modu-da-ai/protocol": "workspace:*",
     "@phosphor-icons/react": "^2.1.10",
+    "jotai": "^3.1.0",
     "pretendard": "^1.3.9",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
