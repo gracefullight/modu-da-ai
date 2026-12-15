@@ -4,7 +4,7 @@ min_hk_version = "2.16.0"
 
 // Biome lint/format, including every @gracefullight/biome-plugin GritQL rule wired in biome.json.
 local biome = new Step {
-  glob = List("src/**/*.{ts,tsx,css}", "tests/**/*.mjs", "vite.config.ts", "biome.json", "tsconfig.json")
+  glob = List("src/**/*.{ts,tsx,css}", "tests/**/*.mjs", "vite.config.ts", "biome.json", "tsconfig.json", "site/src/**/*.{ts,tsx,css}", "site/vite.config.ts")
   check = "bunx --bun biome check --no-errors-on-unmatched {{files}}"
   fix = "bunx --bun biome check --write --no-errors-on-unmatched {{files}}"
 }
@@ -15,9 +15,16 @@ local typecheck = new Step {
   check = "bunx --bun tsc --noEmit"
 }
 
+// Landing page (site/) has its own tsconfig and dependencies.
+local site_typecheck = new Step {
+  glob = List("site/src/**/*.{ts,tsx}", "site/tsconfig*.json", "site/package.json")
+  check = "cd site && bunx --bun tsc -b"
+}
+
 local linters = new Mapping<String, Step> {
   ["biome"] = biome
   ["typecheck"] = typecheck
+  ["site-typecheck"] = site_typecheck
 }
 
 hooks {

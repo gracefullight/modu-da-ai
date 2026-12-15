@@ -2,6 +2,8 @@
 
 **'모두의 AI'(모두아이) 세 서비스의 질문과 답변을 한 화면에서 확인하는 Chrome 확장 프로그램입니다.**
 
+소개 페이지: https://gracefullight.dev/modu-da-ai/
+
 '모두의 AI'는 과학기술정보통신부와 SKT·카카오·KT 컨소시엄이 2026년 12월 15일 함께 출시한 전 국민 AI 서비스 공동 브랜드입니다. KT **이음큐브**, SKT **에이닷올**, 카카오 **톡톡박사** 세 서비스가 있는데, 서비스마다 사이트가 따로라서 같은 질문을 세 번 입력하고 답변을 오가며 비교해야 합니다.
 
 모두다아이(모두다AI)는 질문을 한 번만 입력하면 세 서비스에 동시에 보내고, 세 답변을 나란히 보여 줍니다. 어느 서비스가 더 빠르고 정확하게 답했는지 바로 비교할 수 있어요.
@@ -75,6 +77,17 @@ SHELL_TEST=1 bun run test  # GUI를 띄울 수 없는 환경용
 ### 릴리스
 
 [Release Please](https://github.com/googleapis/release-please)가 main의 [Conventional Commits](https://www.conventionalcommits.org/ko/)(`feat:`, `fix:` 등)로 릴리스를 자동으로 만듭니다. main에 푸시된 커밋이 테스트(Extension checks)를 통과하면 릴리스 PR을 열고 바로 머지합니다. 그러면 `package.json`·`public/manifest.json` 버전과 `CHANGELOG.md`가 갱신되고, 태그와 GitHub 릴리스가 생성되며, 빌드한 확장 ZIP이 릴리스에 첨부됩니다. 이 ZIP을 Chrome 웹스토어에 올리면 됩니다. `docs`, `test`, `chore`, `ci` 커밋만 있으면 릴리스하지 않습니다.
+
+### 소개 페이지
+
+`site/`는 GitHub Pages로 배포하는 랜딩 페이지입니다(Vite, React, TypeScript, Tailwind CSS v4, basecn, React Bits, three.js). 히어로의 3D 모델은 `site/blender/build_scene.py`로 Blender에서 만들어 `site/public/models/modu.glb`로 내보냅니다.
+
+```sh
+cd site && bun install && bun run dev
+uv run --python 3.13 --with bpy python site/blender/build_scene.py  # 3D 모델 다시 만들기
+```
+
+main에 `site/` 변경이 푸시되면 Landing page 워크플로가 빌드해 배포합니다. `site/` 변경은 확장 릴리스에 포함되지 않습니다.
 
 테스트는 실제 서비스 대신 로컬 모의 API를 사용합니다. 실제 서비스의 전송 성공을 보증하지는 않습니다.
 

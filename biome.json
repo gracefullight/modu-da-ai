@@ -21,7 +21,17 @@
     }
   },
   "files": {
-    "includes": ["src/**", "tests/**", "vite.config.ts", "biome.json", "tsconfig.json"]
+    "includes": [
+      "src/**",
+      "tests/**",
+      "vite.config.ts",
+      "biome.json",
+      "tsconfig.json",
+      "site/src/**",
+      "!site/src/components/react-bits",
+      "!site/src/components/ui",
+      "site/vite.config.ts"
+    ]
   },
   "css": {
     "parser": {
