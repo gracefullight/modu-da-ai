@@ -8,10 +8,68 @@ import path from "node:path";
 import test from "node:test";
 import { chromium } from "playwright-core";
 
-function mock(host, url = "/") {
+function mock(host, url = "/", body) {
   const daum = host === "ai.daum.net",
     adot = host === "all.adot.ai";
   const id = "1234567890abcdef1234567890abcdef";
+  // Direct API transport: the same endpoints and event shapes the real services use.
+  const reply = (q) => `테스트 답변 ${q}`;
+  if (daum && url.startsWith("/ai/moai/stream"))
+    return {
+      sse: [
+        { event: "thread", data: { thread_id: body.thread_id ?? id } },
+        {
+          event: "thread.item.done",
+          data: {
+            item: {
+              type: "assistant_message",
+              thread_id: body.thread_id ?? id,
+              turn_seq: body.turn,
+              content: [{ type: "output_text", text: reply(body.q) }],
+            },
+          },
+        },
+      ],
+    };
+  if (daum && url.startsWith("/ai/moai/threads?")) return { json: { success: true } };
+  if (adot && url === "/api/v1/conversations") return { json: { id } };
+  if (adot && url.startsWith("/api/v1/conversations?")) return { json: { items: [] } };
+  if (adot && url.startsWith("/api/v1/events"))
+    return {
+      sse: [
+        { event: "block.message", data: { message: { content: [{ type: "json" }] } } },
+        {
+          event: "block.delta",
+          data: {
+            delta: { content: [{ type: "text", text: reply(body.message.content[0].text) }] },
+          },
+        },
+        { event: "done", data: {} },
+      ],
+    };
+  if (host === "ai4all.kakao.com" && url === "/api/v1/users/me")
+    return { json: { accessToken: "t" } };
+  if (host === "chatkit.kakao.com") {
+    if (url === "/api/v1/threads") return { json: { id } };
+    if (url.endsWith("/run"))
+      return {
+        sse: [
+          {
+            data: {
+              type: "thread.item.done",
+              item: {
+                type: "assistant_message",
+                contents: [
+                  { type: "thinking", text: "생각" },
+                  { type: "text", text: reply(body.input.prompt) },
+                ],
+              },
+            },
+          },
+        ],
+      };
+    return { json: {} };
+  }
   if (daum && url.startsWith(`/ai/moai/threads/${id}`))
     return { delay: 2500, json: { data: { title: "이음큐브가 지은 제목" } } };
   if (adot && url.startsWith(`/api/v1/conversations/${id}`))
@@ -30,14 +88,17 @@ test((useShell ? "shell transport" : "unpacked MV3") +
   ": UI, parallel turns, closed tab recovery and persistence", {
   timeout: 65000,
 }, async () => {
-  const { dir, visits, close } = await localSites(path.resolve("dist"), mock);
-  const browser = useShell ? await chromium.launch() : null;
+  const { dir, visits, posts, close } = await localSites(path.resolve("dist"), mock);
+  // Mock sites live on loopback; allow the test page to reach them like an extension with host access would.
+  const lna =
+    "--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights";
+  const browser = useShell ? await chromium.launch({ args: [lna] }) : null;
   const ctx = browser
     ? await browser.newContext()
     : await chromium.launchPersistentContext("", {
         channel: "chromium",
         headless: true,
-        args: [`--disable-extensions-except=${dir}`, `--load-extension=${dir}`],
+        args: [`--disable-extensions-except=${dir}`, `--load-extension=${dir}`, lna],
       });
   try {
     const worker = useShell
@@ -142,12 +203,19 @@ test((useShell ? "shell transport" : "unpacked MV3") +
       .close();
     await p.getByRole("button", { name: "에이닷올", exact: true }).click();
     await send("후속 질문", 2);
+    // Text questions go straight to the APIs: the closed 이음큐브 tab is not reopened.
+    assert.equal(pages().length, 2);
+    assert.ok(
+      posts.some(
+        (x) => x.url.startsWith("/ai/moai/stream") && x.body.thread_id && x.body.q === "후속 질문",
+      ),
+    );
+    assert.ok(posts.some((x) => x.host === "chatkit.kakao.com" && x.url.endsWith(`/run`)));
     // 이음큐브 names its thread later; it is kept as a rename suggestion, not applied.
     await p.waitForFunction(() =>
       localStorage["samsori.rooms.v1"].includes("이음큐브가 지은 제목"),
     );
     assert.equal(await p.getByRole("navigation").getByText("에이닷올이 지은 제목").count(), 1);
-    assert.ok(visits.some((u) => u.searchParams.has("tid")));
     assert.equal(await p.locator("article").count(), 5);
     // Split view: one pane per service, settled summary, resize, hide, maximize, tabs.
     await p

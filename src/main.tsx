@@ -72,7 +72,7 @@ function read(): Room[] {
         for (const a of Object.values(t.results))
           if (a.pending) {
             a.pending = false;
-            a.error = "답변 수신이 중단됐어요. 원본 탭을 확인하세요.";
+            a.error = "답변 수신이 중단됐어요. 원본 대화를 확인하세요.";
           }
     return rooms;
   } catch {
@@ -92,7 +92,7 @@ function tone(a?: Result): { tone: Tone; status: string } {
 function summary(t?: Turn) {
   if (!t) return null;
   const all = Object.entries(t.results).map(([i, a]) => ({ i: +i, a }));
-  const ok = all.filter((x) => x.a.answer);
+  const ok = all.filter((x) => x.a.answer && !x.a.pending);
   const waiting = all.filter((x) => x.a.pending).length;
   const failed = all.length - ok.length - waiting;
   if (!t.settled || waiting)
@@ -229,19 +229,35 @@ function App() {
       ...y,
       results: { ...y.results, [i]: { pending: true, started } },
     }));
-    const done = (a: Result) =>
+    // Stream partial text into the pane, at most every 150 ms to spare storage writes.
+    let partial = "";
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const live = (text: string) => {
+      partial = text;
+      timer ??= setTimeout(() => {
+        timer = undefined;
+        patchTurn(r.id, t.id, (y) =>
+          y.results[i]?.pending
+            ? { ...y, results: { ...y.results, [i]: { pending: true, started, answer: partial } } }
+            : y,
+        );
+      }, 150);
+    };
+    const done = (a: Result) => {
+      clearTimeout(timer);
       patchTurn(r.id, t.id, (y) => ({
         ...y,
         results: { ...y.results, [i]: { ...a, pending: false, started, ended: Date.now() } },
       }));
-    return ask(r, i, t.prompt, media)
+    };
+    return ask(r, i, t.prompt, media, live)
       .then(
         (a) => {
           done(a);
           if (a.answer) adopt(r, i, a.url, t.prompt);
         },
         (e) => {
-          done({ error: "답변을 받지 못했어요. 원본 탭을 확인하세요." });
+          done({ error: "답변을 받지 못했어요. 원본 대화를 확인하세요." });
           throw e;
         },
       )
@@ -812,7 +828,7 @@ function App() {
             연결 관리{" "}
             <small
               className="text-accent text-[13px] font-bold tabular-nums"
-              title="입력 가능한 서비스 수"
+              title="연결된 서비스 수"
             >
               {linked.filter(Boolean).length}/3
             </small>
@@ -874,9 +890,7 @@ function App() {
           </>
         )}
         <div className="text-muted max-phone:text-xs px-3 pt-3.5 pb-[19px] text-center text-[13px] break-keep">
-          {busy
-            ? "답변을 받는 동안 이 화면과 원본 탭을 열어 두세요."
-            : "개인정보는 입력하지 마세요."}
+          {busy ? "답변을 받는 동안 이 화면을 열어 두세요." : "개인정보는 입력하지 마세요."}
         </div>
       </main>
       <dialog
@@ -891,8 +905,8 @@ function App() {
           </button>
         </header>
         <p>
-          이 Chrome 프로필의 로그인 상태를 사용해요. 로그인이 풀리면 해당 사이트를 열어 다시
-          로그인하세요.
+          이 Chrome 프로필의 로그인 상태로 각 서비스에 바로 질문해요. 탭을 따로 열지 않아요.
+          로그인이 풀리면 해당 사이트를 열어 다시 로그인하세요.
         </p>
         {services.map((s, i) => {
           const Icon = icons[i];
@@ -905,7 +919,7 @@ function App() {
               <strong>{s.name}</strong>
               <div className="flex-1" />
               <small className="text-muted max-phone:text-xs text-[13px]">
-                {linked[i] ? "입력 가능" : "입력창 확인 필요"}
+                {linked[i] ? "연결됨" : "로그인 필요"}
               </small>
               <button type="button" className="text-accent" onClick={() => openSite(i)}>
                 열기
@@ -914,13 +928,10 @@ function App() {
             </div>
           );
         })}
-        <p>
-          입력 가능 여부만 표시해요. 로그인 여부는 각 사이트에서 확인하세요. 전용 탭을 닫아도 다음
-          질문을 보내면 다시 열려요.
-        </p>
+        <p>파일을 첨부한 질문만 해당 사이트를 백그라운드 탭으로 열어 올려요.</p>
         <button type="button" className={cn(primary, "w-full")} onClick={refresh}>
           <ArrowsClockwise />
-          입력창 다시 확인
+          연결 다시 확인
         </button>
       </dialog>
       {note && (

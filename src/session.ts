@@ -1,3 +1,4 @@
+import { LoginError, prepare, reachable, send, title } from "./api";
 import type { Upload } from "./attachments";
 export const services = [
   { name: "이음큐브", home: "https://ai.daum.net/moai?w=ai", color: "#1556bc" },
@@ -9,6 +10,8 @@ export interface Result {
   error?: string;
   url?: string;
   pending?: boolean;
+  /** 이음큐브 turn number, so the next follow-up continues the same thread. */
+  turn?: number;
   started?: number;
   ended?: number;
 }
@@ -71,43 +74,19 @@ async function probe(id: number) {
 }
 export async function status() {
   if (!extension) return services.map(() => false);
-  const open = await chrome.tabs.query({});
-  const states = await Promise.all(open.map((t) => (t.id ? probe(t.id) : undefined)));
-  return services.map((s) =>
-    states.some((x) => x?.ready && x.url.startsWith(`${new URL(s.home).origin}/`)),
-  );
-}
-function threadId(i: number, url: string) {
-  const u = new URL(url);
-  return i === 0 ? u.searchParams.get("tid") : u.pathname.split("/").pop();
+  await prepare();
+  return Promise.all(services.map((_, i) => reachable(i)));
 }
 /** Poll one service for the title it generated for this thread. Read-only. */
-export async function serviceTitle(room: Room, i: number, url?: string) {
+export async function serviceTitle(_room: Room, i: number, url?: string) {
   const normalized = thread(i, url);
   if (!extension || !normalized) return;
-  const id = threadId(i, normalized);
-  if (!id) return;
-  const origin = new URL(services[i].home).origin;
-  for (const wait of [800, 1500, 2500, 4000, 6000]) {
+  for (const wait of [600, 1200, 2500, 4000, 6000]) {
     await pause(wait);
-    const own = tabs.get(`${room.id}:${i}`);
-    const ids = own ? [own] : [];
-    if (!own)
-      try {
-        // Without host permissions tab.url is hidden, so ask each bridge where it is.
-        const open = await chrome.tabs.query({});
-        for (const t of open)
-          if (t.id && t.id !== own && (await probe(t.id))?.url.startsWith(`${origin}/`))
-            ids.push(t.id);
-      } catch {}
-    for (const tab of ids) {
-      try {
-        const reply = (await chrome.tabs.sendMessage(tab, { type: "title", id })) as {
-          title?: string;
-        };
-        if (reply?.title) return reply.title;
-      } catch {}
-    }
+    try {
+      const name = (await title(i, normalized))?.trim();
+      if (name) return name;
+    } catch {}
   }
 }
 export async function openSite(i: number, url?: string) {
@@ -133,8 +112,29 @@ export async function ask(
   i: number,
   prompt: string,
   files: Upload[] = [],
+  onText?: (partial: string) => void,
 ): Promise<Result> {
   if (!extension) return { error: "Chrome 확장 프로그램에서 전송할 수 있어요." };
+  if (files.length) return viaTab(room, i, prompt, files);
+  const url = previous(room, i);
+  const turn = [...room.turns].reverse().find((t) => t.results[i]?.turn)?.results[i].turn;
+  try {
+    await prepare();
+    const reply = await send(i, prompt, { url, turn }, onText);
+    const next = thread(i, reply.url) ?? url;
+    if (reply.answer) return { answer: reply.answer, url: next, turn: reply.turn };
+    return { error: "답변이 비어 있어요. 원본 대화를 확인하세요.", url: next };
+  } catch (e) {
+    if (e instanceof LoginError)
+      return {
+        error: `${services[i].name}에 로그인돼 있지 않아요. 사이트에서 로그인한 뒤 다시 보내세요.`,
+        url,
+      };
+    return { error: "답변을 받는 중 연결이 끊겼어요. 원본 대화에서 답변을 확인하세요.", url };
+  }
+}
+/** File uploads still go through the site's own composer in a background tab. */
+async function viaTab(room: Room, i: number, prompt: string, files: Upload[]): Promise<Result> {
   const expected = previous(room, i);
   const key = `${room.id}:${i}`;
   let id = tabs.get(key);
