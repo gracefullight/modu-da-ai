@@ -54,7 +54,7 @@ import {
   status,
   type Turn,
 } from "@/session";
-import { syncScrollAtom } from "@/settings";
+import { syncScrollAtom, type Theme, themeAtom, useDark } from "@/settings";
 import { Speaker } from "@/speaker";
 import { type Pane, SplitView, type Tone } from "@/split";
 import { TitleEditor } from "@/title";
@@ -201,6 +201,12 @@ function Ad() {
   );
 }
 
+const themes: [Theme, string][] = [
+  ["system", "시스템"],
+  ["light", "라이트"],
+  ["dark", "다크"],
+];
+
 function Switch({ label, on, set }: { label: string; on: boolean; set: (on: boolean) => void }) {
   return (
     <button
@@ -221,7 +227,8 @@ function App() {
   const [sync, setSync] = useAtom(syncScrollAtom);
   const [id, select] = useState("");
   const [fold, toggle] = useState(innerWidth < 950 || localStorage.fold === "yes");
-  const [dark, theme] = useState(localStorage.theme === "dark");
+  const [theme, setTheme] = useAtom(themeAtom);
+  const dark = useDark();
   const [q, search] = useState("");
   const [draft, edit] = useState("");
   const [enabled, enable] = useState([true, true, true]);
@@ -826,10 +833,7 @@ function App() {
             <button
               type="button"
               className="w-full justify-start px-2.5 py-[11px] text-left"
-              onClick={() => {
-                theme(!dark);
-                localStorage.theme = dark ? "light" : "dark";
-              }}
+              onClick={() => setTheme(dark ? "light" : "dark")}
             >
               {dark ? <Sun /> : <Moon />}
               {dark ? "라이트 모드" : "다크 모드"}
@@ -1055,16 +1059,27 @@ function App() {
         <h3 className="text-muted mt-2 mb-1 text-[13px] font-bold">화면</h3>
         <div className="border-line flex items-center gap-[9px] border-t py-3">
           {dark ? <Moon /> : <Sun />}
-          <span>다크 모드</span>
+          <span>테마</span>
           <div className="flex-1" />
-          <Switch
-            label="다크 모드"
-            on={dark}
-            set={(on) => {
-              theme(on);
-              localStorage.theme = on ? "dark" : "light";
-            }}
-          />
+          <fieldset className="bg-panel flex gap-0.5 rounded-full p-0.5">
+            <legend className="sr-only">테마</legend>
+            {themes.map(([value, label]) => (
+              <label
+                key={value}
+                className="text-muted has-checked:bg-paper has-checked:text-ink has-focus-visible:outline-accent cursor-pointer rounded-full px-3 py-1 text-[13px] font-bold has-checked:shadow-sm has-focus-visible:outline-2"
+              >
+                <input
+                  type="radio"
+                  name="theme"
+                  value={value}
+                  checked={theme === value}
+                  onChange={() => setTheme(value)}
+                  className="sr-only"
+                />
+                {label}
+              </label>
+            ))}
+          </fieldset>
         </div>
         <div className="border-line flex items-center gap-[9px] border-t py-3">
           <LinkSimple />
