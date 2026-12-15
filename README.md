@@ -74,7 +74,7 @@ SHELL_TEST=1 bun run test  # GUI를 띄울 수 없는 환경용
 
 ### 릴리스
 
-[Release Please](https://github.com/googleapis/release-please)가 main의 [Conventional Commits](https://www.conventionalcommits.org/ko/)(`feat:`, `fix:` 등)를 모아 릴리스 PR을 만듭니다. PR을 머지하면 `package.json`·`public/manifest.json` 버전과 `CHANGELOG.md`가 갱신되고, 태그와 GitHub 릴리스가 생성되며, 빌드한 확장 ZIP이 릴리스에 첨부됩니다. 이 ZIP을 Chrome 웹스토어에 올리면 됩니다.
+[Release Please](https://github.com/googleapis/release-please)가 main의 [Conventional Commits](https://www.conventionalcommits.org/ko/)(`feat:`, `fix:` 등)로 릴리스를 자동으로 만듭니다. main에 푸시된 커밋이 테스트(Extension checks)를 통과하면 릴리스 PR을 열고 바로 머지합니다. 그러면 `package.json`·`public/manifest.json` 버전과 `CHANGELOG.md`가 갱신되고, 태그와 GitHub 릴리스가 생성되며, 빌드한 확장 ZIP이 릴리스에 첨부됩니다. 이 ZIP을 Chrome 웹스토어에 올리면 됩니다. `docs`, `test`, `chore`, `ci` 커밋만 있으면 릴리스하지 않습니다.
 
 테스트는 실제 서비스 대신 로컬 모의 API를 사용합니다. 실제 서비스의 전송 성공을 보증하지는 않습니다.
 

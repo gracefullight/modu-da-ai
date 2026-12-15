@@ -1,23 +1,54 @@
 name: Release Please
+# Runs only after "Extension checks" passes on a push to main, so an untested commit never ships.
 on:
-  push:
+  workflow_run:
+    workflows: ["Extension checks"]
+    types: [completed]
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: write
   pull-requests: write
+concurrency:
+  group: release
+  cancel-in-progress: false
 jobs:
   release-please:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
+      # 1) Open or update the release PR (version bump + CHANGELOG only).
+      - id: pr
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          skip-github-release: true
+      # 2) Merge it right away. A merge made with GITHUB_TOKEN does not trigger new workflows,
+      #    so the release is cut in the next step of this same run.
+      - if: steps.pr.outputs.pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ fromJSON(steps.pr.outputs.pr).number }}
+        run: |
+          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
+          for i in $(seq 1 20); do
+            [ "$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json state -q .state)" = MERGED ] && break
+            sleep 3
+          done
+      # 3) Tag the merged release PR and create the GitHub release.
       - id: release
         uses: googleapis/release-please-action@v4
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
-  # When the release PR is merged: build the extension and attach the ZIP for the Web Store.
+          skip-github-pull-request: true
+  # Build the extension from the new tag and attach the ZIP for the Chrome Web Store.
   package:
     needs: release-please
     if: needs.release-please.outputs.release_created == 'true'
