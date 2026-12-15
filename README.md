@@ -58,7 +58,7 @@
 
 ## 개발
 
-[Bun](https://bun.sh) 1.4 이상(패키지 관리·스크립트), Node.js 24 이상(테스트 러너). React + TypeScript, Tailwind CSS v4(KRDS 토큰), Pretendard, Phosphor, Biome, Vite, Manifest V3.
+[Bun](https://bun.sh) 1.4 이상(패키지 관리·스크립트), Node.js 24 이상(Vitest 실행). React + TypeScript, Tailwind CSS v4(KRDS 토큰), Pretendard, Phosphor, Biome, Vite, Manifest V3.
 
 ```sh
 mise install        # bun, hk, pkl
@@ -68,7 +68,7 @@ bun run check       # Biome 포맷·린트 (@gracefullight/biome-plugin 규칙 1
 bun run typecheck   # tsc --noEmit (TypeScript 7)
 bun run build
 bunx playwright-core install chromium
-bun run test        # 빌드된 확장을 Chromium에 로드해 모의 API로 검증
+bun run test        # Vitest: 빌드된 확장을 Chromium에 로드해 모의 API로 검증
 SHELL_TEST=1 bun run test  # GUI를 띄울 수 없는 환경용
 ```
 

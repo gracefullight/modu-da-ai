@@ -3,10 +3,9 @@ import { shell } from "#tests/shell.mjs";
 
 const useShell = process.env.SHELL_TEST === "1";
 
-import assert from "node:assert/strict";
 import path from "node:path";
-import test from "node:test";
 import { chromium } from "playwright-core";
+import { expect, test } from "vitest";
 
 function mock(host, url = "/", body) {
   const daum = host === "ai.daum.net",
@@ -118,7 +117,7 @@ test((useShell ? "shell transport" : "unpacked MV3") +
     if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, "home.png") });
     await p.getByTitle("메뉴 접기").click();
     await p.setViewportSize({ width: 390, height: 844 });
-    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 390));
+    expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, "mobile.png") });
     await p.setViewportSize({ width: 1440, height: 900 });
     await p.getByTitle("메뉴 펼치기").click();
@@ -166,18 +165,18 @@ test((useShell ? "shell transport" : "unpacked MV3") +
     await p.getByTitle("음성 입력", { exact: true }).click();
     await p.getByText("동의하고 시작").click();
     await p.getByLabel("음성 입력 취소").click();
-    assert.equal(await editor.inputValue(), "");
+    expect(await editor.inputValue()).toBe("");
     await p.getByTitle("음성 입력", { exact: true }).click();
     await p.getByTitle("음성 입력 종료").click();
-    assert.equal(await editor.inputValue(), "회의록을 요약해 줘");
-    assert.equal(pages().length, 0);
+    expect(await editor.inputValue()).toBe("회의록을 요약해 줘");
+    expect(pages().length).toBe(0);
     await attach.setInputFiles({
       name: "메모.txt",
       mimeType: "text/plain",
       buffer: Buffer.from("abc"),
     });
     await p.getByText(/이음큐브: 메모.txt/).waitFor();
-    assert.ok(await p.getByTitle("3곳에 전송").isDisabled());
+    expect(await p.getByTitle("3곳에 전송").isDisabled()).toBe(true);
     await p.getByLabel("메모.txt 삭제").click();
     await attach.setInputFiles({
       name: "회의록.pdf",
@@ -190,11 +189,11 @@ test((useShell ? "shell transport" : "unpacked MV3") +
     // The fastest service-generated title replaces the first question as the room name.
     await p.getByRole("navigation").getByText("에이닷올이 지은 제목").waitFor();
     for (const t of pages())
-      assert.equal(await t.evaluate(() => document.body.dataset.file), "sample-file-content");
-    assert.ok(
-      !(await p.evaluate(() => JSON.stringify(localStorage).includes(btoa("sample-file-content")))),
-    );
-    assert.equal(pages().length, 3);
+      expect(await t.evaluate(() => document.body.dataset.file)).toBe("sample-file-content");
+    expect(
+      await p.evaluate(() => JSON.stringify(localStorage).includes(btoa("sample-file-content"))),
+    ).toBe(false);
+    expect(pages().length).toBe(3);
     function pages() {
       return ctx.pages().filter((x) => x.url().startsWith("http://site") && x !== p);
     }
@@ -206,48 +205,46 @@ test((useShell ? "shell transport" : "unpacked MV3") +
     // Settings: credits, issue reporting and the oh-my-agent card link out to GitHub.
     await p.getByRole("button", { name: "설정" }).click();
     const prefs = p.getByRole("dialog", { name: "설정" });
-    assert.equal(
-      await prefs.getByRole("link", { name: /만든 사람/ }).getAttribute("href"),
+    expect(await prefs.getByRole("link", { name: /만든 사람/ }).getAttribute("href")).toBe(
       "https://github.com/gracefullight",
     );
-    assert.match(
-      await prefs.getByRole("link", { name: /문제 제보/ }).getAttribute("href"),
+    expect(await prefs.getByRole("link", { name: /문제 제보/ }).getAttribute("href")).toMatch(
       /modu-da-ai\/issues\/new$/,
     );
-    assert.match(
-      await prefs.getByRole("link", { name: /oh-my-agent/ }).getAttribute("href"),
+    expect(await prefs.getByRole("link", { name: /oh-my-agent/ }).getAttribute("href")).toMatch(
       /first-fluke\/oh-my-agent$/,
     );
-    assert.equal(
-      await prefs.getByRole("link", { name: /후원하기/ }).getAttribute("href"),
+    expect(await prefs.getByRole("link", { name: /후원하기/ }).getAttribute("href")).toBe(
       "https://github.com/sponsors/gracefullight",
     );
     // "Delete all" asks first; dismissing keeps every conversation.
     p.once("dialog", (d) => d.dismiss());
     await prefs.getByRole("button", { name: "모두 삭제" }).click();
-    assert.ok((await p.getByRole("navigation").getByRole("button").count()) > 0);
+    expect(await p.getByRole("navigation").getByRole("button").count()).toBeGreaterThan(0);
     await prefs.getByRole("button", { name: "닫기" }).click();
     // Text questions go straight to the APIs: the closed 이음큐브 tab is not reopened.
-    assert.equal(pages().length, 2);
-    assert.ok(
+    expect(pages().length).toBe(2);
+    expect(
       posts.some(
         (x) => x.url.startsWith("/ai/moai/stream") && x.body.thread_id && x.body.q === "후속 질문",
       ),
-    );
-    assert.ok(posts.some((x) => x.host === "chatkit.kakao.com" && x.url.endsWith(`/run`)));
+    ).toBeTruthy();
+    expect(
+      posts.some((x) => x.host === "chatkit.kakao.com" && x.url.endsWith(`/run`)),
+    ).toBeTruthy();
     // 이음큐브 names its thread later; it is kept as a rename suggestion, not applied.
     await p.waitForFunction(() =>
       localStorage["samsori.rooms.v1"].includes("이음큐브가 지은 제목"),
     );
-    assert.equal(await p.getByRole("navigation").getByText("에이닷올이 지은 제목").count(), 1);
-    assert.equal(await p.locator("article").count(), 5);
+    expect(await p.getByRole("navigation").getByText("에이닷올이 지은 제목").count()).toBe(1);
+    expect(await p.locator("article").count()).toBe(5);
     // Split view: one pane per service, settled summary, resize, hide, maximize, tabs.
     await p
       .getByRole("status")
       .getByText(/2곳 모두 답변/)
       .waitFor();
     const panes = p.getByRole("region", { name: /답변$/ });
-    assert.equal(await panes.count(), 3);
+    expect(await panes.count()).toBe(3);
     await p.getByText("에이닷올에는 보내지 않았어요").waitFor();
     if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, "split.png") });
     if (process.env.SHOTS) {
@@ -256,49 +253,49 @@ test((useShell ? "shell transport" : "unpacked MV3") +
       await p.getByRole("button", { name: "라이트 모드" }).click();
     }
     const bar = p.getByRole("separator").first();
-    assert.equal(await bar.getAttribute("aria-valuenow"), "50");
+    expect(await bar.getAttribute("aria-valuenow")).toBe("50");
     await bar.focus();
     await p.keyboard.press("Shift+ArrowRight");
-    assert.ok(Number(await bar.getAttribute("aria-valuenow")) > 50);
+    expect(Number(await bar.getAttribute("aria-valuenow"))).toBeGreaterThan(50);
     const box = await bar.boundingBox();
     await p.mouse.move(box.x + 4, box.y + 200);
     await p.mouse.down();
     await p.mouse.move(box.x - 150, box.y + 200, { steps: 4 });
     await p.mouse.up();
-    assert.ok(Number(await bar.getAttribute("aria-valuenow")) < 50);
+    expect(Number(await bar.getAttribute("aria-valuenow"))).toBeLessThan(50);
     await p.keyboard.press("Enter");
-    assert.equal(await bar.getAttribute("aria-valuenow"), "50");
+    expect(await bar.getAttribute("aria-valuenow")).toBe("50");
     await p.getByRole("button", { name: "톡톡박사 숨기기" }).click();
-    assert.equal(await panes.count(), 2);
+    expect(await panes.count()).toBe(2);
     await p.getByRole("button", { name: "톡톡박사 보이기" }).click();
     await p.getByRole("button", { name: "에이닷올 크게 보기" }).click();
-    assert.equal(await panes.count(), 1);
+    expect(await panes.count()).toBe(1);
     await p.keyboard.press("Escape");
-    assert.equal(await panes.count(), 3);
+    expect(await panes.count()).toBe(3);
     await p.getByRole("button", { name: "탭으로 하나씩" }).click();
-    assert.equal(await p.getByRole("tab").count(), 3);
+    expect(await p.getByRole("tab").count()).toBe(3);
     await p.getByRole("tab", { name: /이음큐브/ }).click();
     await p.keyboard.press("ArrowRight");
-    assert.equal(await p.getByRole("tab", { selected: true }).textContent(), "에이닷올");
-    assert.equal(await p.getByRole("tabpanel").count(), 1);
+    expect(await p.getByRole("tab", { selected: true }).textContent()).toBe("에이닷올");
+    expect(await p.getByRole("tabpanel").count()).toBe(1);
     await p.getByRole("button", { name: "좌우로 나란히" }).click();
     await p.getByTitle("메뉴 접기").click();
     await p.setViewportSize({ width: 600, height: 844 });
     await p.getByRole("tablist").waitFor();
-    assert.equal(await p.getByRole("tab").count(), 3);
+    expect(await p.getByRole("tab").count()).toBe(3);
     if (process.env.SHOTS)
       await p.screenshot({ path: path.join(process.env.SHOTS, "split-mobile.png") });
     await p.setViewportSize({ width: 1440, height: 900 });
     await p.getByRole("tab").first().waitFor({ state: "detached" });
     await p.getByTitle("메뉴 펼치기").click();
-    assert.equal(await panes.count(), 3);
+    expect(await panes.count()).toBe(3);
     await p.reload();
     await p.getByRole("navigation").getByText("에이닷올이 지은 제목").click();
-    assert.equal(await p.getByRole("navigation").getByText("이음큐브가 지은 제목").count(), 0);
+    expect(await p.getByRole("navigation").getByText("이음큐브가 지은 제목").count()).toBe(0);
     // Renaming offers the other services' titles; picking one fills the field, saving names the room.
     await p.getByTitle("이름 변경").click();
     const nameField = p.getByRole("textbox", { name: "대화 이름" });
-    assert.equal(await nameField.inputValue(), "에이닷올이 지은 제목");
+    expect(await nameField.inputValue()).toBe("에이닷올이 지은 제목");
     if (process.env.SHOTS) await p.waitForTimeout(400);
     if (process.env.SHOTS)
       await p.screenshot({
@@ -306,15 +303,17 @@ test((useShell ? "shell transport" : "unpacked MV3") +
         clip: { x: 260, y: 0, width: 760, height: 260 },
       });
     await p.getByRole("button", { name: "이음큐브 제안: 이음큐브가 지은 제목" }).click();
-    assert.equal(await nameField.inputValue(), "이음큐브가 지은 제목");
+    expect(await nameField.inputValue()).toBe("이음큐브가 지은 제목");
     await p.keyboard.press("Escape");
-    assert.equal(await nameField.count(), 0);
+    expect(await nameField.count()).toBe(0);
     await p.getByTitle("이름 변경").click();
     await nameField.fill("내가 정한 이름");
     await nameField.press("Enter");
     await p.getByRole("navigation").getByText("내가 정한 이름").waitFor();
-    assert.ok(await p.evaluate(() => localStorage["samsori.rooms.v1"].includes('"named":true')));
-    assert.equal(await p.locator("article").count(), 5);
+    expect(
+      await p.evaluate(() => localStorage["samsori.rooms.v1"].includes('"named":true')),
+    ).toBeTruthy();
+    expect(await p.locator("article").count()).toBe(5);
     await p.getByTitle("대화 고정").click();
     await p.getByRole("button", { name: "이음큐브", exact: true }).click();
     await p.getByRole("button", { name: "에이닷올", exact: true }).click();
@@ -326,7 +325,7 @@ test((useShell ? "shell transport" : "unpacked MV3") +
     await editor.fill("실패하면 보내지 말기");
     await p.getByTitle("1곳에 전송").click();
     await p.getByText(/첨부를 확인하지 못해 질문을 보내지 않았어요/).waitFor();
-    assert.equal(await p.getByText("테스트 답변 실패하면 보내지 말기").count(), 0);
+    expect(await p.getByText("테스트 답변 실패하면 보내지 말기").count()).toBe(0);
     p.once("dialog", (d) => d.accept());
     await p.getByTitle("대화 삭제", { exact: true }).click();
     await p.getByRole("heading", { level: 1 }).waitFor();
