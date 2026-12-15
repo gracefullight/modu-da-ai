@@ -448,7 +448,8 @@ function App() {
                 ),
               }}
             >
-              {a.answer}
+              {/* Answers saved before 0.4.13 may still carry 이음큐브's [cite-N] markers. */}
+              {a.answer.replace(/[ \t]*\[cite-[\w.:-]+\]/g, "")}
             </Markdown>
           </div>
         )}

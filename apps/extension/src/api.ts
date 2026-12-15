@@ -121,6 +121,36 @@ async function daumLogin() {
   return ok;
 }
 
+type Sources = Record<string, { url?: string }>;
+const CITE = /\[(?:cite-|\^)([\w.:-]+)\]/g;
+
+/**
+ * 이음큐브 marks citations as `[cite-1]` in the final text and `[^1]` in streamed parts; its page
+ * turns them into source chips. Link each to its source, or drop it when the source is unknown.
+ */
+export function daumCites(text: string, sources: Sources = {}) {
+  return text.replace(/(?:[ \t]*\[(?:cite-|\^)[\w.:-]+\])+/g, (run) => {
+    const links = [...run.matchAll(CITE)]
+      .map(([, id]) => {
+        const url = sources[id]?.url;
+        return url && /^https?:\/\//.test(url)
+          ? `[\\[${id}\\]](<${url.replace(/[<>\s]/g, encodeURIComponent)}>)`
+          : "";
+      })
+      .join("");
+    return links ? ` ${links}` : "";
+  });
+}
+
+/** Source lists ride along in the page document the stream patches (`sources: { "1": … }`). */
+function gather(node: unknown, into: Sources, depth = 0) {
+  if (!node || typeof node !== "object" || depth > 8) return;
+  for (const [k, v] of Object.entries(node)) {
+    if (k === "sources" && v && typeof v === "object" && !Array.isArray(v)) Object.assign(into, v);
+    else gather(v, into, depth + 1);
+  }
+}
+
 async function daum(prompt: string, prev: Previous, onText?: OnText): Promise<Reply> {
   if (!(await daumLogin())) throw new LoginError("signed out");
   const tid = prev.url ? new URL(prev.url).searchParams.get("tid") : null;
@@ -141,8 +171,10 @@ async function daum(prompt: string, prev: Previous, onText?: OnText): Promise<Re
   let turn: number | undefined;
   // Partial text arrives as UI patches of Text components; keep them in order.
   const texts = new Map<string, string>();
+  const sources: Sources = {};
   for await (const { event, json } of events(r)) {
     if (event === "thread" || event === "followup") id = json.thread_id ?? id;
+    if (json?.aurora) gather(json.aurora, sources);
     if (event === "snapshot" && onText) {
       for (const p of json.aurora?.patches ?? []) {
         if (p.op === "upsert_component" && p.component?.component === "Text")
@@ -150,7 +182,7 @@ async function daum(prompt: string, prev: Previous, onText?: OnText): Promise<Re
         if (p.op === "remove_component") texts.delete(p.id);
       }
       const partial = [...texts.values()].filter(Boolean).join("\n\n");
-      if (partial) onText(partial);
+      if (partial) onText(daumCites(partial, sources));
     }
     if (event === "thread.item.done" && json.item?.type === "assistant_message") {
       id = json.item.thread_id ?? id;
@@ -161,7 +193,11 @@ async function daum(prompt: string, prev: Previous, onText?: OnText): Promise<Re
         .join("");
     }
   }
-  return { answer, turn, url: id ? `${DAUM}/moai?w=ai&tid=${id}` : undefined };
+  return {
+    answer: daumCites(answer, sources),
+    turn,
+    url: id ? `${DAUM}/moai?w=ai&tid=${id}` : undefined,
+  };
 }
 
 // ── 에이닷올 (all.adot.ai) ─────────────────────────────────────────────
