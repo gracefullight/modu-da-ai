@@ -98,28 +98,28 @@ export function Demo() {
   return (
     <div ref={ref} className="relative">
       <div className="absolute inset-x-0 -inset-y-16 -z-10 bg-[radial-gradient(60%_60%_at_50%_40%,rgb(79_109_255/0.18),transparent)] blur-2xl" />
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0a0e1a]/90 shadow-[0_40px_120px_-30px_rgb(59_130_255/0.45)] backdrop-blur">
-        <div className="flex items-center gap-2 border-b border-white/5 px-4 py-3">
-          <span className="size-3 rounded-full bg-[#ff5f57]" />
-          <span className="size-3 rounded-full bg-[#febc2e]" />
-          <span className="size-3 rounded-full bg-[#28c840]" />
-          <div className="text-muted-foreground ml-3 flex items-center gap-2 text-xs">
+      <div className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0a0e1a]/90 shadow-[0_40px_120px_-30px_rgb(59_130_255/0.45)] backdrop-blur">
+        <div className="order-first flex items-center gap-2 border-b border-white/5 px-4 py-3 md:order-none">
+          <div className="text-muted-foreground flex items-center gap-2 text-xs">
             <img src={`${import.meta.env.BASE_URL}icon.png`} alt="" className="size-4 rounded" />
             모두다아이
           </div>
-          <span className="text-muted-foreground ml-auto rounded-full bg-white/5 px-2.5 py-1 text-[11px]">
-            예시 화면
+          <span className="text-foreground/80 ml-auto rounded-full border border-white/10 px-2.5 py-1 text-xs">
+            예시 답변
           </span>
         </div>
 
-        <div className="grid gap-px bg-white/5 md:grid-cols-3">
+        <div className="flex snap-x snap-mandatory [scrollbar-width:none] gap-px overflow-x-auto bg-white/5 md:grid md:grid-cols-3 md:overflow-visible">
           {services.map((s, i) => {
             const p = progress[i];
             const text = script.answers[i];
             const shown = text.slice(0, Math.floor(text.length * p));
             const done = p >= 1;
             return (
-              <div key={s.name} className="flex min-h-56 flex-col bg-[#0a0e1a] p-4 md:min-h-64">
+              <div
+                key={s.name}
+                className="flex min-h-48 w-[85%] shrink-0 snap-center flex-col bg-[#0a0e1a] p-4 md:min-h-64 md:w-auto"
+              >
                 <div className="mb-3 flex items-center gap-2">
                   <span
                     className="size-2.5 rounded-full"
@@ -147,7 +147,7 @@ export function Demo() {
                   {shown}
                   {phase === "streaming" && !done && (
                     <span
-                      className="ml-0.5 inline-block h-4 w-1.5 translate-y-0.5 animate-pulse rounded-sm"
+                      className="ml-0.5 inline-block h-4 w-1.5 translate-y-0.5 animate-pulse rounded-sm motion-reduce:animate-none"
                       style={{ background: s.color }}
                     />
                   )}
@@ -158,9 +158,9 @@ export function Demo() {
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
-                      className="mt-3 self-start rounded-full px-2.5 py-1 text-[11px] font-medium"
-                      style={{ background: `${s.hex}22`, color: s.hex }}
+                      className="text-foreground mt-3 flex items-center gap-1.5 self-start rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium"
                     >
+                      <span className="size-1.5 rounded-full" style={{ background: s.color }} />
                       가장 빠른 답변
                     </motion.span>
                   )}
@@ -170,12 +170,12 @@ export function Demo() {
           })}
         </div>
 
-        <div className="border-t border-white/5 p-3">
+        <div className="order-first border-b border-white/5 p-3 md:order-none md:border-t md:border-b-0">
           <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
             <span className="flex-1 truncate text-sm">
               {script.prompt.slice(0, typed)}
               {phase === "typing" && (
-                <span className="bg-foreground ml-px inline-block h-4 w-px translate-y-0.5 animate-pulse" />
+                <span className="bg-foreground ml-px inline-block h-4 w-px translate-y-0.5 animate-pulse motion-reduce:animate-none" />
               )}
               {typed === 0 && (
                 <span className="text-muted-foreground">세 AI에게 한 번에 물어보세요</span>
@@ -190,8 +190,8 @@ export function Demo() {
           </div>
         </div>
       </div>
-      <p className="text-muted-foreground mt-3 text-center text-xs">
-        이해를 돕기 위한 예시 애니메이션이에요. 실제 서비스의 답변이 아닙니다.
+      <p className="text-muted-foreground mt-3 text-center text-xs md:hidden">
+        옆으로 넘기면 세 답변을 모두 볼 수 있어요
       </p>
     </div>
   );

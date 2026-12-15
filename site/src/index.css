@@ -77,7 +77,7 @@
 }
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   html {
     scroll-behavior: smooth;
@@ -97,4 +97,10 @@
   html {
     scroll-behavior: auto;
   }
+}
+
+/* Unlayered so it wins over utility `outline-none`: a visible 3:1+ focus ring everywhere. */
+:where(a, button, [role="button"], summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }

@@ -183,13 +183,19 @@ function Rig({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function HeroScene({ reduced = false }: { reduced?: boolean }) {
+export default function HeroScene({
+  reduced = false,
+  active = true,
+}: {
+  reduced?: boolean;
+  active?: boolean;
+}) {
   return (
     <Canvas
       dpr={[1, 1.75]}
       camera={{ position: [0, 0.3, 7.4], fov: 40 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-      frameloop={reduced ? "demand" : "always"}
+      frameloop={reduced || !active ? "demand" : "always"}
       aria-hidden
     >
       <ambientLight intensity={0.35} />
