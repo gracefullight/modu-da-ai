@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.15](https://github.com/gracefullight/modu-da-ai/compare/v0.4.14...v0.4.15) (2026-12-15)
+
+
+### 버그 수정
+
+* 음성 입력 실패 안내를 원인별로 나누고 마지막 인식 문장을 살림 ([2c88be1](https://github.com/gracefullight/modu-da-ai/commit/2c88be1198edaddaee456dc59dd0e77691be312f))
+
 ## [0.4.14](https://github.com/gracefullight/modu-da-ai/compare/v0.4.13...v0.4.14) (2026-12-15)
 
 
