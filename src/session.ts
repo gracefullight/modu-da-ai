@@ -9,12 +9,16 @@ export interface Result {
   error?: string;
   url?: string;
   pending?: boolean;
+  started?: number;
+  ended?: number;
 }
 export interface Turn {
   filenames?: string[];
   id: string;
   prompt: string;
   results: Record<number, Result>;
+  started?: number;
+  settled?: number;
 }
 export interface Room {
   id: string;

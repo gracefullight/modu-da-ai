@@ -138,6 +138,52 @@ test((useShell ? "shell transport" : "unpacked MV3") +
     await send("후속 질문", 2);
     assert.ok(visits.some((u) => u.searchParams.has("tid")));
     assert.equal(await p.locator("article").count(), 5);
+    // Split view: one pane per service, settled summary, resize, hide, maximize, tabs.
+    await p
+      .getByRole("status")
+      .getByText(/2곳 모두 답변/)
+      .waitFor();
+    const panes = p.getByRole("region", { name: /답변$/ });
+    assert.equal(await panes.count(), 3);
+    await p.getByText("이 질문은 에이닷올에 보내지 않았어요.").waitFor();
+    if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, "split.png") });
+    const bar = p.getByRole("separator").first();
+    assert.equal(await bar.getAttribute("aria-valuenow"), "50");
+    await bar.focus();
+    await p.keyboard.press("Shift+ArrowRight");
+    assert.ok(Number(await bar.getAttribute("aria-valuenow")) > 50);
+    const box = await bar.boundingBox();
+    await p.mouse.move(box.x + 4, box.y + 200);
+    await p.mouse.down();
+    await p.mouse.move(box.x - 150, box.y + 200, { steps: 4 });
+    await p.mouse.up();
+    assert.ok(Number(await bar.getAttribute("aria-valuenow")) < 50);
+    await p.keyboard.press("Enter");
+    assert.equal(await bar.getAttribute("aria-valuenow"), "50");
+    await p.getByRole("button", { name: "톡톡박사 숨기기" }).click();
+    assert.equal(await panes.count(), 2);
+    await p.getByRole("button", { name: "톡톡박사 보이기" }).click();
+    await p.getByRole("button", { name: "에이닷올 크게 보기" }).click();
+    assert.equal(await panes.count(), 1);
+    await p.keyboard.press("Escape");
+    assert.equal(await panes.count(), 3);
+    await p.getByRole("button", { name: "탭으로 하나씩" }).click();
+    assert.equal(await p.getByRole("tab").count(), 3);
+    await p.getByRole("tab", { name: /이음큐브/ }).click();
+    await p.keyboard.press("ArrowRight");
+    assert.equal(await p.getByRole("tab", { selected: true }).textContent(), "에이닷올");
+    assert.equal(await p.getByRole("tabpanel").count(), 1);
+    await p.getByRole("button", { name: "좌우로 나란히" }).click();
+    await p.getByTitle("메뉴 접기").click();
+    await p.setViewportSize({ width: 600, height: 844 });
+    await p.getByRole("tablist").waitFor();
+    assert.equal(await p.getByRole("tab").count(), 3);
+    if (process.env.SHOTS)
+      await p.screenshot({ path: path.join(process.env.SHOTS, "split-mobile.png") });
+    await p.setViewportSize({ width: 1440, height: 900 });
+    await p.getByRole("tab").first().waitFor({ state: "detached" });
+    await p.getByTitle("메뉴 펼치기").click();
+    assert.equal(await panes.count(), 3);
     await p.reload();
     await p.getByRole("navigation").getByText("첫 질문").click();
     assert.equal(await p.locator("article").count(), 5);

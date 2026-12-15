@@ -4,3 +4,14 @@ dist/
 .env*
 .DS_Store
 *.log
+
+# oh-my-agent runtime (local artifacts — do not commit)
+.agents/oma-config.local.yaml
+.antigravitycli/
+.agents/results/
+.agents/state/
+.agents/backup/
+docs/plans/
+.migration-backup/
+.qwen/tmp/
+.commandcode/settings.local.json

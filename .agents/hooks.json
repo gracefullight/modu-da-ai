@@ -1,0 +1,124 @@
+{
+  "oma-keyword-detector": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "oma hook script --vendor antigravity --script keyword-detector.ts",
+        "timeout": 5
+      }
+    ]
+  },
+  "oma-state-boundary": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "oma hook script --vendor antigravity --script state-boundary.ts",
+        "timeout": 5
+      }
+    ]
+  },
+  "oma-skill-injector": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "oma hook script --vendor antigravity --script skill-injector.ts",
+        "timeout": 3
+      }
+    ]
+  },
+  "oma-code-intelligence-primer": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "oma hook script --vendor antigravity --script code-intelligence-primer.ts",
+        "timeout": 3
+      }
+    ]
+  },
+  "oma-scm-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "oma hook script --vendor antigravity --script scm-guard.ts",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "oma-code-intelligence-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "oma hook script --vendor antigravity --script code-intelligence-guard.ts",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "oma-test-filter": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "oma hook script --vendor antigravity --script test-filter.ts",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "oma-refactor-guard": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file|write_to_file|replace_file_content|notebook_edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "oma hook script --vendor antigravity --script refactor-guard.ts",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "oma hook script --vendor antigravity --script refactor-guard.ts",
+        "timeout": 5
+      }
+    ]
+  },
+  "oma-skill-route": {
+    "PostToolUse": [
+      {
+        "matcher": "read_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "oma hook script --vendor antigravity --script skill-route.ts",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  },
+  "oma-persistent-mode": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "oma hook script --vendor antigravity --script persistent-mode.ts",
+        "timeout": 30
+      }
+    ]
+  }
+}

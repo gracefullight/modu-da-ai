@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "모두다아이 · AI 답변 비교",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "이음큐브, 에이닷올, 톡톡박사에 한 번에 질문하고 대화별로 답변을 비교합니다.",
   "action": {
     "default_title": "모두다아이 열기"

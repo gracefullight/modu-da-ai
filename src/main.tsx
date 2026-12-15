@@ -31,6 +31,8 @@ import { createRoot } from "react-dom/client";
 import Markdown from "react-markdown";
 import gfm from "remark-gfm";
 import { acceptFor, pack, type Upload, validation } from "./attachments";
+import LatticeLoader from "./react-bits/LatticeLoader";
+import { PromptBar } from "./react-bits/PromptBar";
 import {
   ask,
   extension,
@@ -43,6 +45,7 @@ import {
   type Turn,
 } from "./session";
 import { Speaker } from "./speaker";
+import { type Pane, SplitView, type Tone } from "./split";
 import { VoiceButton } from "./voice";
 import "./style.css";
 
@@ -63,6 +66,43 @@ function read(): Room[] {
   } catch {
     return [];
   }
+}
+function elapsed(a?: { started?: number; ended?: number }) {
+  if (!a?.started || !a.ended) return "";
+  return `${((a.ended - a.started) / 1000).toFixed(1)}초`;
+}
+function tone(a?: Result): { tone: Tone; status: string } {
+  if (!a) return { tone: "idle", status: "" };
+  if (a.pending) return { tone: "pending", status: "답변 받는 중" };
+  if (a.answer) return { tone: "done", status: elapsed(a) ? `답변 · ${elapsed(a)}` : "답변" };
+  return { tone: "error", status: "실패" };
+}
+function summary(t?: Turn) {
+  if (!t) return null;
+  const all = Object.entries(t.results).map(([i, a]) => ({ i: +i, a }));
+  const ok = all.filter((x) => x.a.answer);
+  const waiting = all.filter((x) => x.a.pending).length;
+  const failed = all.length - ok.length - waiting;
+  if (!t.settled || waiting)
+    return (
+      <LatticeLoader
+        label={`${all.length}곳 중 ${all.length - waiting}곳 도착`}
+        cellSize={4}
+        pattern="orbit"
+        color="var(--accent)"
+      />
+    );
+  const fast = ok
+    .filter((x) => x.a.started && x.a.ended)
+    .sort(
+      (x, y) => (x.a.ended ?? 0) - (x.a.started ?? 0) - ((y.a.ended ?? 0) - (y.a.started ?? 0)),
+    )[0];
+  const parts = [
+    failed ? `${ok.length}곳 답변 · ${failed}곳 실패` : `${ok.length}곳 모두 답변`,
+    fast && ok.length > 1 ? `가장 빠른 곳 ${services[fast.i].name} ${elapsed(fast.a)}` : "",
+    t.started ? `전체 ${((t.settled - t.started) / 1000).toFixed(1)}초` : "",
+  ];
+  return <span data-tone={failed ? "error" : "done"}>{parts.filter(Boolean).join(" · ")}</span>;
 }
 function Emblem() {
   return (
@@ -98,7 +138,6 @@ function App() {
   const locked = listening || reading;
   const modal = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  const scroller = useRef<HTMLDivElement>(null);
   const active = rooms.find((r) => r.id === id);
   const busy = active?.turns.some((t) => Object.values(t.results).some((r) => r.pending));
   const count = enabled.filter(Boolean).length;
@@ -143,22 +182,38 @@ function App() {
     if (innerWidth < 950) toggle(true);
     requestAnimationFrame(() => {
       input.current?.focus();
-      scroller.current?.lastElementChild?.scrollIntoView({ block: "start" });
     });
   };
   function update(k: string, f: (room: Room) => Room) {
     setRooms((old) => old.map((r) => (r.id === k ? f(r) : r)));
   }
+  function patchTurn(room: string, turn: string, f: (t: Turn) => Turn) {
+    update(room, (x) => ({ ...x, turns: x.turns.map((y) => (y.id === turn ? f(y) : y)) }));
+  }
+  // Each service settles its own pane as soon as it answers or fails.
   function run(r: Room, t: Turn, i: number, media: Upload[] = []) {
-    ask(r, i, t.prompt, media).then((a) => {
-      update(r.id, (x) => ({
-        ...x,
-        turns: x.turns.map((y) =>
-          y.id === t.id ? { ...y, results: { ...y.results, [i]: a } } : y,
-        ),
+    const started = Date.now();
+    patchTurn(r.id, t.id, (y) => ({
+      ...y,
+      results: { ...y.results, [i]: { pending: true, started } },
+    }));
+    const done = (a: Result) =>
+      patchTurn(r.id, t.id, (y) => ({
+        ...y,
+        results: { ...y.results, [i]: { ...a, pending: false, started, ended: Date.now() } },
       }));
-      refresh();
-    });
+    return ask(r, i, t.prompt, media)
+      .then(done, (e) => {
+        done({ error: "답변을 받지 못했어요. 원본 탭을 확인하세요." });
+        throw e;
+      })
+      .finally(refresh);
+  }
+  // The turn is complete only when every selected service has settled, success or not.
+  async function settle(r: Room, t: Turn, jobs: Promise<unknown>[]) {
+    patchTurn(r.id, t.id, (y) => ({ ...y, settled: undefined }));
+    await Promise.allSettled(jobs);
+    patchTurn(r.id, t.id, (y) => ({ ...y, settled: Date.now() }));
   }
   async function send() {
     const prompt = draft.trim();
@@ -190,6 +245,7 @@ function App() {
       prompt,
       results: {},
       filenames: media.map((f) => f.name),
+      started: Date.now(),
     };
     enabled.forEach((b, i) => {
       if (b) t.results[i] = { pending: true };
@@ -197,9 +253,12 @@ function App() {
     const next = { ...r, updated: Date.now(), turns: [...r.turns, t] };
     setRooms((old) => [next, ...old.filter((x) => x.id !== r.id)]);
     go(r.id);
-    enabled.forEach((b, i) => {
-      if (b) run(r, t, i, media);
-    });
+    const picked = services.map((_, i) => i).filter((i) => enabled[i]);
+    await settle(
+      r,
+      t,
+      picked.map((i) => run(r, t, i, media)),
+    );
   }
   function retry(t: Turn, i: number) {
     if (t.filenames?.length) {
@@ -214,13 +273,7 @@ function App() {
       return;
     }
     if (!active || busy || !confirm("이미 전송된 질문일 수 있어요. 다시 보낼까요?")) return;
-    update(id, (r) => ({
-      ...r,
-      turns: r.turns.map((y) =>
-        y.id === t.id ? { ...y, results: { ...y.results, [i]: { pending: true } } } : y,
-      ),
-    }));
-    run(active, t, i);
+    settle(active, t, [run(active, t, i)]);
   }
   function download() {
     if (!active) return;
@@ -242,12 +295,11 @@ function App() {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   function result(t: Turn, i: number, a: Result) {
-    const Icon = icons[i];
+    const took = elapsed(a);
     return (
-      <article key={i}>
+      <article key={i} aria-label={`${services[i].name} 답변`}>
         <header>
-          <Icon size={23} weight="fill" className={`ink${i}`} />
-          <strong>{services[i].name}</strong>
+          <small className="took">{a.pending ? "받는 중" : took ? `${took} 걸림` : ""}</small>
           <div className="space" />
           {a.answer && <Speaker text={a.answer} disabled={listening} />}
           {a.answer && (
@@ -273,9 +325,13 @@ function App() {
           </button>
         </header>
         {a.pending && (
-          <p className="wait" role="status">
-            답변을 기다리고 있어요
-          </p>
+          <LatticeLoader
+            className="wait"
+            label="답변 대기 중"
+            color="var(--accent)"
+            cellSize={5}
+            pattern="orbit"
+          />
         )}
         {a.answer && (
           <div className="answer">
@@ -309,136 +365,180 @@ function App() {
       </article>
     );
   }
+  function panes(r: Room): Pane[] {
+    const used = services.map((_, i) => i).filter((i) => r.turns.some((t) => t.results[i]));
+    return used.map((i) => {
+      const Icon = icons[i];
+      const latest = [...r.turns].reverse().find((t) => t.results[i])?.results[i];
+      return {
+        i,
+        title: services[i].name,
+        icon: <Icon size={20} weight="fill" className={`ink${i}`} />,
+        ...tone(latest),
+        actions: (
+          <button
+            type="button"
+            title={latest?.url ? "원본 대화 열기" : "서비스 열기"}
+            aria-label={`${services[i].name} 원본 열기`}
+            onClick={() => openSite(i, latest?.url)}
+          >
+            <ArrowSquareOut />
+          </button>
+        ),
+        body: r.turns.map((t) => (
+          <section key={t.id} data-turn={t.id} className="qa">
+            <h2>{t.prompt}</h2>
+            {!!t.filenames?.length && t.results[i] && (
+              <p className="filenames">
+                <Paperclip />
+                {t.filenames.join(" · ")}
+              </p>
+            )}
+            {t.results[i] ? (
+              result(t, i, t.results[i])
+            ) : (
+              <p className="skip">이 질문은 {services[i].name}에 보내지 않았어요.</p>
+            )}
+          </section>
+        )),
+      };
+    });
+  }
   const list = rooms
     .filter((r) =>
       [r.title, ...r.turns.map((t) => t.prompt)].join(" ").toLowerCase().includes(q.toLowerCase()),
     )
     .sort((a, b) => Number(!!b.pin) - Number(!!a.pin) || b.updated - a.updated);
   const composer = (
-    <div className="compose">
-      <input
-        type="file"
-        hidden
-        ref={picker}
-        multiple={!enabled[2]}
-        accept={acceptFor(enabled)}
-        onChange={(e) => {
-          const picked = Array.from(e.currentTarget.files ?? []);
-          setFiles((old) =>
-            [...old, ...picked].filter(
-              (f, i, a) =>
-                a.findIndex(
-                  (v) =>
-                    v.name === f.name && v.size === f.size && v.lastModified === f.lastModified,
-                ) === i,
-            ),
-          );
-          e.target.value = "";
-        }}
-      />
-      {!!files.length && (
-        <div className="uploads">
-          {files.map((f) => (
-            <div className="upload" key={f.name + f.lastModified + f.size}>
-              <FileText />
-              <span title={f.name}>{f.name}</span>
-              <small>{Math.max(1, Math.ceil(f.size / 1024))} KB</small>
-              <button
-                disabled={reading}
-                type="button"
-                aria-label={`${f.name} 삭제`}
-                onClick={() => setFiles(files.filter((x) => x !== f))}
-              >
-                <X />
-              </button>
-            </div>
-          ))}
-          <small>
-            전송하면 선택한 서비스에 파일이 올라갑니다. 모두다아이에는 파일명만 남아요.
-            {enabled[1] ? " 에이닷올은 하루 3개까지 가능해요." : ""}
-          </small>
-          {warnings.map((w) => (
-            <div key={w} role="alert">
-              {w}
-            </div>
-          ))}
-        </div>
-      )}
-      <textarea
-        ref={input}
-        readOnly={locked}
-        onPaste={(e) => {
-          if (!locked && e.clipboardData.files.length) {
-            e.preventDefault();
-            const f = Array.from(e.clipboardData.files);
-            setFiles((old) => [...old, ...f].slice(0, 20));
-          }
-        }}
-        rows={2}
-        aria-label="질문"
-        placeholder={active ? "이어서 질문하세요" : "질문을 입력하세요"}
-        value={draft}
-        onChange={(e) => edit(e.target.value)}
-        onKeyDown={(e) => {
-          if (!e.nativeEvent.isComposing && e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            send();
-          }
-        }}
-      />
-      <div className="targets">
-        {services.map((s, i) => {
-          const Icon = icons[i];
-          return (
-            <button
-              type="button"
-              key={s.name}
-              title={active && previous(active, i) ? "이전 대화에 이어서 질문" : "새 대화에서 질문"}
-              disabled={reading}
-              aria-pressed={enabled[i]}
-              onClick={() => enable(enabled.map((v, j) => (j === i ? !v : v)))}
-            >
-              <Icon weight="fill" className={`ink${i}`} />
-              {s.name}
-              {enabled[i] && <Check size={15} weight="bold" />}
-            </button>
-          );
-        })}
-        <div className="space" />
-        <div className="media">
-          <button
-            type="button"
-            title="파일 첨부"
-            aria-label="파일 첨부"
-            disabled={locked || !count}
-            onClick={() => picker.current?.click()}
-          >
-            <Paperclip />
-          </button>
-          <VoiceButton
-            key={id}
-            disabled={reading}
-            onBusy={(on) => {
-              if (on) window.speechSynthesis?.cancel();
-              listen(on);
-            }}
-            onText={(s) => {
-              edit((old) => old + (old && !/\s$/.test(old) ? " " : "") + s);
-              input.current?.focus();
+    <PromptBar
+      key={id}
+      draft={draft}
+      edit={edit}
+      inputRef={input}
+      locked={locked}
+      busy={!!busy}
+      onSend={send}
+      onSelect={enable}
+      placeholder={active ? "이어서 질문하세요" : "질문을 입력하세요. / 템플릿 · @ AI 선택"}
+      onPaste={(e) => {
+        if (!locked && e.clipboardData.files.length) {
+          e.preventDefault();
+          const f = Array.from(e.clipboardData.files);
+          setFiles((old) => [...old, ...f].slice(0, 20));
+        }
+      }}
+      attachments={
+        <>
+          {" "}
+          <input
+            type="file"
+            hidden
+            ref={picker}
+            multiple={!enabled[2]}
+            accept={acceptFor(enabled)}
+            onChange={(e) => {
+              const picked = Array.from(e.currentTarget.files ?? []);
+              setFiles((old) =>
+                [...old, ...picked].filter(
+                  (f, i, a) =>
+                    a.findIndex(
+                      (v) =>
+                        v.name === f.name && v.size === f.size && v.lastModified === f.lastModified,
+                    ) === i,
+                ),
+              );
+              e.target.value = "";
             }}
           />
-        </div>
-        <button
-          type="button"
-          className="send"
-          title={`${count}곳에 전송`}
-          disabled={!count || !draft.trim() || busy || locked || !!warnings.length}
-          onClick={send}
-        >
-          <ArrowUp size={25} weight="bold" />
-        </button>
-      </div>
-    </div>
+          {!!files.length && (
+            <div className="uploads">
+              {files.map((f) => (
+                <div className="upload" key={f.name + f.lastModified + f.size}>
+                  <FileText />
+                  <span title={f.name}>{f.name}</span>
+                  <small>{Math.max(1, Math.ceil(f.size / 1024))} KB</small>
+                  <button
+                    disabled={reading}
+                    type="button"
+                    aria-label={`${f.name} 삭제`}
+                    onClick={() => setFiles(files.filter((x) => x !== f))}
+                  >
+                    <X />
+                  </button>
+                </div>
+              ))}
+              <small>
+                전송하면 선택한 서비스에 파일이 올라갑니다. 모두다아이에는 파일명만 남아요.
+                {enabled[1] ? " 에이닷올은 하루 3개까지 가능해요." : ""}
+              </small>
+              {warnings.map((w) => (
+                <div key={w} role="alert">
+                  {w}
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      }
+    >
+      {(shortcut) => (
+        <>
+          {services.map((s, i) => {
+            const Icon = icons[i];
+            return (
+              <button
+                type="button"
+                key={s.name}
+                title={
+                  active && previous(active, i) ? "이전 대화에 이어서 질문" : "새 대화에서 질문"
+                }
+                disabled={reading}
+                aria-pressed={enabled[i]}
+                onClick={() => enable(enabled.map((v, j) => (j === i ? !v : v)))}
+              >
+                <Icon weight="fill" className={`ink${i}`} />
+                {s.name}
+                {enabled[i] && <Check size={15} weight="bold" />}
+              </button>
+            );
+          })}
+          <div className="space" />
+          <div className="media">
+            {shortcut}
+            <button
+              type="button"
+              title="파일 첨부"
+              aria-label="파일 첨부"
+              disabled={locked || !count}
+              onClick={() => picker.current?.click()}
+            >
+              <Paperclip />
+            </button>
+            <VoiceButton
+              key={id}
+              disabled={reading}
+              onBusy={(on) => {
+                if (on) window.speechSynthesis?.cancel();
+                listen(on);
+              }}
+              onText={(s) => {
+                edit((old) => old + (old && !/\s$/.test(old) ? " " : "") + s);
+                input.current?.focus();
+              }}
+            />
+          </div>
+          <button
+            type="button"
+            className="send"
+            title={`${count}곳에 전송`}
+            disabled={!count || !draft.trim() || busy || locked || !!warnings.length}
+            onClick={send}
+          >
+            <ArrowUp size={25} weight="bold" />
+          </button>
+        </>
+      )}
+    </PromptBar>
   );
   return (
     <div className={`app ${fold ? "fold" : ""} ${dark ? "dark" : ""}`}>
@@ -620,22 +720,11 @@ function App() {
           </section>
         ) : (
           <>
-            <div ref={scroller} className="scroll">
-              {active.turns.map((t) => (
-                <section key={t.id} className="turn">
-                  <h2>{t.prompt}</h2>
-                  {!!t.filenames?.length && (
-                    <p className="filenames">
-                      <Paperclip />
-                      {t.filenames.join(" · ")}
-                    </p>
-                  )}
-                  <div className="grid">
-                    {Object.entries(t.results).map(([i, a]) => result(t, +i, a))}
-                  </div>
-                </section>
-              ))}
-            </div>
+            <SplitView
+              panes={panes(active)}
+              summary={summary(active.turns.at(-1))}
+              last={active.turns.at(-1)?.id}
+            />
             <div className="dock">{composer}</div>
           </>
         )}
