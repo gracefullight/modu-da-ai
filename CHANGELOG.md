@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.11](https://github.com/gracefullight/modu-da-ai/compare/v0.4.10...v0.4.11) (2026-12-15)
+
+
+### 기능
+
+* **site:** OpenAI 호환 API 설정 가이드 페이지 추가 ([609c913](https://github.com/gracefullight/modu-da-ai/commit/609c913c81812d2f2347330ca56173512b42aa62))
+
+
+### 버그 수정
+
+* **api:** 서비스 오류를 424로 돌려 클라이언트 자동 재시도를 막음 ([28c9d8b](https://github.com/gracefullight/modu-da-ai/commit/28c9d8b7208d49d565c29c83e07da243b778be4b))
+
 ## [0.4.10](https://github.com/gracefullight/modu-da-ai/compare/v0.4.9...v0.4.10) (2026-12-15)
 
 
