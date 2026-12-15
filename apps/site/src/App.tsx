@@ -519,8 +519,7 @@ function Privacy() {
               />
             </h2>
             <p className="text-muted-foreground mt-5 leading-relaxed">
-              로그인 쿠키와 비밀번호는 읽거나 저장하지 않아요. 브라우저가 세 서비스에 보내는 요청에
-              로그인 상태를 그대로 붙일 뿐이에요.
+              로그인 쿠키와 비밀번호는 읽거나 저장하지 않아요.
             </p>
             <a
               href={PRIVACY}
