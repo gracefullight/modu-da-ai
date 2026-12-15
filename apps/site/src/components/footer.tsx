@@ -1,5 +1,5 @@
-import { Heart } from "@phosphor-icons/react";
-import { AUTHOR, ISSUES, OMA, PRIVACY, REPO, SPONSOR } from "@/site";
+import { ArrowSquareOut, Heart } from "@phosphor-icons/react";
+import { AUTHOR, ISSUES, OFFICIAL, OMA, PRIVACY, REPO, SPONSOR } from "@/site";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -17,6 +17,14 @@ export function Footer() {
             운영사와 제휴하거나 공식 인증을 받지 않았어요. 서비스 이름과 상표는 각 소유자의
             것이에요.
           </p>
+          <a
+            href={OFFICIAL}
+            target="_blank"
+            rel="noreferrer"
+            className="text-foreground mt-3 inline-flex items-center gap-1 text-xs hover:underline"
+          >
+            '모두의 AI' 공식 사이트에서 전체 서비스 보기 <ArrowSquareOut />
+          </a>
         </div>
         <div className="flex flex-wrap gap-x-6 gap-y-2 md:flex-nowrap md:self-start">
           <a href={REPO} className="hover:text-foreground">

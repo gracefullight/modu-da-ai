@@ -33,3 +33,6 @@ export const services = [
     url: "https://ai4all.kakao.com",
   },
 ] as const;
+
+/** The official '모두의 AI' service list, run by the Ministry of Science and ICT. */
+export const OFFICIAL = "https://ai4all.go.kr/page/service/all";
