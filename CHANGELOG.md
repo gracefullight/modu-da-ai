@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.8](https://github.com/gracefullight/modu-da-ai/compare/v0.4.7...v0.4.8) (2026-12-15)
+
+
+### 기능
+
+* 랜딩과 확장 사이드바에 광고 영역 추가 ([d9eafef](https://github.com/gracefullight/modu-da-ai/commit/d9eafef597bd672e40bc7a7c9a012f977de3d610))
+
 ## [0.4.7](https://github.com/gracefullight/modu-da-ai/compare/v0.4.6...v0.4.7) (2026-12-15)
 
 
