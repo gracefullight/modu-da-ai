@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { faqs } from "@/content";
 import { cn } from "@/lib/utils";
 import { AUTHOR, DOWNLOAD, ISSUES, OMA, PRIVACY, REPO, SPONSOR, STORE, services } from "@/site";
 
@@ -75,7 +76,7 @@ function Nav() {
       >
         <div className="flex items-center gap-2">
           <a href="#top" className="flex items-center gap-2 rounded-lg font-semibold">
-            <img src={`${BASE}icon.png`} alt="" className="size-7 rounded-lg" />
+            <img src={`${BASE}favicon.svg`} alt="" className="size-7 rounded-lg" />
             모두다아이
           </a>
           <div className="text-muted-foreground ml-6 hidden items-center gap-1 text-sm md:flex">
@@ -547,39 +548,6 @@ function Privacy() {
   );
 }
 
-const faqs = [
-  {
-    q: "무료인가요?",
-    a: "네, 무료예요. 소스 코드도 GitHub에 모두 공개돼 있어요. 세 서비스 이용 조건은 각 서비스 정책을 따라요.",
-  },
-  {
-    q: "'모두의 AI' 공식 앱인가요?",
-    a: "아니요. 모두다아이는 개인이 만든 비공식 오픈소스 프로젝트예요. 과학기술정보통신부, '모두의 AI' 및 각 서비스 운영사와 제휴하거나 공식 인증을 받지 않았어요.",
-  },
-  {
-    q: "왜 세 서비스에 각각 로그인해야 하나요?",
-    a: "모두다아이는 내 계정으로 각 서비스에 질문을 보내요. 같은 Chrome에서 로그인돼 있으면 브라우저가 로그인 상태를 붙여 주기 때문에 따로 API 키를 넣을 필요가 없어요. 오른쪽 위 '연결 관리'에서 연결 상태를 확인할 수 있어요.",
-  },
-  {
-    q: "로그인 정보를 가져가지 않나요?",
-    a: "로그인 쿠키와 비밀번호는 읽거나 저장하지 않아요. 개발자 서버도, 분석·추적 코드도 없어요. 톡톡박사는 서비스가 발급하는 이용 토큰을 메모리에서만 써서 같은 서비스 서버로 보내요.",
-  },
-  {
-    q: "Chrome 웹스토어에서 받을 수 있나요?",
-    a: STORE
-      ? "네, Chrome 웹스토어에서 바로 추가할 수 있어요."
-      : "웹스토어 등록은 검토 중이에요. 그동안은 GitHub 릴리스의 ZIP을 받아 개발자 모드로 설치할 수 있어요.",
-  },
-  {
-    q: "서비스 사이트가 바뀌면 어떻게 되나요?",
-    a: "각 서비스가 API를 바꾸면 전송이나 수신이 실패할 수 있어요. 실패한 질문은 자동으로 다시 보내지 않아요. 문제가 생기면 GitHub 이슈로 알려 주세요.",
-  },
-  {
-    q: "파일도 보낼 수 있나요?",
-    a: "네. JPG/JPEG, PNG, PDF, DOCX, HWP, HWPX를 합계 24 MiB까지 첨부할 수 있어요. 파일이 있는 질문은 해당 사이트를 백그라운드 탭으로 열어 업로드해요.",
-  },
-];
-
 function Faq() {
   return (
     <section id="faq" className="scroll-mt-24 px-5 py-12 md:py-16">
@@ -607,7 +575,7 @@ function Cta() {
       <div className="relative isolate mx-auto max-w-5xl overflow-hidden rounded-[2rem] border border-white/10 px-6 py-16 text-center md:py-20">
         <div className="absolute inset-0 -z-10 bg-[conic-gradient(from_200deg_at_50%_120%,#2f5bd8,#8b5cf6,#ffc21a,#2f5bd8)] opacity-25 blur-2xl" />
         <div className="bg-background/40 absolute inset-0 -z-10" />
-        <img src={`${BASE}icon.png`} alt="" className="mx-auto mb-6 size-14 rounded-2xl" />
+        <img src={`${BASE}favicon.svg`} alt="" className="mx-auto mb-6 size-14 rounded-2xl" />
         <h2 className="text-3xl font-bold tracking-[-0.03em] sm:text-5xl">
           세 AI에 한 번에 물어보세요
         </h2>
@@ -629,7 +597,7 @@ function Footer() {
       <div className="mx-auto flex max-w-6xl flex-col gap-8 md:flex-row md:justify-between">
         <div className="max-w-md">
           <div className="text-foreground mb-3 flex items-center gap-2 font-semibold">
-            <img src={`${BASE}icon.png`} alt="" className="size-6 rounded-md" />
+            <img src={`${BASE}favicon.svg`} alt="" className="size-6 rounded-md" />
             모두다아이 (모두다AI)
           </div>
           <p className="text-xs leading-relaxed">

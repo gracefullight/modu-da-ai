@@ -101,7 +101,7 @@ export function Demo() {
       <div className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0a0e1a]/90 shadow-[0_40px_120px_-30px_rgb(59_130_255/0.45)] backdrop-blur">
         <div className="order-first flex items-center gap-2 border-b border-white/5 px-4 py-3 md:order-none">
           <div className="text-muted-foreground flex items-center gap-2 text-xs">
-            <img src={`${import.meta.env.BASE_URL}icon.png`} alt="" className="size-4 rounded" />
+            <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-4 rounded" />
             모두다아이
           </div>
           <span className="text-foreground/80 ml-auto rounded-full border border-white/10 px-2.5 py-1 text-xs">

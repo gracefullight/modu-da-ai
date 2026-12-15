@@ -87,6 +87,8 @@ cd site && bun install && bun run dev
 uv run --python 3.13 --with bpy python site/blender/build_scene.py  # 3D 모델 다시 만들기
 ```
 
+빌드할 때 `index.html`에 구조화 데이터(JSON-LD: WebSite, SoftwareApplication, FAQPage)를 넣고 `sitemap.xml`을 만듭니다. FAQ와 링크는 페이지와 같은 `site/src/content.ts`, `site/src/site.ts`에서 가져옵니다. `llms.txt`, `site.webmanifest`, 파비콘(`favicon.svg`·`favicon.ico`·`apple-touch-icon.png`·`icons/`)은 `site/public/`에 있습니다. 공유 이미지 `og.jpg`는 개발 서버에서 `/modu-da-ai/brand/og.html`을 1200×630으로 캡처해 만듭니다.
+
 main에 `site/` 변경이 푸시되면 Landing page 워크플로가 빌드해 배포합니다. `site/` 변경은 확장 릴리스에 포함되지 않습니다.
 
 테스트는 실제 서비스 대신 로컬 모의 API를 사용합니다. 실제 서비스의 전송 성공을 보증하지는 않습니다.
