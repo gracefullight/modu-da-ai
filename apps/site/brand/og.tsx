@@ -18,10 +18,10 @@ function OgCard() {
         </div>
         <div>
           <h1 className="text-[76px] leading-[1.08] font-extrabold tracking-[-0.04em]">
-            한 번 묻고,
+            한 번 물으면
             <br />
             <span className="bg-gradient-to-r from-[#6aa2ff] via-[#a78bfa] to-[#ffd25c] bg-clip-text text-transparent">
-              세 AI를 나란히.
+              세 AI가 답해요.
             </span>
           </h1>
           <p className="mt-7 flex items-center gap-4 text-[26px] font-semibold">

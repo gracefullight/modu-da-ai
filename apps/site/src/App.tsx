@@ -215,7 +215,7 @@ function Hero() {
 
           <h1 className="text-[2.6rem] leading-[1.12] font-extrabold tracking-[-0.035em] sm:text-6xl lg:text-[4.4rem]">
             <SplitText
-              text="한 번 묻고,"
+              text="한 번 물으면"
               tag="span"
               className="block"
               textAlign="inherit"
@@ -231,7 +231,7 @@ function Hero() {
                 animationSpeed={6}
                 className="!m-0 inline"
               >
-                세 AI를 나란히.
+                세 AI가 답해요.
               </GradientText>
             </span>
           </h1>
@@ -242,6 +242,7 @@ function Hero() {
             transition={{ delay: 0.5, duration: 0.7 }}
             className="text-muted-foreground mx-auto mt-6 max-w-xl text-base leading-relaxed sm:text-lg lg:mx-0"
           >
+            '모두의 AI' 서비스인{" "}
             {services.map((s, i) => (
               <span key={s.name}>
                 <b className="font-semibold" style={{ color: s.color }}>
@@ -250,8 +251,7 @@ function Hero() {
                 {i < services.length - 1 ? ", " : ""}
               </span>
             ))}
-            에 같은 질문을 한 번에 보내고, 세 답변을 한 화면에서 비교하는 Chrome 확장
-            프로그램이에요.
+            에 같은 질문을 보내고, 답변을 한 화면에서 비교하는 Chrome 확장 프로그램이에요.
           </motion.p>
 
           <motion.div
@@ -332,7 +332,7 @@ function Showcase() {
               <source srcSet={`${BASE}compare-dark.jpg`} media="(prefers-color-scheme: dark)" />
               <img
                 src={`${BASE}compare-light.jpg`}
-                alt="모두다아이에서 세 서비스의 답변을 나란히 비교하는 실제 화면"
+                alt="모두다아이에서 세 서비스의 답변을 한 화면에 띄워 비교하는 실제 화면"
                 className="w-full rounded-2xl"
                 width={1280}
                 height={800}
@@ -694,7 +694,7 @@ export default function App() {
         <section id="demo" className="scroll-mt-24 px-5 pt-12 pb-0 md:pt-16">
           <SectionTitle
             title="세 답변을 실시간으로 비교"
-            desc="답변이 도착하는 대로 나란히 쌓이고, 서비스별 응답 시간도 함께 보여요."
+            desc="답변은 오는 대로 서비스별 칸에 표시되고, 응답 시간도 같이 보여요."
           />
           <div className="mx-auto max-w-6xl">
             <Demo />
