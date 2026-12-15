@@ -19,6 +19,10 @@ import {
   useRef,
   useState,
 } from "react";
+import { cn, mini } from "./ui";
+
+const dot =
+  "size-[7px] flex-none rounded-full bg-line data-[tone=done]:bg-[#228738] data-[tone=error]:bg-[#d63d3d] data-[tone=pending]:animate-blink data-[tone=pending]:bg-accent motion-reduce:animate-none";
 
 export type Mode = "row" | "column" | "tabs";
 export type Tone = "idle" | "pending" | "done" | "error";
@@ -225,23 +229,32 @@ export function SplitView({
   const hiddenPanes = panes.filter((p) => layout.hidden.includes(p.i) && shown.length);
 
   return (
-    <div ref={root} className="split" data-mode={mode} data-dragging={dragging || undefined}>
-      <div className="split-bar">
-        <div className="split-summary" role="status" aria-live="polite">
+    <div
+      ref={root}
+      data-mode={mode}
+      data-dragging={dragging || undefined}
+      className={cn(
+        "border-line flex min-h-0 flex-1 flex-col border-t",
+        dragging && "select-none",
+        dragging && (axis === "row" ? "cursor-col-resize" : "cursor-row-resize"),
+      )}
+    >
+      <div className="text-muted max-phone:px-2.5 max-phone:py-1.5 flex min-h-12 flex-wrap items-center gap-1.5 px-4 py-2 text-sm">
+        <div className="mr-auto min-w-0" role="status" aria-live="polite">
           {summary}
         </div>
         {hiddenPanes.map((p) => (
           <button
             type="button"
             key={p.i}
-            className="split-chip"
+            className="border-line text-muted hover:bg-faint hover:text-ink gap-[5px] rounded-lg border px-2.5 py-[5px] text-sm"
             onClick={() => patch({ hidden: layout.hidden.filter((h) => h !== p.i) })}
           >
             <Eye />
             {p.title} 보이기
           </button>
         ))}
-        <div className="split-tools">
+        <div className="[&>button]:text-muted [&>button]:aria-pressed:bg-faint [&>button]:aria-pressed:text-accent [&>button]:enabled:hover:bg-faint [&>button]:enabled:hover:text-ink flex items-center gap-0.5 [&>button]:rounded-lg [&>button]:p-[7px] [&>button]:text-lg [&>button]:disabled:opacity-35">
           {modes.map(({ mode: m, label, Icon }) => (
             <button
               type="button"
@@ -254,7 +267,7 @@ export function SplitView({
               <Icon />
             </button>
           ))}
-          <span className="split-rule" />
+          <span className="bg-line mx-1 h-[18px] w-px" />
           <button
             type="button"
             title="같은 크기로"
@@ -277,12 +290,17 @@ export function SplitView({
         </div>
       </div>
       {mode === "tabs" && !maxed && visible.length > 1 && (
-        <div className="split-tabs" role="tablist" aria-label="답변">
+        <div
+          className="border-line flex gap-0.5 overflow-x-auto border-b px-3"
+          role="tablist"
+          aria-label="답변"
+        >
           {visible.map((p, k) => (
             <button
               type="button"
               role="tab"
               key={p.i}
+              className="text-muted aria-selected:border-accent aria-selected:text-ink gap-[7px] rounded-none border-b-2 border-transparent px-3 py-2.5 text-[15px] whitespace-nowrap"
               id={`split-tab-${p.i}`}
               aria-selected={p === tab}
               aria-controls={`split-pane-${p.i}`}
@@ -292,33 +310,39 @@ export function SplitView({
             >
               {p.icon}
               {p.title}
-              <span className="split-dot" data-tone={p.tone} title={p.status} />
+              <span className={dot} data-tone={p.tone} title={p.status} />
             </button>
           ))}
         </div>
       )}
-      <div ref={body} className="split-body" style={{ flexDirection: axis }}>
+      <div ref={body} className={cn("flex min-h-0 flex-1", axis === "column" && "flex-col")}>
         {open.map((p, k) => {
           const next = open[k + 1];
           return [
             <section
               key={p.i}
               id={`split-pane-${p.i}`}
-              className="pane"
+              className="bg-paper flex min-h-0 min-w-0 flex-[1_1_0] flex-col"
               role={mode === "tabs" && !maxed ? "tabpanel" : "region"}
               aria-label={mode === "tabs" && !maxed ? undefined : `${p.title} 답변`}
               aria-labelledby={mode === "tabs" && !maxed ? `split-tab-${p.i}` : undefined}
               style={{ flexGrow: open.length > 1 ? grow(p.i) : 1 }}
             >
-              <header className="pane-head">
+              <header
+                className={cn(
+                  "border-line flex min-h-11 items-center gap-[7px] border-b pr-2 pl-4 text-[15px]",
+                  mode === "tabs" && !maxed ? "bg-paper" : "bg-panel",
+                )}
+              >
                 {p.icon}
                 <strong>{p.title}</strong>
-                <span className="split-dot" data-tone={p.tone} />
-                <span className="pane-status">{p.status}</span>
-                <span className="space" />
+                <span className={dot} data-tone={p.tone} />
+                <span className="text-muted truncate text-[13px]">{p.status}</span>
+                <span className="flex-1" />
                 {p.actions}
                 <button
                   type="button"
+                  className={mini}
                   title={maxed ? "원래 크기로" : "이 답변만 크게"}
                   aria-label={maxed ? `${p.title} 원래 크기로` : `${p.title} 크게 보기`}
                   disabled={!maxed && visible.length < 2}
@@ -328,6 +352,7 @@ export function SplitView({
                 </button>
                 <button
                   type="button"
+                  className={mini}
                   title="이 답변 숨기기"
                   aria-label={`${p.title} 숨기기`}
                   disabled={visible.length < 2}
@@ -337,7 +362,7 @@ export function SplitView({
                 </button>
               </header>
               <div
-                className="pane-scroll"
+                className="max-phone:px-3.5 relative min-h-0 flex-1 overflow-auto overscroll-contain px-5"
                 ref={(el) => {
                   if (el) scrollers.current.set(p.i, el);
                   else scrollers.current.delete(p.i);
@@ -351,7 +376,13 @@ export function SplitView({
               // biome-ignore lint/a11y/useSemanticElements: a focusable splitter needs role="separator"; <hr> cannot take focus.
               <div
                 key={`${p.i}-${next.i}`}
-                className="splitter"
+                className={cn(
+                  "bg-panel before:bg-line hover:before:bg-accent focus-visible:before:bg-accent relative flex-[0_0_9px] touch-none outline-none before:absolute before:transition-colors before:content-[''] focus-visible:shadow-[inset_0_0_0_2px_var(--accent)] focus-visible:outline-none",
+                  axis === "row"
+                    ? "cursor-col-resize before:inset-x-1 before:inset-y-0"
+                    : "cursor-row-resize before:inset-x-0 before:inset-y-1",
+                  dragging && "before:bg-accent",
+                )}
                 role="separator"
                 tabIndex={0}
                 aria-orientation={axis === "row" ? "vertical" : "horizontal"}

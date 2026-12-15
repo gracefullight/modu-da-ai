@@ -1,5 +1,6 @@
 import { Microphone, Stop, X } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
+import { tool } from "./ui";
 
 type Recognition = {
   lang: string;
@@ -150,10 +151,10 @@ export function VoiceButton({
   const busy = state === "listening" || state === "stopping";
   const label = busy ? "음성 입력 종료" : "음성 입력";
   return (
-    <div className="voice" data-state={state}>
+    <div data-state={state}>
       <button
         type="button"
-        className="voice-toggle"
+        className={tool}
         title={label}
         aria-label={label}
         aria-pressed={busy}
@@ -163,16 +164,19 @@ export function VoiceButton({
         {busy ? <Stop size={22} weight="fill" /> : <Microphone size={22} />}
       </button>
       {state !== "idle" && (
-        <div className="voice-panel">
+        <div
+          data-popover
+          className="border-line bg-paper absolute right-0 bottom-14 z-5 flex w-[min(390px,100%)] flex-wrap items-center gap-2.5 rounded-2xl border p-4 text-left break-keep shadow-[0_7px_24px_#183e6b26] @max-[531px]:bottom-12"
+        >
           {state === "consent" && (
             <>
-              <span className="voice-consent">
+              <span>
                 음성 인식을 위해 녹음된 음성이 브라우저의 음성 인식 서비스 제공업체로 전송될 수
                 있어요. 인식된 글은 입력창에만 추가되며 자동으로 전송되지 않아요.
               </span>
               <button
                 type="button"
-                className="voice-accept"
+                className="bg-brand px-[15px] py-[9px] text-white enabled:hover:bg-[#0b459e]"
                 disabled={disabled}
                 onClick={() => start(true)}
               >
@@ -181,18 +185,21 @@ export function VoiceButton({
             </>
           )}
           {busy && (
-            <output className="voice-caption">
+            <output className="max-h-[110px] flex-1 overflow-auto wrap-anywhere">
               {message || (state === "stopping" ? "인식 중…" : "말씀해 주세요…")}
             </output>
           )}
           {state === "error" && (
-            <span className="voice-error" role="alert">
+            <span
+              className="text-danger max-h-[110px] flex-1 overflow-auto wrap-anywhere"
+              role="alert"
+            >
               {message}
             </span>
           )}
           <button
             type="button"
-            className="voice-cancel"
+            className="text-ink ml-auto min-w-9 p-[9px]"
             aria-label={state === "error" ? "닫기" : "음성 입력 취소"}
             onClick={cancel}
           >

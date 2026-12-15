@@ -39,7 +39,7 @@
 
 ## 개발
 
-Node.js 24 이상, npm. React + TypeScript/TSX, KRDS 디자인 토큰, Pretendard, Phosphor, Biome, Vite, Manifest V3.
+Node.js 24 이상, npm. React + TypeScript/TSX, Tailwind CSS v4(KRDS 토큰을 `@theme`으로 연결), Pretendard, Phosphor, Biome, Vite, Manifest V3.
 
 ```sh
 npm ci

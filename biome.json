@@ -10,13 +10,21 @@
       "preset": "recommended",
       "style": {
         "noDescendingSpecificity": "off"
+      },
+      "nursery": {
+        "useTailwindSortedClasses": {
+          "level": "error",
+          "fix": "safe"
+        }
       }
     }
   },
   "files": {
-    "includes": [
-      "src/**",
-      "tests/**"
-    ]
+    "includes": ["src/**", "tests/**"]
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
   }
 }

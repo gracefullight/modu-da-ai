@@ -23,7 +23,7 @@ import {
   useState,
 } from "react";
 import { services } from "../session";
-import "./PromptBar.css";
+import { cn } from "../ui";
 
 const commands = [
   {
@@ -79,6 +79,8 @@ interface Props {
   attachments: ReactNode;
   children: (shortcut: ReactNode) => ReactNode;
   busy: boolean;
+  /** Sits in the bottom dock under a conversation instead of the welcome screen. */
+  docked?: boolean;
 }
 export function PromptBar({
   draft,
@@ -92,6 +94,7 @@ export function PromptBar({
   attachments,
   children,
   busy,
+  docked = false,
 }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLSpanElement>(null);
@@ -187,15 +190,27 @@ export function PromptBar({
     }
   };
   return (
-    <div className="compose prompt-bar" ref={rootRef} data-busy={busy || undefined}>
+    <div
+      ref={rootRef}
+      data-busy={busy || undefined}
+      className={cn(
+        "bg-paper focus-within:border-accent max-phone:rounded-2xl max-phone:px-2.5 max-phone:py-3 @container relative rounded-[22px] border border-[#a9bad3] px-[18px] pt-[19px] pb-[15px] shadow-[0_10px_35px_-12px_#244c872f,0_2px_5px_#1f488809] focus-within:shadow-[0_0_0_2px_var(--accent),0_14px_38px_-16px_#245cd738]",
+        docked && "mx-auto max-w-[960px] pt-3",
+      )}
+    >
       {shown && (
         <div
           role="listbox"
           id="prompt-choices"
-          className="prompt-bar__menu"
+          data-popover
+          className="animate-pop border-line bg-paper absolute bottom-[calc(100%+8px)] left-0 z-2 max-h-[30dvh] w-[min(400px,100%)] origin-bottom overflow-auto rounded-xl border p-1 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.14),0_1px_2px_rgba(0,0,0,0.08)] motion-reduce:animate-none"
           aria-label={open === "at" ? "전송 대상" : "질문 템플릿"}
         >
-          <span ref={glowRef} className="prompt-bar__glow" aria-hidden="true" />
+          <span
+            ref={glowRef}
+            className="bg-faint ease-out-soft pointer-events-none absolute inset-x-1 rounded-lg opacity-0 transition-[top,height,opacity] duration-220 motion-reduce:transition-none"
+            aria-hidden="true"
+          />
           {list.map((row, i) => {
             const Icon = row.icon;
             return (
@@ -209,16 +224,18 @@ export function PromptBar({
                 role="option"
                 aria-selected={i === cursor}
                 tabIndex={-1}
-                className="prompt-bar__row"
+                className="aria-selected:text-accent relative z-1 flex h-11 w-full items-center justify-start gap-2.5 rounded-lg px-2 text-left font-normal outline-none [-webkit-tap-highlight-color:transparent] hover:bg-transparent"
                 onMouseDown={(e) => e.preventDefault()}
                 onPointerMove={() => setActive(i)}
                 onClick={() => pick(row)}
               >
-                <span className="prompt-bar__row-icon">
+                <span className="inline-flex w-5 flex-none justify-center">
                   <Icon size={19} />
                 </span>
-                <span className="prompt-bar__row-name">{row.name}</span>
-                <span className="prompt-bar__row-desc">{row.description}</span>
+                <span className="flex-none text-[15px] font-medium">{row.name}</span>
+                <span className="text-muted min-w-0 flex-auto truncate text-left text-sm font-normal">
+                  {row.description}
+                </span>
                 {cursor === i && <ArrowElbowDownLeft size={16} />}
               </button>
             );
@@ -231,6 +248,10 @@ export function PromptBar({
         readOnly={locked}
         value={draft}
         rows={2}
+        className={cn(
+          "max-phone:text-base block [field-sizing:content] max-h-[24vh] resize-none px-1.5 py-0.5 text-lg",
+          docked ? "min-h-[42px]" : "min-h-[76px]",
+        )}
         aria-label="질문"
         aria-autocomplete="list"
         aria-controls={shown ? "prompt-choices" : undefined}
@@ -249,11 +270,13 @@ export function PromptBar({
         }}
         onBlur={closeMenus}
       />
-      <div className="targets">
+      <div className="max-phone:gap-1 flex flex-wrap items-center gap-[7px]">
         {children(
           <button
             type="button"
-            className="prompt-bar__shortcut"
+            className={
+              "text-muted aria-expanded:bg-faint min-w-9 gap-1 rounded-[9px] p-[7px] text-sm @max-[651px]:mr-auto @max-[531px]:p-1.5"
+            }
             disabled={locked}
             title="질문 템플릿 열기"
             aria-expanded={shown && open === "slash"}
@@ -265,7 +288,10 @@ export function PromptBar({
               inputRef.current?.focus();
             }}
           >
-            <Command size={16} /> 템플릿 <kbd>/</kbd>
+            <Command size={16} /> 템플릿{" "}
+            <kbd className="border-line min-w-[18px] rounded border text-xs leading-[18px] @max-[651px]:hidden">
+              /
+            </kbd>
           </button>,
         )}
       </div>

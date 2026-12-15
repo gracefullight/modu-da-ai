@@ -46,8 +46,18 @@ import {
 } from "./session";
 import { Speaker } from "./speaker";
 import { type Pane, SplitView, type Tone } from "./split";
+import { cn, ink, mini, primary, tool } from "./ui";
 import { VoiceButton } from "./voice";
-import "./style.css";
+import "./index.css";
+
+// Markdown answers: restore readable defaults that Tailwind's preflight resets.
+const prose = cn(
+  "text-base leading-[1.8]",
+  "[&_:is(h1,h2,h3)]:mt-4 [&_:is(h1,h2,h3)]:mb-2 [&_:is(h1,h2,h3)]:text-[19px] [&_:is(h1,h2,h3)]:font-bold [&_:is(h4,h5,h6,th)]:font-bold",
+  "[&_:is(p,ul,ol,blockquote)]:my-4 [&_:is(ul,ol)]:pl-[22px] [&_:is(ul,ol)_:is(ul,ol)]:my-0 [&_blockquote]:ml-10 [&_ol]:list-decimal [&_ul]:list-disc",
+  "[&_:is(pre,table)]:bg-panel [&_:is(pre,table)]:block [&_:is(pre,table)]:overflow-auto [&_:is(pre,table)]:p-3 [&_:is(th,td)]:px-1",
+  "[&_a]:text-accent [&_hr]:border-line [&_a]:underline [&_hr]:my-2",
+);
 
 const icons = [Cube, StarFour, ChatCircleDots];
 // Retain the original storage namespace for existing installations.
@@ -102,13 +112,30 @@ function summary(t?: Turn) {
     fast && ok.length > 1 ? `가장 빠른 곳 ${services[fast.i].name} ${elapsed(fast.a)}` : "",
     t.started ? `전체 ${((t.settled - t.started) / 1000).toFixed(1)}초` : "",
   ];
-  return <span data-tone={failed ? "error" : "done"}>{parts.filter(Boolean).join(" · ")}</span>;
+  return (
+    <span className={cn(failed > 0 && "text-danger")}>{parts.filter(Boolean).join(" · ")}</span>
+  );
 }
+// Three tilted service tiles; hovering fans them out.
+const tiles = [
+  "translate-x-3.5 translate-y-2 -rotate-[18deg] rounded-[23px_23px_8px_23px] bg-linear-145 from-[#8b72e9] to-[#5735bb] text-white group-hover:-translate-x-[5px] group-hover:translate-y-1 group-hover:-rotate-[24deg]",
+  "z-1 -translate-y-2 scale-[1.16] -rotate-4 rounded-[22px_22px_22px_6px] bg-linear-135 from-[#60acff] to-[#155ce7] to-72% text-white group-hover:-translate-y-4 group-hover:scale-[1.22] group-hover:rotate-0",
+  "-translate-x-3.5 translate-y-2 rotate-[18deg] rounded-[23px_23px_8px_23px] bg-linear-135 from-[#ffe799] to-[#ffbf26] text-[#67400c] group-hover:translate-x-[5px] group-hover:translate-y-1 group-hover:rotate-[24deg]",
+];
 function Emblem() {
   return (
-    <div className="emblem" aria-hidden="true">
+    <div
+      className="group isolate mx-auto mb-[18px] flex h-[106px] items-center justify-center perspective-[600px]"
+      aria-hidden="true"
+    >
       {icons.map((Icon, i) => (
-        <span key={services[i].name}>
+        <span
+          key={services[i].name}
+          className={cn(
+            "ease-spring grid h-[70px] w-[76px] place-items-center shadow-[inset_0_2px_3px_#ffffff70,inset_0_-4px_5px_#25158422,0_9px_15px_-7px_#31227944] transition-transform duration-400",
+            tiles[i],
+          )}
+        >
           <Icon size={36} weight="fill" />
         </span>
       ))}
@@ -297,10 +324,16 @@ function App() {
   function result(t: Turn, i: number, a: Result) {
     const took = elapsed(a);
     return (
-      <article key={i} aria-label={`${services[i].name} 답변`}>
-        <header>
-          <small className="took">{a.pending ? "받는 중" : took ? `${took} 걸림` : ""}</small>
-          <div className="space" />
+      <article
+        key={i}
+        aria-label={`${services[i].name} 답변`}
+        className="min-w-0 wrap-anywhere [&_header_button]:p-[5px]"
+      >
+        <header className="mb-1 flex min-h-8 items-center gap-[9px]">
+          <small className="text-muted text-[13px]">
+            {a.pending ? "받는 중" : took ? `${took} 걸림` : ""}
+          </small>
+          <div className="flex-1" />
           {a.answer && <Speaker text={a.answer} disabled={listening} />}
           {a.answer && (
             <button
@@ -326,7 +359,7 @@ function App() {
         </header>
         {a.pending && (
           <LatticeLoader
-            className="wait"
+            className="text-muted py-[15px]"
             label="답변 대기 중"
             color="var(--accent)"
             cellSize={5}
@@ -334,7 +367,7 @@ function App() {
           />
         )}
         {a.answer && (
-          <div className="answer">
+          <div className={prose}>
             <Markdown
               remarkPlugins={[gfm]}
               skipHtml
@@ -352,10 +385,15 @@ function App() {
           </div>
         )}
         {a.error && (
-          <div className="error">
+          <div className="text-muted py-[15px]">
             {a.error}
             {!a.answer && active?.turns.at(-1) === t && (
-              <button type="button" disabled={busy || locked} onClick={() => retry(t, i)}>
+              <button
+                className="text-accent mt-2 flex"
+                type="button"
+                disabled={busy || locked}
+                onClick={() => retry(t, i)}
+              >
                 <ArrowsClockwise />
                 {t.filenames?.length ? "다시 첨부해 보내기" : "다시 보내기"}
               </button>
@@ -373,11 +411,12 @@ function App() {
       return {
         i,
         title: services[i].name,
-        icon: <Icon size={20} weight="fill" className={`ink${i}`} />,
+        icon: <Icon size={20} weight="fill" className={ink[i]} />,
         ...tone(latest),
         actions: (
           <button
             type="button"
+            className={mini}
             title={latest?.url ? "원본 대화 열기" : "서비스 열기"}
             aria-label={`${services[i].name} 원본 열기`}
             onClick={() => openSite(i, latest?.url)}
@@ -386,10 +425,16 @@ function App() {
           </button>
         ),
         body: r.turns.map((t) => (
-          <section key={t.id} data-turn={t.id} className="qa">
-            <h2>{t.prompt}</h2>
+          <section
+            key={t.id}
+            data-turn={t.id}
+            className="border-line border-b pb-7 last:min-h-full last:border-b-0"
+          >
+            <h2 className="bg-paper/92 max-phone:-mx-3.5 max-phone:mb-3 max-phone:px-3.5 max-phone:pt-3 max-phone:pb-2 sticky top-0 z-1 -mx-5 mb-3.5 line-clamp-3 px-5 pt-3.5 pb-2.5 text-[17px] leading-normal font-bold wrap-anywhere whitespace-pre-wrap backdrop-blur-[6px]">
+              {t.prompt}
+            </h2>
             {!!t.filenames?.length && t.results[i] && (
-              <p className="filenames">
+              <p className="text-muted my-3.5 flex items-center gap-1.5 text-sm wrap-anywhere">
                 <Paperclip />
                 {t.filenames.join(" · ")}
               </p>
@@ -397,7 +442,9 @@ function App() {
             {t.results[i] ? (
               result(t, i, t.results[i])
             ) : (
-              <p className="skip">이 질문은 {services[i].name}에 보내지 않았어요.</p>
+              <p className="text-muted my-3.5 text-sm">
+                이 질문은 {services[i].name}에 보내지 않았어요.
+              </p>
             )}
           </section>
         )),
@@ -409,9 +456,10 @@ function App() {
       [r.title, ...r.turns.map((t) => t.prompt)].join(" ").toLowerCase().includes(q.toLowerCase()),
     )
     .sort((a, b) => Number(!!b.pin) - Number(!!a.pin) || b.updated - a.updated);
-  const composer = (
+  const composer = (docked: boolean) => (
     <PromptBar
       key={id}
+      docked={docked}
       draft={draft}
       edit={edit}
       inputRef={input}
@@ -451,12 +499,19 @@ function App() {
             }}
           />
           {!!files.length && (
-            <div className="uploads">
+            <div className="flex max-h-[22vh] flex-wrap gap-2 overflow-auto px-1 pb-3 text-left">
               {files.map((f) => (
-                <div className="upload" key={f.name + f.lastModified + f.size}>
+                <div
+                  className="border-line bg-faint flex max-w-full min-w-0 items-center gap-1.5 rounded-xl border py-[3px] pr-1 pl-2.5"
+                  key={f.name + f.lastModified + f.size}
+                >
                   <FileText />
-                  <span title={f.name}>{f.name}</span>
-                  <small>{Math.max(1, Math.ceil(f.size / 1024))} KB</small>
+                  <span className="max-w-[230px] truncate" title={f.name}>
+                    {f.name}
+                  </span>
+                  <small className="text-muted text-[13px] whitespace-nowrap">
+                    {Math.max(1, Math.ceil(f.size / 1024))} KB
+                  </small>
                   <button
                     disabled={reading}
                     type="button"
@@ -467,12 +522,12 @@ function App() {
                   </button>
                 </div>
               ))}
-              <small>
+              <small className="text-muted w-full text-[13px] wrap-anywhere">
                 전송하면 선택한 서비스에 파일이 올라갑니다. 모두다아이에는 파일명만 남아요.
                 {enabled[1] ? " 에이닷올은 하루 3개까지 가능해요." : ""}
               </small>
               {warnings.map((w) => (
-                <div key={w} role="alert">
+                <div key={w} role="alert" className="text-danger w-full text-[13px] wrap-anywhere">
                   {w}
                 </div>
               ))}
@@ -495,18 +550,22 @@ function App() {
                 disabled={reading}
                 aria-pressed={enabled[i]}
                 onClick={() => enable(enabled.map((v, j) => (j === i ? !v : v)))}
+                className="border-line text-muted aria-pressed:bg-faint aria-pressed:text-ink max-phone:gap-[3px] max-phone:px-1.5 max-phone:text-xs max-phone:aria-[pressed=false]:line-through max-phone:[&_svg]:text-[15px] rounded-[20px] border px-[11px] py-[7px] text-sm aria-pressed:border-[color-mix(in_srgb,var(--accent)_22%,var(--paper))] aria-[pressed=false]:[&_svg]:grayscale"
               >
-                <Icon weight="fill" className={`ink${i}`} />
+                <Icon weight="fill" className={ink[i]} />
                 {s.name}
-                {enabled[i] && <Check size={15} weight="bold" />}
+                {enabled[i] && (
+                  <Check size={15} weight="bold" className="text-accent max-phone:hidden" />
+                )}
               </button>
             );
           })}
-          <div className="space" />
-          <div className="media">
+          <div className="flex-1 @max-[651px]:h-0 @max-[651px]:basis-full" />
+          <div className="ml-auto flex items-center gap-1.5 @max-[651px]:ml-0 @max-[651px]:flex-1">
             {shortcut}
             <button
               type="button"
+              className={tool}
               title="파일 첨부"
               aria-label="파일 첨부"
               disabled={locked || !count}
@@ -529,7 +588,7 @@ function App() {
           </div>
           <button
             type="button"
-            className="send"
+            className="bg-brand ease-out-soft max-phone:size-[35px] size-11 rounded-full text-white transition-[transform,background] duration-200 enabled:hover:-translate-y-0.5 enabled:hover:bg-[#0b459e] enabled:active:scale-[.94] disabled:bg-[#dce4f0] disabled:text-[#526786] disabled:opacity-100 motion-reduce:enabled:hover:translate-y-0"
             title={`${count}곳에 전송`}
             disabled={!count || !draft.trim() || busy || locked || !!warnings.length}
             onClick={send}
@@ -541,17 +600,22 @@ function App() {
     </PromptBar>
   );
   return (
-    <div className={`app ${fold ? "fold" : ""} ${dark ? "dark" : ""}`}>
+    <div
+      className={cn(
+        "bg-paper text-ink max-phone:text-sm flex h-dvh tracking-[-0.018em]",
+        dark && "dark",
+      )}
+    >
       {!fold && (
-        <aside>
-          <header>
-            <div className="logo">
-              <i />
-              <i />
-              <i />
+        <aside className="border-line bg-panel max-tablet:fixed max-tablet:inset-y-0 max-tablet:left-0 max-tablet:z-3 max-tablet:shadow-[15px_0_60px_#10264c26] flex w-[260px] flex-none flex-col border-r px-[18px]">
+          <header className="flex h-[78px] items-center gap-[9px] pl-1.5">
+            <div className="mr-0.5 flex h-8 -skew-x-[13deg] items-center gap-[3px]">
+              <i className="h-[21px] w-[7px] rounded-[5px] bg-[#165bd9]" />
+              <i className="h-[30px] w-[7px] rounded-[5px] bg-[#488aff]" />
+              <i className="h-4 w-[7px] rounded-[5px] bg-[#7862cf]" />
             </div>
-            <b>모두다아이</b>
-            <div className="space" />
+            <b className="text-[23px] font-[820] tracking-[-0.06em]">모두다아이</b>
+            <div className="flex-1" />
             <button
               type="button"
               title="메뉴 접기"
@@ -565,7 +629,7 @@ function App() {
           </header>
           <button
             type="button"
-            className="new"
+            className={primary}
             onClick={() => {
               go("");
               search("");
@@ -573,7 +637,7 @@ function App() {
           >
             <Plus weight="bold" />새 대화
           </button>
-          <label>
+          <label className="border-line text-muted my-3.5 flex items-center gap-[9px] border-b p-2.5 focus-within:shadow-[0_2px_var(--accent)]">
             <MagnifyingGlass />
             <input
               value={q}
@@ -582,21 +646,32 @@ function App() {
               onChange={(e) => search(e.target.value)}
             />
           </label>
-          <h3>
-            내 대화 <small>{list.length}</small>
+          <h3 className="text-muted mx-2.5 mt-4 mb-2.5 text-[13px] font-bold">
+            내 대화 <small className="ml-1 text-[13px]">{list.length}</small>
           </h3>
-          <nav>
+          <nav className="flex-1 overflow-auto">
             {list.map((r) => (
-              <button type="button" key={r.id} aria-current={id === r.id} onClick={() => go(r.id)}>
+              <button
+                type="button"
+                key={r.id}
+                aria-current={id === r.id}
+                onClick={() => go(r.id)}
+                className="aria-[current=true]:bg-hover aria-[current=true]:text-accent w-full justify-start px-2.5 py-[11px] text-left"
+              >
                 {r.pin ? <PushPin weight="fill" /> : <ChatsCircle />}
-                <span>{r.title}</span>
+                <span className="truncate">{r.title}</span>
               </button>
             ))}
-            {!list.length && <p>{q ? "검색 결과가 없어요." : "아직 대화가 없어요."}</p>}
+            {!list.length && (
+              <p className="text-muted my-[13px] px-2.5 text-[13px] leading-[1.75] whitespace-pre-line">
+                {q ? "검색 결과가 없어요." : "아직 대화가 없어요."}
+              </p>
+            )}
           </nav>
-          <footer>
+          <footer className="border-line border-t pt-[11px] pb-5">
             <button
               type="button"
+              className="w-full justify-start px-2.5 py-[11px] text-left"
               onClick={() => {
                 theme(!dark);
                 localStorage.theme = dark ? "light" : "dark";
@@ -605,12 +680,14 @@ function App() {
               {dark ? <Sun /> : <Moon />}
               {dark ? "라이트 모드" : "다크 모드"}
             </button>
-            <small>모두다아이 기록은 이 브라우저에 저장돼요.</small>
+            <small className="text-muted mx-2.5 mt-[9px] block text-[13px]">
+              모두다아이 기록은 이 브라우저에 저장돼요.
+            </small>
           </footer>
         </aside>
       )}
-      <main>
-        <header className="top">
+      <main className="flex min-w-0 flex-1 flex-col">
+        <header className="max-tablet:px-3 max-phone:min-h-[58px] max-phone:flex-wrap max-phone:gap-px max-phone:[&>button]:p-1.5 flex min-h-[72px] items-center gap-1 px-[26px]">
           {fold && (
             <>
               <button
@@ -628,7 +705,9 @@ function App() {
               </button>
             </>
           )}
-          <strong>{active?.title || "새 대화"}</strong>
+          <strong className="max-phone:max-w-[22vw] mx-[7px] truncate text-[17px]">
+            {active?.title || "새 대화"}
+          </strong>
           {active && (
             <>
               <button
@@ -668,30 +747,40 @@ function App() {
               </button>
             </>
           )}
-          <div className="space" />
+          <div className="flex-1" />
           <button
             type="button"
-            className="connection"
+            className="border-line max-phone:ml-auto max-phone:text-xs max-phone:[&_svg]:hidden flex-none rounded-[22px] border px-3.5 py-2 text-sm"
             onClick={() => {
               refresh();
               modal.current?.showModal();
             }}
           >
             <PlugsConnected />
-            연결 관리 <small title="입력 가능한 서비스 수">{linked.filter(Boolean).length}/3</small>
+            연결 관리{" "}
+            <small
+              className="text-accent text-[13px] font-bold tabular-nums"
+              title="입력 가능한 서비스 수"
+            >
+              {linked.filter(Boolean).length}/3
+            </small>
           </button>
         </header>
         {storageFail && (
           <div role="alert">저장 공간이 부족합니다. 대화를 내보내고 오래된 기록을 삭제하세요.</div>
         )}
         {!active ? (
-          <section className="welcome">
-            <div className="center">
+          <section className="max-tablet:px-4 max-tablet:py-[22px] grid flex-1 place-items-center overflow-auto px-8 pt-10 pb-[9vh]">
+            <div className="w-[min(100%,820px)] min-w-0 text-center">
               <Emblem />
-              <h1>AI 답변을 나란히 비교하세요</h1>
-              <p>질문을 보낼 AI를 아래에서 선택하세요.</p>
-              {composer}
-              <div className="ideas">
+              <h1 className="m-0 text-[clamp(27px,3.1vw,42px)] leading-[1.32] font-bold tracking-[-0.055em] break-keep">
+                AI 답변을 나란히 비교하세요
+              </h1>
+              <p className="text-muted max-tablet:text-[15px] max-phone:break-keep mt-3 mb-[34px] text-[17px]">
+                질문을 보낼 AI를 아래에서 선택하세요.
+              </p>
+              {composer(false)}
+              <div className="max-phone:gap-0 mt-[23px] flex flex-wrap items-center justify-center gap-2.5">
                 {[
                   [
                     "아이디어 찾기",
@@ -705,6 +794,7 @@ function App() {
                     <button
                       type="button"
                       key={name}
+                      className="text-muted max-phone:p-1.5 max-phone:text-[13px] px-3 py-2 text-sm [&_svg]:text-[19px]"
                       onClick={() => {
                         edit(text);
                         input.current?.focus();
@@ -725,19 +815,24 @@ function App() {
               summary={summary(active.turns.at(-1))}
               last={active.turns.at(-1)?.id}
             />
-            <div className="dock">{composer}</div>
+            <div className="max-phone:px-2.5 max-phone:pt-1.5 max-h-[65vh] overflow-auto px-6 pt-2.5 has-[[data-popover]]:overflow-visible">
+              {composer(true)}
+            </div>
           </>
         )}
-        <div className="hint">
+        <div className="text-muted max-phone:text-xs px-3 pt-3.5 pb-[19px] text-center text-[13px] break-keep">
           {busy
             ? "답변을 받는 동안 이 화면과 원본 탭을 열어 두세요."
             : "개인정보는 입력하지 마세요."}
         </div>
       </main>
-      <dialog ref={modal}>
-        <header>
-          <h2>연결 관리</h2>
-          <div className="space" />
+      <dialog
+        ref={modal}
+        className="bg-paper text-ink [&>p]:text-muted m-auto w-[min(92vw,500px)] rounded-[20px] px-6 pt-3 pb-[26px] backdrop:bg-[#0b182854] backdrop:backdrop-blur-[3px] [&>p]:my-[15px] [&>p]:leading-[1.65]"
+      >
+        <header className="flex min-h-[62px] items-center gap-[9px]">
+          <h2 className="text-[22px] font-bold">연결 관리</h2>
+          <div className="flex-1" />
           <button type="button" title="닫기" onClick={() => modal.current?.close()}>
             <X />
           </button>
@@ -749,12 +844,17 @@ function App() {
         {services.map((s, i) => {
           const Icon = icons[i];
           return (
-            <div className="service" key={s.name}>
-              <Icon className={`ink${i}`} weight="fill" />
+            <div
+              className="border-line max-phone:gap-[5px] flex items-center gap-[9px] border-t py-3"
+              key={s.name}
+            >
+              <Icon className={ink[i]} weight="fill" />
               <strong>{s.name}</strong>
-              <div className="space" />
-              <small>{linked[i] ? "입력 가능" : "입력창 확인 필요"}</small>
-              <button type="button" onClick={() => openSite(i)}>
+              <div className="flex-1" />
+              <small className="text-muted max-phone:text-xs text-[13px]">
+                {linked[i] ? "입력 가능" : "입력창 확인 필요"}
+              </small>
+              <button type="button" className="text-accent" onClick={() => openSite(i)}>
                 열기
                 <ArrowSquareOut />
               </button>
@@ -765,20 +865,23 @@ function App() {
           입력 가능 여부만 표시해요. 로그인 여부는 각 사이트에서 확인하세요. 전용 탭을 닫아도 다음
           질문을 보내면 다시 열려요.
         </p>
-        <button type="button" className="new" onClick={refresh}>
+        <button type="button" className={cn(primary, "w-full")} onClick={refresh}>
           <ArrowsClockwise />
           입력창 다시 확인
         </button>
       </dialog>
       {note && (
-        <div className="toast" role="status">
+        <div
+          className="bg-ink text-paper fixed bottom-[55px] left-1/2 -translate-x-1/2 rounded-[10px] px-5 py-3"
+          role="status"
+        >
           {note}
         </div>
       )}
     </div>
   );
 }
-document.documentElement.style.setProperty("--blue", getColor("primary.60"));
+document.documentElement.style.setProperty("--brand", getColor("primary.60"));
 document.documentElement.style.setProperty("--ink", getColor("gray.90"));
 const root = document.getElementById("root");
 if (root) createRoot(root).render(<App />);

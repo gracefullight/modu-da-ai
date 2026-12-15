@@ -147,6 +147,11 @@ test((useShell ? "shell transport" : "unpacked MV3") +
     assert.equal(await panes.count(), 3);
     await p.getByText("이 질문은 에이닷올에 보내지 않았어요.").waitFor();
     if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, "split.png") });
+    if (process.env.SHOTS) {
+      await p.getByRole("button", { name: "다크 모드" }).click();
+      await p.screenshot({ path: path.join(process.env.SHOTS, "split-dark.png") });
+      await p.getByRole("button", { name: "라이트 모드" }).click();
+    }
     const bar = p.getByRole("separator").first();
     assert.equal(await bar.getAttribute("aria-valuenow"), "50");
     await bar.focus();

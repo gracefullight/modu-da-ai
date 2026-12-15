@@ -1,8 +1,7 @@
 // React Bits · David Haz. See public/React-Bits-LICENSE.txt.
 
 import React, { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
-
-import "./LatticeLoader.css";
+import { cn } from "../ui";
 
 export type LatticeStatus = "working" | "done" | "error";
 export type LatticePatternName =
@@ -176,13 +175,25 @@ const LatticeLoader: React.FC<LatticeLoaderProps> = ({
       );
   }, [status, label, doneLabel, errorLabel, showTimer]);
 
+  const working = status === "working";
+  const anim = { 45: "animate-lattice-45", 35: "animate-lattice-35", 25: "animate-lattice-25" };
+  const cell = cn(
+    "size-(--ll-cell) rounded-[max(1px,calc(var(--ll-cell)*0.25))] bg-(--ll-color) opacity-(--ll-idle)",
+    shape === "round" && "rounded-full",
+  );
+  const text = (on: boolean) =>
+    cn(
+      "whitespace-nowrap transition-[opacity,filter] duration-200 motion-reduce:blur-none",
+      on ? "static opacity-100 blur-none" : "absolute top-0 left-0 opacity-0 blur-[2px]",
+    );
   return (
     <span
       role="status"
-      className={`lattice-loader${className ? ` ${className}` : ""}`}
+      className={cn(
+        "relative inline-flex items-center gap-[calc(var(--ll-font)*0.625)] leading-none text-(length:--ll-font) [--ll-peak:1]",
+        className,
+      )}
       data-status={status}
-      data-shape={shape}
-      data-glow={glow ? "" : undefined}
       style={
         {
           "--ll-n": n,
@@ -199,47 +210,75 @@ const LatticeLoader: React.FC<LatticeLoaderProps> = ({
         } as CSSProperties
       }
     >
-      <span className="lattice-loader__grid" aria-hidden="true">
-        <span className="lattice-loader__layer lattice-loader__run">
-          {pat.cells.map((unit, i) => (
-            <span
-              // biome-ignore lint/suspicious/noArrayIndexKey: fixed-size grid; cells never reorder.
-              key={i}
-              className="lattice-loader__cell"
-              data-hole={unit == null ? "" : undefined}
-              data-lit={pat.lit && pat.lit !== 0.62 ? Math.round(pat.lit * 100) : undefined}
-              style={unit == null ? undefined : { animationDelay: `${Math.round(unit * d)}ms` }}
-            />
-          ))}
+      <span className="grid flex-none" aria-hidden="true">
+        <span
+          className={cn(
+            "col-start-1 row-start-1 grid grid-cols-[repeat(var(--ll-n),var(--ll-cell))] gap-(--ll-gap) transition-opacity duration-200 motion-reduce:[--ll-peak:0.7]",
+            !working && "opacity-0",
+          )}
+        >
+          {pat.cells.map((unit, i) => {
+            const lit = pat.lit && pat.lit !== 0.62 ? Math.round(pat.lit * 100) : 0;
+            return (
+              <span
+                // biome-ignore lint/suspicious/noArrayIndexKey: fixed-size grid; cells never reorder.
+                key={i}
+                className={cn(
+                  cell,
+                  unit == null
+                    ? "animate-none opacity-[calc(var(--ll-idle)*0.47)]"
+                    : (anim[lit as keyof typeof anim] ?? "animate-lattice"),
+                  unit != null &&
+                    glow &&
+                    "shadow-[0_0_calc(var(--ll-cell)*1.2)_calc(var(--ll-cell)*0.12)_var(--ll-glow)]",
+                  !working && "[animation-play-state:paused]",
+                  "motion-reduce:[animation-delay:0ms]! motion-reduce:[animation-duration:1400ms]!",
+                )}
+                style={unit == null ? undefined : { animationDelay: `${Math.round(unit * d)}ms` }}
+              />
+            );
+          })}
         </span>
-        <span className="lattice-loader__layer lattice-loader__mark">
-          {pat.cells.map((_, i) => (
-            <span
-              // biome-ignore lint/suspicious/noArrayIndexKey: fixed-size grid; cells never reorder.
-              key={i}
-              className="lattice-loader__cell"
-              data-on={marks[mark].includes(i) ? "" : undefined}
-            />
-          ))}
+        <span
+          className={cn(
+            "ease-out-soft col-start-1 row-start-1 grid origin-center grid-cols-[repeat(var(--ll-n),var(--ll-cell))] gap-(--ll-gap) transition-[opacity,scale] motion-reduce:scale-100",
+            working ? "scale-90 opacity-0 duration-160" : "scale-100 opacity-100 duration-200",
+          )}
+        >
+          {pat.cells.map((_, i) => {
+            const on = marks[mark].includes(i);
+            return (
+              <span
+                // biome-ignore lint/suspicious/noArrayIndexKey: fixed-size grid; cells never reorder.
+                key={i}
+                className={cn(
+                  cell,
+                  "transition-[opacity,background-color] duration-200",
+                  on && "bg-(--ll-mark) opacity-(--ll-peak)",
+                  on &&
+                    glow &&
+                    "shadow-[0_0_calc(var(--ll-cell)*1.2)_calc(var(--ll-cell)*0.12)_var(--ll-mark-glow)]",
+                )}
+              />
+            );
+          })}
         </span>
       </span>
-      <span className="lattice-loader__label" aria-hidden="true">
-        <span className="lattice-loader__text" data-active={status === "working" ? "" : undefined}>
-          {label}
-        </span>
-        <span className="lattice-loader__text" data-active={status === "done" ? "" : undefined}>
-          {doneLabel}
-        </span>
-        <span className="lattice-loader__text" data-active={status === "error" ? "" : undefined}>
-          {errorLabel}
-        </span>
+      <span className="relative inline-block font-medium" aria-hidden="true">
+        <span className={text(working)}>{label}</span>
+        <span className={text(status === "done")}>{doneLabel}</span>
+        <span className={text(status === "error")}>{errorLabel}</span>
       </span>
       {showTimer ? (
-        <span ref={timerRef} className="lattice-loader__timer" aria-hidden="true">
+        <span
+          ref={timerRef}
+          className="font-mono text-[calc(var(--ll-font)*0.875)] tabular-nums opacity-60"
+          aria-hidden="true"
+        >
           0.0초
         </span>
       ) : null}
-      <span className="lattice-loader__sr">{announce}</span>
+      <span className="sr-only">{announce}</span>
     </span>
   );
 };

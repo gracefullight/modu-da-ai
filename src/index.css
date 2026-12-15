@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+/* Dark mode follows the `.dark` class the app toggles, not the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: Pretendard;
+  src: url("pretendard/dist/web/variable/woff2/PretendardVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* KRDS-based palette. --ink and --brand come from @gracefullight/krds-tokens at runtime. */
+@theme inline {
+  --font-sans: Pretendard, sans-serif;
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-muted: var(--muted);
+  --color-hover: var(--hover);
+  --color-accent: var(--accent);
+  --color-faint: var(--faint);
+  --color-brand: var(--brand);
+  --color-danger: var(--danger);
+}
+
+@theme {
+  /* Old CSS used inclusive max-width: 600px and 949px; Tailwind max-* is exclusive. */
+  --breakpoint-phone: 601px;
+  --breakpoint-tablet: 950px;
+  --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-spring: cubic-bezier(0.18, 0.8, 0.25, 1);
+  --animate-blink: blink 1s ease-in-out infinite alternate;
+  --animate-pop: pop 180ms var(--ease-out-soft) both;
+  --animate-lattice: lattice-on var(--ll-cycle) var(--ease-in-out-strong) infinite;
+  --animate-lattice-45: lattice-on-45 var(--ll-cycle) var(--ease-in-out-strong) infinite;
+  --animate-lattice-35: lattice-on-35 var(--ll-cycle) var(--ease-in-out-strong) infinite;
+  --animate-lattice-25: lattice-on-25 var(--ll-cycle) var(--ease-in-out-strong) infinite;
+
+  @keyframes blink {
+    to {
+      opacity: 0.3;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(4px) scale(0.98);
+    }
+  }
+  @keyframes lattice-on {
+    0%,
+    100% {
+      opacity: var(--ll-idle);
+    }
+    18%,
+    42% {
+      opacity: var(--ll-peak);
+    }
+    62% {
+      opacity: var(--ll-idle);
+    }
+  }
+  @keyframes lattice-on-45 {
+    0%,
+    100% {
+      opacity: var(--ll-idle);
+    }
+    13%,
+    31% {
+      opacity: var(--ll-peak);
+    }
+    45% {
+      opacity: var(--ll-idle);
+    }
+  }
+  @keyframes lattice-on-35 {
+    0%,
+    100% {
+      opacity: var(--ll-idle);
+    }
+    10%,
+    24% {
+      opacity: var(--ll-peak);
+    }
+    35% {
+      opacity: var(--ll-idle);
+    }
+  }
+  @keyframes lattice-on-25 {
+    0%,
+    100% {
+      opacity: var(--ll-idle);
+    }
+    7%,
+    17% {
+      opacity: var(--ll-peak);
+    }
+    25% {
+      opacity: var(--ll-idle);
+    }
+  }
+}
+
+@layer base {
+  :root {
+    --panel: #f4f6fa;
+    --paper: #fff;
+    --line: #dfe4ec;
+    --muted: #586679;
+    --hover: #e5ecf7;
+    --accent: #114db4;
+    --faint: #f0f6ff;
+    --danger: #ac2b2b;
+  }
+  .dark {
+    color-scheme: dark;
+    --panel: #171e29;
+    --paper: #101621;
+    --line: #364153;
+    --muted: #b5c2d6;
+    --hover: #283549;
+    --ink: #f2f6ff;
+    --accent: #91bcff;
+    --faint: #192943;
+    --brand: #3169d3;
+    --danger: #ff9393;
+  }
+
+  /* Element defaults shared by every control; components override them with utilities. */
+  body,
+  button,
+  input,
+  textarea {
+    font:
+      15px / 1.5 Pretendard,
+      sans-serif;
+    letter-spacing: -0.015em;
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px;
+    border-radius: 9px;
+    font-weight: 550;
+    cursor: pointer;
+    transition:
+      background 0.15s,
+      scale 0.18s;
+  }
+  button:hover {
+    background: var(--hover);
+  }
+  button:active {
+    scale: 0.97;
+  }
+  button:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+  :is(button, a, [role="separator"]):focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: 2px;
+  }
+  input,
+  textarea {
+    min-width: 0;
+    width: 100%;
+    outline: 0;
+  }
+  ::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  svg {
+    display: inline;
+    flex: none;
+    font-size: 21px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none;
+      transition: none;
+    }
+  }
+}
