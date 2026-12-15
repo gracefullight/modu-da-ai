@@ -33,7 +33,7 @@ function OgCard() {
             ))}
           </p>
         </div>
-        <p className="text-xl text-white/60">gracefullight.dev/modu-da-ai</p>
+        <p className="text-xl text-white/60">moduda-ai.gracefullight.dev</p>
       </div>
       <div className="absolute top-0 right-0 h-[630px] w-[620px] [mask-image:radial-gradient(ellipse_50%_50%_at_center,black_65%,transparent)]">
         <HeroScene />

@@ -6,8 +6,8 @@ import { defineConfig, type Plugin } from "vite";
 import { faqs } from "#src/content.ts";
 import { AUTHOR, DOWNLOAD, REPO, STORE } from "#src/site.ts";
 
-// Served from https://gracefullight.dev/modu-da-ai/ (custom domain of gracefullight.github.io).
-const SITE = "https://gracefullight.dev/modu-da-ai/";
+// Served from https://moduda-ai.gracefullight.dev/, the GitHub Pages custom domain of this repository.
+const SITE = "https://moduda-ai.gracefullight.dev/";
 const extension = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
 
 const GUIDE = `${SITE}api/`;
@@ -137,7 +137,7 @@ function seo(): Plugin {
 }
 
 export default defineConfig({
-  base: "/modu-da-ai/",
+  base: "/",
   plugins: [react(), tailwindcss(), seo()],
   build: {
     chunkSizeWarningLimit: 1400,

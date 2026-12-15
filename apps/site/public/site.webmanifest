@@ -1,26 +1,26 @@
 {
-  "id": "/modu-da-ai/",
+  "id": "/",
   "name": "모두다아이 (모두다AI)",
   "short_name": "모두다아이",
   "description": "'모두의 AI' 이음큐브·에이닷올·톡톡박사에 같은 질문을 한 번에 보내고 세 답변을 한 화면에서 비교하는 Chrome 확장 프로그램 소개",
   "lang": "ko-KR",
   "dir": "ltr",
-  "start_url": "/modu-da-ai/",
-  "scope": "/modu-da-ai/",
+  "start_url": "/",
+  "scope": "/",
   "display": "minimal-ui",
   "orientation": "any",
   "background_color": "#05070d",
   "theme_color": "#05070d",
   "categories": ["productivity", "utilities"],
   "icons": [
-    { "src": "/modu-da-ai/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "/modu-da-ai/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/modu-da-ai/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/modu-da-ai/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "screenshots": [
     {
-      "src": "/modu-da-ai/compare-dark.jpg",
+      "src": "/compare-dark.jpg",
       "sizes": "1280x800",
       "type": "image/jpeg",
       "form_factor": "wide",

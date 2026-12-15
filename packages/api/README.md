@@ -2,7 +2,7 @@
 
 이음큐브·에이닷올·톡톡박사를 OpenAI Chat Completions 형식으로 호출할 수 있게 해 주는 선택 기능입니다. 웹스토어 버전에는 들어 있지 않고, 소스에서 직접 빌드해야 쓸 수 있습니다.
 
-OpenCode, Qwen Code 연결 방법은 [API 설정 가이드](https://gracefullight.dev/modu-da-ai/api/)에 있습니다.
+OpenCode, Qwen Code 연결 방법은 [API 설정 가이드](https://moduda-ai.gracefullight.dev/api/)에 있습니다.
 
 ```text
 OpenAI 클라이언트 ──HTTP──▶ 127.0.0.1:8787 (packages/api)
