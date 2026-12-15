@@ -74,6 +74,17 @@ bun run test        # Vitest: 빌드된 확장을 Chromium에 로드해 모의 A
 SHELL_TEST=1 bun run test  # GUI를 띄울 수 없는 환경용
 ```
 
+### OpenAI 호환 로컬 API (선택)
+
+세 서비스를 `http://127.0.0.1:8787/v1/chat/completions`로 호출할 수 있는 별도 빌드입니다. 서비스 호출은 확장 안에서 브라우저 로그인 그대로 하고, 쿠키는 브라우저 밖으로 나가지 않습니다. 웹스토어 버전에는 들어 있지 않습니다.
+
+```sh
+bun run build:api        # dist/를 API 빌드로 (nativeMessaging 권한 추가)
+bun api/cli.ts install   # 네이티브 호스트 등록과 API 키 생성
+```
+
+자세한 사용법과 한계는 [api/README.md](api/README.md)를 확인하세요.
+
 ### 릴리스
 
 [Release Please](https://github.com/googleapis/release-please)가 main의 [Conventional Commits](https://www.conventionalcommits.org/ko/)(`feat:`, `fix:` 등)로 릴리스를 자동으로 만듭니다. main에 푸시된 커밋이 테스트(Extension checks)를 통과하면 릴리스 PR을 열고 바로 머지합니다. 그러면 `package.json`·`public/manifest.json` 버전과 `CHANGELOG.md`가 갱신되고, 태그와 GitHub 릴리스가 생성되며, 빌드한 확장 ZIP이 릴리스에 첨부됩니다. 이 ZIP을 Chrome 웹스토어에 올리면 됩니다. `docs`, `test`, `chore`, `ci` 커밋만 있으면 릴리스하지 않습니다.

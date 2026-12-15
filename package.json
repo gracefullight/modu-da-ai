@@ -7,9 +7,10 @@
     "build": "bun run typecheck && vite build && esbuild src/bridge.ts --bundle --format=iife --outfile=dist/bridge.js && esbuild src/worker.ts --bundle --format=iife --outfile=dist/worker.js",
     "check": "biome check",
     "lint": "biome lint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p api",
     "test": "vitest run",
-    "dev": "vite"
+    "dev": "vite",
+    "build:api": "bun run build && esbuild src/worker-api.ts --bundle --format=iife --outfile=dist/worker.js && bun api/manifest.ts"
   },
   "dependencies": {
     "@gracefullight/krds-tokens": "^1.0.1",
@@ -25,6 +26,7 @@
     "@gracefullight/biome-plugin": "^0.2.7",
     "@tailwindcss/vite": "^4.3.5",
     "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "esbuild": "^0.28.2",
@@ -36,7 +38,8 @@
   },
   "imports": {
     "#src/*": "./src/*",
-    "#tests/*": "./tests/*"
+    "#tests/*": "./tests/*",
+    "#api/*": "./api/*"
   },
   "packageManager": "bun@1.4.5"
 }

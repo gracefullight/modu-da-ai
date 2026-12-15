@@ -4,15 +4,15 @@ min_hk_version = "2.16.0"
 
 // Biome lint/format, including every @gracefullight/biome-plugin GritQL rule wired in biome.json.
 local biome = new Step {
-  glob = List("src/**/*.{ts,tsx,css}", "tests/**/*.mjs", "vite.config.ts", "biome.json", "tsconfig.json", "site/src/**/*.{ts,tsx,css}", "site/vite.config.ts")
+  glob = List("src/**/*.{ts,tsx,css}", "api/**/*.{ts,json}", "tests/**/*.mjs", "vite.config.ts", "biome.json", "tsconfig.json", "site/src/**/*.{ts,tsx,css}", "site/vite.config.ts")
   check = "bunx --bun biome check --no-errors-on-unmatched {{files}}"
   fix = "bunx --bun biome check --write --no-errors-on-unmatched {{files}}"
 }
 
 // TypeScript 7 type check of the whole project (tsc reads tsconfig.json, not single files).
 local typecheck = new Step {
-  glob = List("src/**/*.{ts,tsx}", "tsconfig.json", "package.json", "package-lock.json")
-  check = "bunx --bun tsc --noEmit"
+  glob = List("src/**/*.{ts,tsx}", "api/**/*.{ts,json}", "tsconfig.json", "package.json", "package-lock.json")
+  check = "bunx --bun tsc --noEmit && bunx --bun tsc --noEmit -p api"
 }
 
 // Landing page (site/) has its own tsconfig and dependencies.

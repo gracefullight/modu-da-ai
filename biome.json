@@ -24,6 +24,7 @@
     "includes": [
       "src/**",
       "tests/**",
+      "api/**",
       "vite.config.ts",
       "biome.json",
       "tsconfig.json",
