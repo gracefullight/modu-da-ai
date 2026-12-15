@@ -71,10 +71,13 @@ export function SplitView({
   panes,
   summary,
   last,
+  stamp,
 }: {
   panes: Pane[];
   summary: ReactNode;
   last?: string;
+  /** Changes whenever an answer in the latest turn arrives. */
+  stamp?: string;
 }) {
   const [layout, setLayout] = useState(load);
   const [box, setBox] = useState({ w: 1200, h: 800 });
@@ -112,14 +115,36 @@ export function SplitView({
   const grow = (i: number) => layout.sizes[i] ?? 1;
   const axis = mode === "column" ? "column" : "row";
 
-  // Keep the newest question in view whenever a turn is added or another room opens.
+  // Programmatic scrolls must not trigger scroll sync between panes.
+  const quietly = useCallback((move: () => void) => {
+    requestAnimationFrame(() => {
+      syncing.current = -1;
+      move();
+      requestAnimationFrame(() => {
+        syncing.current = null;
+      });
+    });
+  }, []);
+  // Chat behaviour: a new question jumps to the bottom of every pane.
+  const atBottom = useRef(new Map<number, boolean>());
   useEffect(() => {
     if (!last) return;
-    requestAnimationFrame(() => {
-      for (const el of scrollers.current.values())
-        el.querySelector(`[data-turn="${CSS.escape(last)}"]`)?.scrollIntoView({ block: "start" });
+    quietly(() => {
+      for (const el of scrollers.current.values()) el.scrollTop = el.scrollHeight;
     });
-  }, [last]);
+  }, [last, quietly]);
+  // When an answer lands in a pane the reader was following, show it from its first line.
+  useEffect(() => {
+    if (!last || !stamp) return;
+    quietly(() => {
+      for (const [i, el] of scrollers.current) {
+        if (atBottom.current.get(i) === false) continue;
+        const turn = el.querySelector<HTMLElement>(`[data-turn="${CSS.escape(last)}"]`);
+        if (turn)
+          el.scrollTop = turn.offsetHeight <= el.clientHeight ? el.scrollHeight : turn.offsetTop;
+      }
+    });
+  }, [last, stamp, quietly]);
 
   useEffect(() => {
     if (layout.max === null) return;
@@ -367,7 +392,11 @@ export function SplitView({
                   if (el) scrollers.current.set(p.i, el);
                   else scrollers.current.delete(p.i);
                 }}
-                onScroll={() => follow(p.i)}
+                onScroll={(e) => {
+                  const el = e.currentTarget;
+                  atBottom.current.set(p.i, el.scrollHeight - el.scrollTop - el.clientHeight < 48);
+                  follow(p.i);
+                }}
               >
                 {p.body}
               </div>

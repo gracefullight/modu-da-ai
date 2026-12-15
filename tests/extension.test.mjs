@@ -145,7 +145,7 @@ test((useShell ? "shell transport" : "unpacked MV3") +
       .waitFor();
     const panes = p.getByRole("region", { name: /답변$/ });
     assert.equal(await panes.count(), 3);
-    await p.getByText("이 질문은 에이닷올에 보내지 않았어요.").waitFor();
+    await p.getByText("에이닷올에는 보내지 않았어요").waitFor();
     if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, "split.png") });
     if (process.env.SHOTS) {
       await p.getByRole("button", { name: "다크 모드" }).click();

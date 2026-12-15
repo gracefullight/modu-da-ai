@@ -327,47 +327,19 @@ function App() {
       <article
         key={i}
         aria-label={`${services[i].name} 답변`}
-        className="min-w-0 wrap-anywhere [&_header_button]:p-[5px]"
+        className="group/answer mt-3 min-w-0 wrap-anywhere"
       >
-        <header className="mb-1 flex min-h-8 items-center gap-[9px]">
-          <small className="text-muted text-[13px]">
-            {a.pending ? "받는 중" : took ? `${took} 걸림` : ""}
-          </small>
-          <div className="flex-1" />
-          {a.answer && <Speaker text={a.answer} disabled={listening} />}
-          {a.answer && (
-            <button
-              type="button"
-              title="답변 복사"
-              onClick={() =>
-                navigator.clipboard
-                  .writeText(a.answer || "")
-                  .then(() => say("복사했어요."))
-                  .catch(() => say("클립보드 권한을 확인하세요."))
-              }
-            >
-              <Copy />
-            </button>
-          )}
-          <button
-            type="button"
-            title={a.url ? "원본 대화 열기" : "서비스 열기"}
-            onClick={() => openSite(i, a.url)}
-          >
-            <ArrowSquareOut />
-          </button>
-        </header>
         {a.pending && (
           <LatticeLoader
-            className="text-muted py-[15px]"
-            label="답변 대기 중"
+            className="text-muted py-2"
+            label="답변 쓰는 중"
             color="var(--accent)"
             cellSize={5}
             pattern="orbit"
           />
         )}
         {a.answer && (
-          <div className={prose}>
+          <div className={cn(prose, "[&>:first-child]:mt-0 [&>:last-child]:mb-1")}>
             <Markdown
               remarkPlugins={[gfm]}
               skipHtml
@@ -385,11 +357,11 @@ function App() {
           </div>
         )}
         {a.error && (
-          <div className="text-muted py-[15px]">
+          <div className="border-line bg-panel text-muted rounded-xl border px-4 py-3">
             {a.error}
             {!a.answer && active?.turns.at(-1) === t && (
               <button
-                className="text-accent mt-2 flex"
+                className="text-accent mt-2 flex px-0"
                 type="button"
                 disabled={busy || locked}
                 onClick={() => retry(t, i)}
@@ -399,6 +371,33 @@ function App() {
               </button>
             )}
           </div>
+        )}
+        {!a.pending && (
+          <footer className="text-muted -ml-[5px] flex min-h-8 items-center gap-0.5 [&_button]:p-[5px] [&_svg]:text-lg">
+            {a.answer && <Speaker text={a.answer} disabled={listening} />}
+            {a.answer && (
+              <button
+                type="button"
+                title="답변 복사"
+                onClick={() =>
+                  navigator.clipboard
+                    .writeText(a.answer || "")
+                    .then(() => say("복사했어요."))
+                    .catch(() => say("클립보드 권한을 확인하세요."))
+                }
+              >
+                <Copy />
+              </button>
+            )}
+            <button
+              type="button"
+              title={a.url ? "원본 대화 열기" : "서비스 열기"}
+              onClick={() => openSite(i, a.url)}
+            >
+              <ArrowSquareOut />
+            </button>
+            {took && <small className="ml-1 text-[13px]">{took}</small>}
+          </footer>
         )}
       </article>
     );
@@ -424,30 +423,36 @@ function App() {
             <ArrowSquareOut />
           </button>
         ),
-        body: r.turns.map((t) => (
-          <section
-            key={t.id}
-            data-turn={t.id}
-            className="border-line border-b pb-7 last:min-h-full last:border-b-0"
-          >
-            <h2 className="bg-paper/92 max-phone:-mx-3.5 max-phone:mb-3 max-phone:px-3.5 max-phone:pt-3 max-phone:pb-2 sticky top-0 z-1 -mx-5 mb-3.5 line-clamp-3 px-5 pt-3.5 pb-2.5 text-[17px] leading-normal font-bold wrap-anywhere whitespace-pre-wrap backdrop-blur-[6px]">
-              {t.prompt}
-            </h2>
-            {!!t.filenames?.length && t.results[i] && (
-              <p className="text-muted my-3.5 flex items-center gap-1.5 text-sm wrap-anywhere">
-                <Paperclip />
-                {t.filenames.join(" · ")}
-              </p>
-            )}
-            {t.results[i] ? (
-              result(t, i, t.results[i])
-            ) : (
-              <p className="text-muted my-3.5 text-sm">
-                이 질문은 {services[i].name}에 보내지 않았어요.
-              </p>
-            )}
-          </section>
-        )),
+        body: r.turns.map((t) => {
+          const sent = !!t.results[i];
+          // One chat exchange: my message on the right, this service's reply below it.
+          return (
+            <div key={t.id} data-turn={t.id} className="pt-5 pb-3">
+              <div
+                className={cn(
+                  "ml-auto flex w-fit max-w-[85%] flex-col items-end gap-1.5",
+                  !sent && "opacity-55",
+                )}
+              >
+                {!!t.filenames?.length && sent && (
+                  <p className="text-muted flex items-center gap-1.5 text-sm wrap-anywhere">
+                    <Paperclip />
+                    {t.filenames.join(" · ")}
+                  </p>
+                )}
+                <p className="bg-faint rounded-[20px] rounded-br-md px-4 py-2.5 wrap-anywhere whitespace-pre-wrap">
+                  {t.prompt}
+                </p>
+                {!sent && (
+                  <small className="text-muted text-[13px]">
+                    {services[i].name}에는 보내지 않았어요
+                  </small>
+                )}
+              </div>
+              {sent && result(t, i, t.results[i])}
+            </div>
+          );
+        }),
       };
     });
   }
@@ -814,6 +819,7 @@ function App() {
               panes={panes(active)}
               summary={summary(active.turns.at(-1))}
               last={active.turns.at(-1)?.id}
+              stamp={JSON.stringify(active.turns.at(-1)?.results ?? {})}
             />
             <div className="max-phone:px-2.5 max-phone:pt-1.5 max-h-[65vh] overflow-auto px-6 pt-2.5 has-[[data-popover]]:overflow-visible">
               {composer(true)}
