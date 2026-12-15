@@ -1034,7 +1034,7 @@ function App() {
             <ArrowSquareOut className="text-muted" />
           </a>
         ))}
-        <small className="text-muted block pt-1 text-[13px]">모두다아이 {version}</small>
+        <small className="text-muted block pt-1 text-[13px]">모두다아이(모두다AI) {version}</small>
         <a
           href={OMA}
           target="_blank"
