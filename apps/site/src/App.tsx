@@ -15,11 +15,13 @@ import {
   PaperPlaneTilt,
   SignIn,
   Tag,
+  TerminalWindow,
   X,
 } from "@phosphor-icons/react";
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Demo } from "@/components/demo";
+import { Footer } from "@/components/footer";
 import CountUp from "@/components/react-bits/CountUp";
 import DecryptedText from "@/components/react-bits/DecryptedText";
 import GradientText from "@/components/react-bits/GradientText";
@@ -36,19 +38,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { faqs } from "@/content";
 import { cn } from "@/lib/utils";
-import {
-  AD_INQUIRY,
-  AUTHOR,
-  CONTACT,
-  DOWNLOAD,
-  ISSUES,
-  OMA,
-  PRIVACY,
-  REPO,
-  SPONSOR,
-  STORE,
-  services,
-} from "@/site";
+import { AD_INQUIRY, CONTACT, DOWNLOAD, PRIVACY, REPO, SPONSOR, STORE, services } from "@/site";
 
 const HeroScene = lazy(() => import("@/components/hero-scene"));
 const Aurora = lazy(() => import("@/components/react-bits/Aurora"));
@@ -581,6 +571,36 @@ function Faq() {
   );
 }
 
+/** Entry to the separate API setup guide page, for developers. */
+function DevApi() {
+  return (
+    <section aria-labelledby="dev-api" className="px-5 py-8 md:py-10">
+      <a
+        href={`${BASE}api/`}
+        className="group mx-auto flex max-w-5xl flex-col gap-5 rounded-[1.5rem] border border-white/10 bg-[linear-gradient(120deg,rgba(59,130,255,0.10),rgba(139,92,246,0.06)_55%,transparent)] px-6 py-7 transition-colors hover:border-white/25 sm:flex-row sm:items-center md:px-10"
+      >
+        <TerminalWindow weight="duotone" className="size-10 shrink-0 text-[#a9b8ff]" />
+        <div className="min-w-0 flex-1">
+          <p className="text-muted-foreground text-xs font-semibold tracking-wide">
+            개발자용 · 선택 기능
+          </p>
+          <h2 id="dev-api" className="mt-1 text-lg font-semibold sm:text-xl">
+            OpenAI 호환 API로도 쓸 수 있어요
+          </h2>
+          <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed break-keep">
+            OpenCode, Qwen Code 같은 도구에 세 서비스를 모델로 연결하는 방법을 정리했어요. 설정
+            파일과 AI에게 맡길 프롬프트를 바로 복사할 수 있어요.
+          </p>
+        </div>
+        <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#a9b8ff]">
+          설정 가이드
+          <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
+        </span>
+      </a>
+    </section>
+  );
+}
+
 /** Sponsored slot: a static notice and links only, no ad script or tracking. */
 function Ad() {
   return (
@@ -643,60 +663,13 @@ function Cta() {
   );
 }
 
-function Footer() {
-  return (
-    <footer className="text-muted-foreground border-t border-white/10 px-5 py-12 text-sm">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 md:flex-row md:justify-between">
-        <div className="max-w-md">
-          <div className="text-foreground mb-3 flex items-center gap-2 font-semibold">
-            <img src={`${BASE}favicon.svg`} alt="" className="size-6 rounded-md" />
-            모두다아이 (모두다AI)
-          </div>
-          <p className="text-xs leading-relaxed">
-            개인이 만든 비공식 오픈소스 프로젝트예요. 과학기술정보통신부, '모두의 AI' 및 각 서비스
-            운영사와 제휴하거나 공식 인증을 받지 않았어요. 서비스 이름과 상표는 각 소유자의
-            것이에요.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-x-6 gap-y-2 md:flex-nowrap md:self-start">
-          <a href={REPO} className="hover:text-foreground">
-            GitHub
-          </a>
-          <a href={ISSUES} className="hover:text-foreground">
-            문제 제보
-          </a>
-          <a href={PRIVACY} className="hover:text-foreground">
-            개인정보처리방침
-          </a>
-          <a href={SPONSOR} className="hover:text-foreground inline-flex items-center gap-1">
-            <Heart weight="fill" className="text-pink-400" /> 후원하기
-          </a>
-        </div>
-      </div>
-      <div className="mx-auto mt-10 flex max-w-6xl flex-col gap-2 border-t border-white/5 pt-6 text-xs md:flex-row md:justify-between">
-        <span>
-          만든 사람{" "}
-          <a href={AUTHOR} className="text-foreground hover:underline">
-            gracefullight
-          </a>
-        </span>
-        <span>
-          <a href={OMA} className="text-foreground hover:underline">
-            oh-my-agent
-          </a>
-          로 만들었어요
-        </span>
-      </div>
-    </footer>
-  );
-}
-
 export default function App() {
   return (
     <>
       <Nav />
       <main>
         <Hero />
+        <Ad />
         <section id="demo" className="scroll-mt-24 px-5 pt-12 pb-0 md:pt-16">
           <SectionTitle
             title="세 답변을 실시간으로 비교"
@@ -711,7 +684,7 @@ export default function App() {
         <Steps />
         <Privacy />
         <Faq />
-        <Ad />
+        <DevApi />
         <Cta />
       </main>
       <Footer />

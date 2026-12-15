@@ -10,14 +10,16 @@ import { AUTHOR, DOWNLOAD, REPO, STORE } from "#src/site.ts";
 const SITE = "https://gracefullight.dev/modu-da-ai/";
 const extension = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
 
+const GUIDE = `${SITE}api/`;
+const author = {
+  "@type": "Person",
+  "@id": `${AUTHOR}#person`,
+  name: "gracefullight",
+  url: AUTHOR,
+};
+
 /** Structured data, generated from the same FAQ and links the page renders. */
 function jsonLd() {
-  const author = {
-    "@type": "Person",
-    "@id": `${AUTHOR}#person`,
-    name: "gracefullight",
-    url: AUTHOR,
-  };
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -67,16 +69,47 @@ function jsonLd() {
   };
 }
 
+/** Structured data for the API setup guide page. */
+function guideLd() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": `${GUIDE}#article`,
+        url: GUIDE,
+        headline: "OpenAI 호환 API 설정 가이드",
+        description:
+          "모두다아이 로컬 API로 이음큐브·에이닷올·톡톡박사를 OpenCode, Qwen Code 같은 OpenAI 호환 클라이언트에 연결하는 방법.",
+        inLanguage: "ko-KR",
+        author,
+        isPartOf: { "@id": `${SITE}#website` },
+        about: { "@id": `${SITE}#app` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "모두다아이", item: SITE },
+          { "@type": "ListItem", position: 2, name: "API 설정 가이드", item: GUIDE },
+        ],
+      },
+    ],
+  };
+}
+
 function seo(): Plugin {
   return {
     name: "modu-seo",
     transformIndexHtml: {
       order: "post",
-      handler: () => [
+      handler: (_html, ctx) => [
         {
           tag: "script",
           attrs: { type: "application/ld+json" },
-          children: JSON.stringify(jsonLd()).replaceAll("<", "\\u003c"),
+          children: JSON.stringify(ctx.path.startsWith("/api/") ? guideLd() : jsonLd()).replaceAll(
+            "<",
+            "\\u003c",
+          ),
           injectTo: "head",
         },
       ],
@@ -92,6 +125,10 @@ function seo(): Plugin {
     <loc>${SITE}</loc>
     <lastmod>${lastmod}</lastmod>
   </url>
+  <url>
+    <loc>${GUIDE}</loc>
+    <lastmod>${lastmod}</lastmod>
+  </url>
 </urlset>
 `,
       });
@@ -102,6 +139,14 @@ function seo(): Plugin {
 export default defineConfig({
   base: "/modu-da-ai/",
   plugins: [react(), tailwindcss(), seo()],
-  build: { chunkSizeWarningLimit: 1400 },
+  build: {
+    chunkSizeWarningLimit: 1400,
+    rolldownOptions: {
+      input: {
+        main: fileURLToPath(new URL("./index.html", import.meta.url)),
+        api: fileURLToPath(new URL("./api/index.html", import.meta.url)),
+      },
+    },
+  },
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
 });

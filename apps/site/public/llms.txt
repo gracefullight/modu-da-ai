@@ -10,6 +10,7 @@
 ## 문서
 
 - [소개 페이지](https://gracefullight.dev/modu-da-ai/): 기능, 설치 방법, 개인정보, 자주 묻는 질문
+- [OpenAI 호환 API 설정 가이드](https://gracefullight.dev/modu-da-ai/api/): 소스 빌드 전용 로컬 API를 OpenCode, Qwen Code 등에 연결하는 방법
 - [README](https://github.com/gracefullight/modu-da-ai/blob/main/README.md): 기능, 설치, 동작 방식, 개발 방법
 - [개인정보처리방침](https://github.com/gracefullight/modu-da-ai/blob/main/PRIVACY.md): 저장하는 데이터와 전송 범위
 - [릴리스 노트](https://github.com/gracefullight/modu-da-ai/releases): 버전별 변경 사항
