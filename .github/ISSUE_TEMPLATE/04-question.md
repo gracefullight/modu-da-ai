@@ -1,6 +1,6 @@
 ---
-name: 질문
-about: 사용 방법이나 동작이 궁금할 때
+name: 사용 문의
+about: 사용 방법이나 동작이 궁금할 때 질문해 주세요
 title: "[Question] <질문 요약>"
 labels: 'question'
 assignees: ''
