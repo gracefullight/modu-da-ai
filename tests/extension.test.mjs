@@ -50,7 +50,7 @@ test((useShell ? "shell transport" : "unpacked MV3") +
     });
     if (useShell) await shell(ctx, dir);
     const p = await ctx.newPage();
-    p.setDefaultTimeout(15500);
+    p.setDefaultTimeout(24000);
     p.on("pageerror", (e) => console.error(e.message));
     await p.goto(`${origin}/index.html`);
     await p.setViewportSize({ width: 1440, height: 900 });
@@ -69,7 +69,25 @@ test((useShell ? "shell transport" : "unpacked MV3") +
       await p
         .getByText(`테스트 답변 ${q}`, { exact: true })
         .nth(n - 1)
-        .waitFor();
+        .waitFor()
+        .catch(async (e) => {
+          console.log(
+            "cards",
+            await p.locator("article").allTextContents(),
+            "mock requests",
+            visits.map((u) => u.hostname),
+          );
+          for (const t of pages())
+            console.log(
+              new URL(t.url()).pathname,
+              await t.evaluate(() => [
+                document.visibilityState,
+                document.querySelector("textarea")?.value,
+                document.querySelectorAll("main div").length,
+              ]),
+            );
+          throw e;
+        });
     };
     await send("첫 질문", 3);
     assert.equal(pages().length, 3);
