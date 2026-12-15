@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.17](https://github.com/gracefullight/modu-da-ai/compare/v0.4.16...v0.4.17) (2026-12-15)
+
+
+### 기능
+
+* 확장 테마가 처음에는 시스템 설정을 따르게 함 ([3716311](https://github.com/gracefullight/modu-da-ai/commit/3716311b3747bbd77bcd8cad77760a318624a9de))
+
 ## [0.4.16](https://github.com/gracefullight/modu-da-ai/compare/v0.4.15...v0.4.16) (2026-12-15)
 
 
