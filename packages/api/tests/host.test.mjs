@@ -137,6 +137,37 @@ test("service login and bad JSON errors use the OpenAI error shape", async () =>
   expect(bad.status).toBe(400);
 });
 
+test("service failures use a status OpenAI clients do not retry", async () => {
+  const call = await start(fake(() => [{ type: "error", message: "the service failed" }]));
+  for (const stream of [false, true]) {
+    const r = await call("/v1/chat/completions", {
+      method: "POST",
+      body: JSON.stringify({ model: "eumcube", messages: [user("x")], stream }),
+    });
+    // 5xx, 408 and 429 make SDKs retry, and each retry opens another service conversation.
+    expect(r.status).toBe(424);
+    expect(r.headers.get("content-type")).toContain("application/json");
+    expect((await r.json()).error.code).toBe("upstream_error");
+  }
+});
+
+test("a failure after streamed text ends the stream with an error event", async () => {
+  const call = await start(
+    fake(() => [
+      { type: "text", partial: "서" },
+      { type: "error", message: "cut" },
+    ]),
+  );
+  const r = await call("/v1/chat/completions", {
+    method: "POST",
+    body: JSON.stringify({ model: "eumcube", messages: [user("x")], stream: true }),
+  });
+  expect(r.status).toBe(200);
+  const events = (await r.text()).split("\n\n").filter(Boolean);
+  expect(events.at(-1)).toBe("data: [DONE]");
+  expect(JSON.parse(events.at(-2).replace(/^data: /, "")).error.code).toBe("upstream_error");
+});
+
 test("native bridge waits for the extension's hello", () => {
   const input = new PassThrough();
   const output = new PassThrough();

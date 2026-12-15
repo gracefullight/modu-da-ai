@@ -90,6 +90,12 @@ export interface Options {
 }
 
 const LIMIT = 900_000; // Chrome caps host→extension messages at 1 MB.
+/**
+ * Status for a failed or timed-out service answer. OpenAI clients retry 408, 429 and 5xx
+ * on their own, and every retry opens another conversation in the user's account, so a
+ * service failure is reported as a non-retryable 424 (Failed Dependency).
+ */
+const FAILED = 424;
 
 function json(res: ServerResponse, status: number, body: unknown) {
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
@@ -195,25 +201,30 @@ export function server(o: Options) {
       clearTimeout(timer);
       stop();
     };
-    const sse = (data: unknown) => res.write(`data: ${JSON.stringify(data)}\n\n`);
-    if (stream) {
-      res.writeHead(200, {
-        "Content-Type": "text/event-stream; charset=utf-8",
-        "Cache-Control": "no-cache",
-        Connection: "keep-alive",
-      });
-      sse(chunk(id, p.service, created, { role: "assistant", content: "" }));
-    }
+    const write = (data: unknown) => res.write(`data: ${JSON.stringify(data)}\n\n`);
+    // The event stream starts with the first text, so a failure before that still gets a
+    // real HTTP status that clients can act on.
+    const sse = (data: unknown) => {
+      if (!res.headersSent) {
+        res.writeHead(200, {
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache",
+          Connection: "keep-alive",
+        });
+        write(chunk(id, p.service, created, { role: "assistant", content: "" }));
+      }
+      write(data);
+    };
     const fail = (status: number, message: string, type: string, code: string) => {
-      if (stream) {
-        sse(failure(message, type, code));
+      if (stream && res.headersSent) {
+        write(failure(message, type, code));
         res.end("data: [DONE]\n\n");
       } else json(res, status, failure(message, type, code));
     };
     const timer = setTimeout(() => {
       if (ended) return;
       end();
-      fail(504, "the service did not answer in time", "server_error", "timeout");
+      fail(FAILED, "the service did not answer in time", "server_error", "timeout");
     }, timeout);
     stop = o.bridge.request(
       { id, type: "send", service: p.service, prompt: p.prompt, prev: p.prev },
@@ -236,7 +247,7 @@ export function server(o: Options) {
               "authentication_error",
               "service_login_required",
             );
-          else fail(502, m.message || "the service failed", "server_error", "upstream_error");
+          else fail(FAILED, m.message || "the service failed", "server_error", "upstream_error");
           return true;
         }
         if (m.type !== "done") return;
@@ -244,7 +255,7 @@ export function server(o: Options) {
         const answer = m.reply.answer ?? "";
         keep(remember(p, m.reply, [answer, sent]));
         if (!answer && !sent) {
-          fail(502, "the service returned an empty answer", "server_error", "empty_answer");
+          fail(FAILED, "the service returned an empty answer", "server_error", "empty_answer");
           return true;
         }
         if (stream) {
