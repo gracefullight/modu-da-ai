@@ -205,20 +205,20 @@ test((useShell ? "shell transport" : "unpacked MV3") +
     await send("후속 질문", 2);
     // Settings: credits, issue reporting and the oh-my-agent card link out to GitHub.
     await p.getByRole("button", { name: "설정" }).click();
-    const box = p.getByRole("dialog", { name: "설정" });
+    const prefs = p.getByRole("dialog", { name: "설정" });
     assert.equal(
-      await box.getByRole("link", { name: /만든 사람/ }).getAttribute("href"),
+      await prefs.getByRole("link", { name: /만든 사람/ }).getAttribute("href"),
       "https://github.com/gracefullight",
     );
     assert.match(
-      await box.getByRole("link", { name: /문제 제보/ }).getAttribute("href"),
+      await prefs.getByRole("link", { name: /문제 제보/ }).getAttribute("href"),
       /modu-da-ai\/issues\/new$/,
     );
     assert.match(
-      await box.getByRole("link", { name: /oh-my-agent/ }).getAttribute("href"),
+      await prefs.getByRole("link", { name: /oh-my-agent/ }).getAttribute("href"),
       /first-fluke\/oh-my-agent$/,
     );
-    await box.getByRole("button", { name: "닫기" }).click();
+    await prefs.getByRole("button", { name: "닫기" }).click();
     // Text questions go straight to the APIs: the closed 이음큐브 tab is not reopened.
     assert.equal(pages().length, 2);
     assert.ok(
