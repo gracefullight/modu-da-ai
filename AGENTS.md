@@ -51,3 +51,8 @@ Read the relevant file from `.agents/rules/` when working on matching code.
 | mobile | `.agents/rules/mobile.md` | **/*.{dart,swift,kt} |
 
 <!-- OMA:END -->
+
+## State Sharing
+
+- When a value would pass through two or more component levels that only forward it, move it to a Jotai atom instead of adding another prop. Keep app-wide atoms in `apps/extension/src/settings.ts`, and use `atomWithStorage` for values that persist in `localStorage`, keeping existing storage keys compatible.
+- One-level props stay as props. Values the browser already provides (for example `useReducedMotion`) are read with the hook in the component that uses them, not stored in an atom.

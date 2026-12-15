@@ -136,7 +136,8 @@ function Nav() {
   );
 }
 
-function InstallButton({ reduce }: { reduce: boolean }) {
+function InstallButton() {
+  const reduce = useReducedMotion() ?? false;
   return (
     <Magnet padding={60} magnetStrength={4} disabled={reduce}>
       <a
@@ -246,7 +247,7 @@ function Hero() {
             transition={{ delay: 0.7, duration: 0.7 }}
             className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start"
           >
-            <InstallButton reduce={reduce} />
+            <InstallButton />
             <a
               href={REPO}
               className={cn(
@@ -640,7 +641,6 @@ function Ad() {
 }
 
 function Cta() {
-  const reduce = useReducedMotion() ?? false;
   return (
     <section className="px-5 pt-8 pb-20">
       <div className="relative isolate mx-auto max-w-5xl overflow-hidden rounded-[2rem] border border-white/10 px-6 py-16 text-center md:py-20">
@@ -654,7 +654,7 @@ function Cta() {
           어느 AI가 더 잘 답하는지 직접 비교해 보세요.
         </p>
         <div className="mt-8 flex justify-center">
-          <InstallButton reduce={reduce} />
+          <InstallButton />
         </div>
         <InstallNote className="mt-4" />
       </div>
