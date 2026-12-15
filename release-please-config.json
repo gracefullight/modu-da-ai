@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "package-name": "modu-da-ai",
+      "changelog-path": "CHANGELOG.md",
+      "include-v-in-tag": true,
+      "include-component-in-tag": false,
+      "bump-minor-pre-major": true,
+      "bump-patch-for-minor-pre-major": true,
+      "extra-files": [{ "type": "json", "path": "public/manifest.json", "jsonpath": "$.version" }],
+      "changelog-sections": [
+        { "type": "feat", "section": "기능" },
+        { "type": "fix", "section": "버그 수정" },
+        { "type": "perf", "section": "성능" },
+        { "type": "revert", "section": "되돌림" },
+        { "type": "docs", "section": "문서", "hidden": true },
+        { "type": "test", "section": "테스트", "hidden": true },
+        { "type": "chore", "section": "기타", "hidden": true },
+        { "type": "ci", "section": "CI", "hidden": true }
+      ]
+    }
+  }
+}
