@@ -8,7 +8,7 @@ import { AUTHOR, DOWNLOAD, REPO, STORE } from "#src/site.ts";
 
 // Served from https://gracefullight.dev/modu-da-ai/ (custom domain of gracefullight.github.io).
 const SITE = "https://gracefullight.dev/modu-da-ai/";
-const extension = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+const extension = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
 
 /** Structured data, generated from the same FAQ and links the page renders. */
 function jsonLd() {

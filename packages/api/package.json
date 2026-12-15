@@ -1,0 +1,22 @@
+{
+  "name": "@modu-da-ai/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "모두다아이 OpenAI 호환 로컬 API (Chrome 네이티브 메시징 호스트)",
+  "bin": {
+    "modu-da-ai-api": "./src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/host.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modu-da-ai/protocol": "workspace:*"
+  },
+  "imports": {
+    "#src/*": "./src/*"
+  }
+}

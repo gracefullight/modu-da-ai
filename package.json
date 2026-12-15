@@ -3,43 +3,28 @@
   "version": "0.4.7",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "build": "bun run typecheck && vite build && esbuild src/bridge.ts --bundle --format=iife --outfile=dist/bridge.js && esbuild src/worker.ts --bundle --format=iife --outfile=dist/worker.js",
+    "dev": "bun run --filter @modu-da-ai/extension dev",
+    "build": "bun run --filter @modu-da-ai/extension build",
+    "build:api": "bun run --filter @modu-da-ai/extension build:api",
+    "site": "bun run --filter @modu-da-ai/site dev",
+    "build:site": "bun run --filter @modu-da-ai/site build",
+    "api": "bun packages/api/src/cli.ts",
     "check": "biome check",
     "lint": "biome lint",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p api",
-    "test": "vitest run",
-    "dev": "vite",
-    "build:api": "bun run build && esbuild src/worker-api.ts --bundle --format=iife --outfile=dist/worker.js && bun api/manifest.ts"
-  },
-  "dependencies": {
-    "@gracefullight/krds-tokens": "^1.0.1",
-    "@phosphor-icons/react": "^2.1.10",
-    "pretendard": "^1.3.9",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1"
+    "typecheck": "bun run --filter '*' typecheck",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
     "@gracefullight/biome-plugin": "^0.2.7",
-    "@tailwindcss/vite": "^4.3.5",
-    "@types/chrome": "^0.3.10",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "esbuild": "^0.28.2",
-    "playwright-core": "^1.66.0",
-    "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.4.3",
     "vitest": "^5.1.2"
-  },
-  "imports": {
-    "#src/*": "./src/*",
-    "#tests/*": "./tests/*",
-    "#api/*": "./api/*"
   },
   "packageManager": "bun@1.4.5"
 }

@@ -67,12 +67,23 @@ mise install        # bun, hk, pkl
 hk install          # pre-commit·pre-push 훅: Biome(GritQL 플러그인 포함) + TypeScript 7 타입체크
 bun install
 bun run check       # Biome 포맷·린트 (@gracefullight/biome-plugin 규칙 12개)
-bun run typecheck   # tsc --noEmit (TypeScript 7)
+bun run typecheck   # 모든 워크스페이스 tsc (TypeScript 7)
 bun run build
 bunx playwright-core install chromium
-bun run test        # Vitest: 빌드된 확장을 Chromium에 로드해 모의 API로 검증
+bun run test        # Vitest projects: 확장(빌드된 확장을 Chromium에 로드해 모의 API로 검증)·protocol·api
 SHELL_TEST=1 bun run test  # GUI를 띄울 수 없는 환경용
 ```
+
+### 구조
+
+[Bun 워크스페이스](https://bun.sh/docs/install/workspaces)입니다. 루트에서 `bun install` 한 번으로 모두 설치하고, 루트 스크립트가 각 워크스페이스를 실행합니다.
+
+| 경로 | 패키지 | 내용 |
+| --- | --- | --- |
+| `apps/extension` | `@modu-da-ai/extension` | Chrome 확장. 빌드 결과는 루트 `dist/`에 둡니다(압축 해제 확장 ID가 이 경로로 정해짐) |
+| `apps/site` | `@modu-da-ai/site` | 소개 페이지 (GitHub Pages) |
+| `packages/protocol` | `@modu-da-ai/protocol` | OpenAI 요청 ↔ 서비스 대화 변환과 확장·로컬 서버 메시지 타입 (순수 함수) |
+| `packages/api` | `@modu-da-ai/api` | OpenAI 호환 로컬 서버 (네이티브 메시징 호스트) |
 
 ### OpenAI 호환 로컬 API (선택)
 
@@ -80,27 +91,27 @@ SHELL_TEST=1 bun run test  # GUI를 띄울 수 없는 환경용
 
 ```sh
 bun run build:api        # dist/를 API 빌드로 (nativeMessaging 권한 추가)
-bun api/cli.ts install   # 네이티브 호스트 등록과 API 키 생성
+bun run api install      # 네이티브 호스트 등록과 API 키 생성
 ```
 
-자세한 사용법과 한계는 [api/README.md](api/README.md)를 확인하세요.
+자세한 사용법과 한계는 [packages/api/README.md](packages/api/README.md)를 확인하세요.
 
 ### 릴리스
 
-[Release Please](https://github.com/googleapis/release-please)가 main의 [Conventional Commits](https://www.conventionalcommits.org/ko/)(`feat:`, `fix:` 등)로 릴리스를 자동으로 만듭니다. main에 푸시된 커밋이 테스트(Extension checks)를 통과하면 릴리스 PR을 열고 바로 머지합니다. 그러면 `package.json`·`public/manifest.json` 버전과 `CHANGELOG.md`가 갱신되고, 태그와 GitHub 릴리스가 생성되며, 빌드한 확장 ZIP이 릴리스에 첨부됩니다. 이 ZIP을 Chrome 웹스토어에 올리면 됩니다. `docs`, `test`, `chore`, `ci` 커밋만 있으면 릴리스하지 않습니다.
+[Release Please](https://github.com/googleapis/release-please)가 main의 [Conventional Commits](https://www.conventionalcommits.org/ko/)(`feat:`, `fix:` 등)로 릴리스를 자동으로 만듭니다. main에 푸시된 커밋이 테스트(Extension checks)를 통과하면 릴리스 PR을 열고 바로 머지합니다. 그러면 `package.json`·`apps/extension/package.json`·`apps/extension/public/manifest.json` 버전과 `CHANGELOG.md`가 갱신되고, 태그와 GitHub 릴리스가 생성되며, 빌드한 확장 ZIP이 릴리스에 첨부됩니다. 이 ZIP을 Chrome 웹스토어에 올리면 됩니다. `docs`, `test`, `chore`, `ci` 커밋만 있으면 릴리스하지 않습니다.
 
 ### 소개 페이지
 
-`site/`는 GitHub Pages로 배포하는 랜딩 페이지입니다(Vite, React, TypeScript, Tailwind CSS v4, basecn, React Bits, three.js). 히어로의 3D 모델은 `site/blender/build_scene.py`로 Blender에서 만들어 `site/public/models/modu.glb`로 내보냅니다.
+`apps/site/`는 GitHub Pages로 배포하는 랜딩 페이지입니다(Vite, React, TypeScript, Tailwind CSS v4, basecn, React Bits, three.js). 히어로의 3D 모델은 `apps/site/blender/build_scene.py`로 Blender에서 만들어 `apps/site/public/models/modu.glb`로 내보냅니다.
 
 ```sh
-cd site && bun install && bun run dev
-uv run --python 3.13 --with bpy python site/blender/build_scene.py  # 3D 모델 다시 만들기
+bun run site   # 개발 서버 (빌드는 bun run build:site)
+uv run --python 3.13 --with bpy python apps/site/blender/build_scene.py  # 3D 모델 다시 만들기
 ```
 
-빌드할 때 `index.html`에 구조화 데이터(JSON-LD: WebSite, SoftwareApplication, FAQPage)를 넣고 `sitemap.xml`을 만듭니다. FAQ와 링크는 페이지와 같은 `site/src/content.ts`, `site/src/site.ts`에서 가져옵니다. `llms.txt`, `site.webmanifest`, 파비콘(`favicon.svg`·`favicon.ico`·`apple-touch-icon.png`·`icons/`)은 `site/public/`에 있습니다. 공유 이미지 `og.jpg`는 개발 서버에서 `/modu-da-ai/brand/og.html`을 1200×630으로 캡처해 만듭니다.
+빌드할 때 `index.html`에 구조화 데이터(JSON-LD: WebSite, SoftwareApplication, FAQPage)를 넣고 `sitemap.xml`을 만듭니다. FAQ와 링크는 페이지와 같은 `apps/site/src/content.ts`, `apps/site/src/site.ts`에서 가져옵니다. `llms.txt`, `site.webmanifest`, 파비콘(`favicon.svg`·`favicon.ico`·`apple-touch-icon.png`·`icons/`)은 `apps/site/public/`에 있습니다. 공유 이미지 `og.jpg`는 개발 서버에서 `/modu-da-ai/brand/og.html`을 1200×630으로 캡처해 만듭니다.
 
-main에 `site/` 변경이 푸시되면 Landing page 워크플로가 빌드해 배포합니다. `site/` 변경은 확장 릴리스에 포함되지 않습니다.
+main에 `apps/site/` 변경이 푸시되면 Landing page 워크플로가 빌드해 배포합니다. `apps/site/` 변경은 확장 릴리스에 포함되지 않습니다.
 
 테스트는 실제 서비스 대신 로컬 모의 API를 사용합니다. 실제 서비스의 전송 성공을 보증하지는 않습니다.
 

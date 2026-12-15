@@ -16,7 +16,7 @@ import {
   RequestError,
   remember,
   type ToExtension,
-} from "#src/openai.ts";
+} from "@modu-da-ai/protocol";
 
 export interface Bridge {
   /** Send to the extension; `on` gets every reply with the same id until it returns true. */

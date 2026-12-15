@@ -1,6 +1,19 @@
-// OpenAI Chat Completions ↔ '모두의 AI' threads. Pure functions shared by the local API host
-// (api/host.ts) and tests: no Node, no chrome.*.
-import type { Previous, Reply } from "@/api";
+// OpenAI Chat Completions ↔ '모두의 AI' threads. Pure functions shared by the extension
+// (apps/extension) and the local API host (packages/api): no Node, no chrome.*.
+
+/** One service answer, as returned by the extension's send(). */
+export interface Reply {
+  answer?: string;
+  error?: string;
+  url?: string;
+  /** 이음큐브 turn number of this answer, used for the next follow-up. */
+  turn?: number;
+}
+/** Where a follow-up continues: the service thread URL and, for 이음큐브, its turn. */
+export interface Previous {
+  url?: string;
+  turn?: number;
+}
 
 export const models = [
   { id: "eumcube", service: 0, name: "이음큐브", owner: "kt" },
@@ -166,7 +179,7 @@ export function failure(message: string, type: string, code?: string, param?: st
   return { error: { message, type, param: param ?? null, code: code ?? null } };
 }
 
-/** Messages between the extension (src/gateway.ts) and the local host (api/host.ts). */
+/** Messages between the extension (apps/extension/src/gateway.ts) and the local host (packages/api). */
 export type ToExtension =
   | { id: string; type: "send"; service: number; prompt: string; prev: Previous }
   | { id: string; type: "status" };

@@ -1,12 +1,13 @@
 {
-  "name": "modu-da-ai-site",
+  "name": "@modu-da-ai/site",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc -b"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -1,0 +1,36 @@
+{
+  "name": "@modu-da-ai/extension",
+  "version": "0.4.7",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && esbuild src/bridge.ts --bundle --format=iife --outfile=../../dist/bridge.js && esbuild src/worker.ts --bundle --format=iife --outfile=../../dist/worker.js",
+    "build:api": "bun run build && esbuild src/worker-api.ts --bundle --format=iife --outfile=../../dist/worker.js && bun scripts/api-manifest.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modu-da-ai/protocol": "workspace:*",
+    "@gracefullight/krds-tokens": "^1.0.1",
+    "@phosphor-icons/react": "^2.1.10",
+    "pretendard": "^1.3.9",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/chrome": "^0.3.10",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.3"
+  },
+  "imports": {
+    "#src/*": "./src/*",
+    "#tests/*": "./tests/*"
+  }
+}

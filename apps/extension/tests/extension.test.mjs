@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { localSites } from "#tests/fixture.mjs";
 import { shell } from "#tests/shell.mjs";
 
@@ -87,7 +88,10 @@ test((useShell ? "shell transport" : "unpacked MV3") +
   ": UI, parallel turns, closed tab recovery and persistence", {
   timeout: 65000,
 }, async () => {
-  const { dir, visits, posts, close } = await localSites(path.resolve("dist"), mock);
+  const { dir, visits, posts, close } = await localSites(
+    fileURLToPath(new URL("../../../dist", import.meta.url)),
+    mock,
+  );
   // Mock sites live on loopback; allow the test page to reach them like an extension with host access would.
   const lna =
     "--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights";

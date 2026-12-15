@@ -22,16 +22,19 @@
   },
   "files": {
     "includes": [
-      "src/**",
-      "tests/**",
-      "api/**",
-      "vite.config.ts",
-      "biome.json",
-      "tsconfig.json",
-      "site/src/**",
-      "!site/src/components/react-bits",
-      "!site/src/components/ui",
-      "site/vite.config.ts"
+      "apps/extension/src/**",
+      "apps/extension/tests/**",
+      "apps/extension/scripts/**",
+      "apps/extension/vite.config.ts",
+      "apps/site/src/**",
+      "!apps/site/src/components/react-bits",
+      "!apps/site/src/components/ui",
+      "apps/site/vite.config.ts",
+      "packages/*/src/**",
+      "packages/*/tests/**",
+      "packages/api/README.md",
+      "vitest.config.ts",
+      "biome.json"
     ]
   },
   "css": {
@@ -43,47 +46,47 @@
     "node_modules/@gracefullight/biome-plugin/rules/no-relative-imports.grit",
     {
       "path": "node_modules/@gracefullight/biome-plugin/rules/conditional-only-expect.grit",
-      "includes": ["tests/**", "**/*.test.*", "**/*.spec.*"]
+      "includes": ["**/tests/**", "**/*.test.*", "**/*.spec.*"]
     },
     {
       "path": "node_modules/@gracefullight/biome-plugin/rules/empty-catch.grit",
-      "includes": ["tests/**", "**/*.test.*", "**/*.spec.*"]
+      "includes": ["**/tests/**", "**/*.test.*", "**/*.spec.*"]
     },
     {
       "path": "node_modules/@gracefullight/biome-plugin/rules/expect-without-matcher.grit",
-      "includes": ["tests/**", "**/*.test.*", "**/*.spec.*"]
+      "includes": ["**/tests/**", "**/*.test.*", "**/*.spec.*"]
     },
     {
       "path": "node_modules/@gracefullight/biome-plugin/rules/no-assertion.grit",
-      "includes": ["tests/**", "**/*.test.*", "**/*.spec.*"]
+      "includes": ["**/tests/**", "**/*.test.*", "**/*.spec.*"]
     },
     {
       "path": "node_modules/@gracefullight/biome-plugin/rules/no-empty-test.grit",
-      "includes": ["tests/**", "**/*.test.*", "**/*.spec.*"]
+      "includes": ["**/tests/**", "**/*.test.*", "**/*.spec.*"]
     },
     {
       "path": "node_modules/@gracefullight/biome-plugin/rules/no-focused-tests.grit",
-      "includes": ["tests/**", "**/*.test.*", "**/*.spec.*"]
+      "includes": ["**/tests/**", "**/*.test.*", "**/*.spec.*"]
     },
     {
       "path": "node_modules/@gracefullight/biome-plugin/rules/self-compare-expect.grit",
-      "includes": ["tests/**", "**/*.test.*", "**/*.spec.*"]
+      "includes": ["**/tests/**", "**/*.test.*", "**/*.spec.*"]
     },
     {
       "path": "node_modules/@gracefullight/biome-plugin/rules/sleepy-test.grit",
-      "includes": ["tests/**", "**/*.test.*", "**/*.spec.*"]
+      "includes": ["**/tests/**", "**/*.test.*", "**/*.spec.*"]
     },
     {
       "path": "node_modules/@gracefullight/biome-plugin/rules/standalone-expect.grit",
-      "includes": ["tests/**", "**/*.test.*", "**/*.spec.*"]
+      "includes": ["**/tests/**", "**/*.test.*", "**/*.spec.*"]
     },
     {
       "path": "node_modules/@gracefullight/biome-plugin/rules/tautological-expect.grit",
-      "includes": ["tests/**", "**/*.test.*", "**/*.spec.*"]
+      "includes": ["**/tests/**", "**/*.test.*", "**/*.spec.*"]
     },
     {
       "path": "node_modules/@gracefullight/biome-plugin/rules/unawaited-async-expect.grit",
-      "includes": ["tests/**", "**/*.test.*", "**/*.spec.*"]
+      "includes": ["**/tests/**", "**/*.test.*", "**/*.spec.*"]
     }
   ]
 }

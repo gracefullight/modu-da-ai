@@ -1,9 +1,9 @@
 name: Extension checks
 on:
   push:
-    paths-ignore: ["site/**", ".github/workflows/pages.yml"]
+    paths-ignore: ["apps/site/**", ".github/workflows/pages.yml"]
   pull_request:
-    paths-ignore: ["site/**", ".github/workflows/pages.yml"]
+    paths-ignore: ["apps/site/**", ".github/workflows/pages.yml"]
 permissions:
   contents: read
 jobs:

@@ -3,7 +3,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "site/**"
+      - "apps/site/**"
+      - "bun.lock"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 permissions:
@@ -19,7 +20,7 @@ jobs:
     timeout-minutes: 8
     defaults:
       run:
-        working-directory: site
+        working-directory: apps/site
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
@@ -30,7 +31,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: site/dist
+          path: apps/site/dist
   deploy:
     needs: build
     runs-on: ubuntu-latest

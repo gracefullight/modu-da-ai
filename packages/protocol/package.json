@@ -1,0 +1,16 @@
+{
+  "name": "@modu-da-ai/protocol",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenAI Chat Completions ↔ '모두의 AI' 대화 변환(순수 함수)과 확장·로컬 서버 사이 메시지 타입",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "imports": {
+    "#src/*": "./src/*"
+  }
+}

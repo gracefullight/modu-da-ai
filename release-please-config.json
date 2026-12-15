@@ -12,7 +12,12 @@
       "extra-files": [
         {
           "type": "json",
-          "path": "public/manifest.json",
+          "path": "apps/extension/package.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "apps/extension/public/manifest.json",
           "jsonpath": "$.version"
         }
       ],
@@ -55,7 +60,7 @@
         }
       ],
       "exclude-paths": [
-        "site"
+        "apps/site"
       ]
     }
   }

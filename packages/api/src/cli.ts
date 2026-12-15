@@ -1,17 +1,19 @@
-// bun api/cli.ts install [--id=<extension id>] [--port=8787]   register the native host
-// bun api/cli.ts uninstall                                       remove it
-// bun api/cli.ts key                                             print the API key
+#!/usr/bin/env bun
+// bun run api install [--id=<extension id>] [--port=8787]   register the native host
+// bun run api uninstall                                      remove it
+// bun run api key                                            print the API key
 // Chrome runs this file (through host.sh) with the extension origin as an argument.
 import { randomBytes } from "node:crypto";
 import { access, chmod, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir, platform } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { nativeBridge, server, unpackedId } from "#api/host.ts";
+import { nativeBridge, server, unpackedId } from "#src/host.ts";
 
 const NAME = "dev.gracefullight.modu_da_ai";
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, "..");
+// packages/api/src → repository root, where the extension build lands in dist/.
+const root = resolve(here, "..", "..", "..");
 const home = process.env.MODU_API_HOME ?? join(homedir(), ".config", "modu-da-ai");
 const config = join(home, "api.json");
 const launcher = join(home, "host.sh");
@@ -102,7 +104,7 @@ async function install() {
   console.log(`설치했어요. 확장 ID ${id}에서만 연결할 수 있어요.`);
   console.log(`등록한 폴더:\n${dirs.join("\n")}`);
   console.log(`주소: http://127.0.0.1:${port}/v1`);
-  console.log(`API 키: ${config} 의 key (bun api/cli.ts key 로 출력)`);
+  console.log(`API 키: ${config} 의 key (bun run api key 로 출력)`);
   console.log("API 빌드(bun run build:api)를 불러온 확장을 새로고침하면 연결돼요.");
 }
 
@@ -116,7 +118,7 @@ async function native() {
   console.log = console.error;
   const cfg = await load();
   if (!cfg) {
-    console.error(`No config at ${config}. Run: bun api/cli.ts install`);
+    console.error(`No config at ${config}. Run: bun run api install`);
     process.exit(1);
   }
   const bridge = nativeBridge(process.stdin, process.stdout);
@@ -137,5 +139,5 @@ if (process.argv.some((a) => a.startsWith("chrome-extension://"))) await native(
 else if (command === "install") await install();
 else if (command === "uninstall") await uninstall();
 else if (command === "key")
-  console.log((await load())?.key ?? "설치 전이에요: bun api/cli.ts install");
-else console.log("사용법: bun api/cli.ts install [--id=확장ID] [--port=8787] | uninstall | key");
+  console.log((await load())?.key ?? "설치 전이에요: bun run api install");
+else console.log("사용법: bun run api install [--id=확장ID] [--port=8787] | uninstall | key");

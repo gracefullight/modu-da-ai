@@ -3,10 +3,10 @@
 이음큐브·에이닷올·톡톡박사를 OpenAI Chat Completions 형식으로 호출할 수 있게 해 주는 선택 기능입니다. 웹스토어 버전에는 들어 있지 않고, 소스에서 직접 빌드해야 쓸 수 있습니다.
 
 ```text
-OpenAI 클라이언트 ──HTTP──▶ 127.0.0.1:8787 (api/host.ts)
+OpenAI 클라이언트 ──HTTP──▶ 127.0.0.1:8787 (packages/api)
                               │ native messaging (stdin/stdout)
                               ▼
-                        확장 서비스 워커 (src/gateway.ts)
+                        확장 서비스 워커 (apps/extension/src/gateway.ts)
                               │ fetch, 브라우저 로그인 그대로
                               ▼
                   이음큐브 · 에이닷올 · 톡톡박사 웹 API
@@ -20,13 +20,13 @@ OpenAI 클라이언트 ──HTTP──▶ 127.0.0.1:8787 (api/host.ts)
 
 ```sh
 bun run build:api        # dist/를 API 빌드로 만듭니다(이름: 모두다아이 API, nativeMessaging 권한 추가)
-bun api/cli.ts install   # 네이티브 호스트 등록, API 키 생성
-bun api/cli.ts key       # API 키 출력
+bun run api install      # 네이티브 호스트 등록, API 키 생성
+bun run api key          # API 키 출력
 ```
 
 1. `chrome://extensions`에서 `dist/` 폴더를 불러오거나, 이미 불러왔다면 새로고침합니다.
 2. `install`은 `dist/` 경로로 계산한 확장 ID에만 연결을 허용합니다. 다른 폴더나 ID를 쓰면 `--id=<확장 ID>`를 붙입니다. 포트는 `--port=8787`로 바꿉니다.
-3. 설치된 Chromium 계열 브라우저(Chrome, Edge, Brave, Arc, Vivaldi, Chromium 등)에 모두 등록합니다. 지우려면 `bun api/cli.ts uninstall`.
+3. 설치된 Chromium 계열 브라우저(Chrome, Edge, Brave, Arc, Vivaldi, Chromium 등)에 모두 등록합니다. 지우려면 `bun run api uninstall`.
 
 설정과 키는 `~/.config/modu-da-ai/api.json`(권한 600)에 있습니다. 지원 OS는 macOS와 Linux입니다.
 
@@ -34,7 +34,7 @@ bun api/cli.ts key       # API 키 출력
 
 ```sh
 curl http://127.0.0.1:8787/v1/chat/completions \
-  -H "Authorization: Bearer $(bun api/cli.ts key)" \
+  -H "Authorization: Bearer $(bun packages/api/src/cli.ts key)" \
   -H "Content-Type: application/json" \
   -d '{"model":"eumcube","messages":[{"role":"user","content":"안녕"}]}'
 ```

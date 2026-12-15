@@ -7,17 +7,10 @@ export const ADOT = "https://all.adot.ai";
 export const KAKAO = "https://ai4all.kakao.com";
 export const CHATKIT = "https://chatkit.kakao.com";
 
-export interface Reply {
-  answer?: string;
-  error?: string;
-  url?: string;
-  /** 이음큐브 turn number of this answer, used for the next follow-up. */
-  turn?: number;
-}
-export interface Previous {
-  url?: string;
-  turn?: number;
-}
+import type { Previous, Reply } from "@modu-da-ai/protocol";
+
+export type { Previous, Reply };
+
 type OnText = (partial: string) => void;
 
 export class LoginError extends Error {}

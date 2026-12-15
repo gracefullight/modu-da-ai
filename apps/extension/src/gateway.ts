@@ -1,9 +1,10 @@
-// Local OpenAI-compatible API (opt-in build only, see api/README.md).
-// The native host (api/host.ts) serves HTTP on 127.0.0.1 and forwards each request here;
+// Local OpenAI-compatible API (opt-in build only, see packages/api/README.md).
+// The native host (packages/api) serves HTTP on 127.0.0.1 and forwards each request here;
 // the extension calls the services with the browser's own login, exactly like the UI does.
 // Cookies and tokens never leave the browser: only prompts and answers cross the port.
+
+import type { FromExtension, ToExtension } from "@modu-da-ai/protocol";
 import { LoginError, prepare, reachable, send } from "@/api";
-import type { FromExtension, ToExtension } from "@/openai";
 
 export const HOST = "dev.gracefullight.modu_da_ai";
 let port: chrome.runtime.Port | undefined;
