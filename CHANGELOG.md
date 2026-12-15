@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.12](https://github.com/gracefullight/modu-da-ai/compare/v0.4.11...v0.4.12) (2026-12-15)
+
+
+### 버그 수정
+
+* 이음큐브 로그아웃 상태를 게스트 대화로 보내지 않음 ([a758e33](https://github.com/gracefullight/modu-da-ai/commit/a758e330def9934083856cb0d32daf55883954f5))
+
 ## [0.4.11](https://github.com/gracefullight/modu-da-ai/compare/v0.4.10...v0.4.11) (2026-12-15)
 
 
