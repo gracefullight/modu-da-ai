@@ -969,7 +969,8 @@ function App() {
               last={active.turns.at(-1)?.id}
               stamp={JSON.stringify(active.turns.at(-1)?.results ?? {})}
             />
-            <div className="max-phone:px-2.5 max-phone:pt-1.5 max-h-[65vh] overflow-auto px-6 pt-2.5 has-[[data-popover]]:overflow-visible">
+            {/* pb-1 leaves room for the 2px focus ring, which overflow-auto would clip. */}
+            <div className="max-phone:px-2.5 max-phone:pt-1.5 max-h-[65vh] overflow-auto px-6 pt-2.5 pb-1 has-[[data-popover]]:overflow-visible">
               {composer(true)}
             </div>
           </>
