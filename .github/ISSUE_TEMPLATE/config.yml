@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 사용 방법 (README)
+    url: https://github.com/gracefullight/modu-da-ai#readme
+    about: 설치, 연결, 동작 방식을 먼저 확인해 주세요.
+  - name: 개인정보처리방침
+    url: https://github.com/gracefullight/modu-da-ai/blob/main/PRIVACY.md
+    about: 데이터 저장과 전송 범위
+  - name: 후원하기
+    url: https://github.com/sponsors/gracefullight
+    about: 모두다아이가 도움이 됐다면 GitHub Sponsors로 응원해 주세요.
