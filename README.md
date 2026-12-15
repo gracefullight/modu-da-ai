@@ -60,7 +60,7 @@
 
 ## 개발
 
-[Bun](https://bun.sh) 1.4 이상(패키지 관리·스크립트), Node.js 24 이상(Vitest 실행). React + TypeScript, Tailwind CSS v4(KRDS 토큰), Pretendard, Phosphor, Biome, Vite, Manifest V3.
+[Bun](https://bun.sh) 1.4 이상(패키지 관리·스크립트), Node.js 26 LTS 이상(Vitest 실행). React + TypeScript, Tailwind CSS v4(KRDS 토큰), Pretendard, Phosphor, Biome, Vite, Manifest V3.
 
 ```sh
 mise install        # bun, hk, pkl
