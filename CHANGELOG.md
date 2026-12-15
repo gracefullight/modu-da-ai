@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.13](https://github.com/gracefullight/modu-da-ai/compare/v0.4.12...v0.4.13) (2026-12-15)
+
+
+### 버그 수정
+
+* 대화 중 입력창 포커스 테두리 아래쪽이 잘리던 문제 수정 ([85e9250](https://github.com/gracefullight/modu-da-ai/commit/85e92502477f086a448c394d33f36eec02ca99b7))
+
 ## [0.4.12](https://github.com/gracefullight/modu-da-ai/compare/v0.4.11...v0.4.12) (2026-12-15)
 
 
