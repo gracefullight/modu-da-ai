@@ -6,7 +6,7 @@ export const AUTHOR = "https://github.com/gracefullight";
 export const OMA = "https://github.com/first-fluke/oh-my-agent";
 export const PRIVACY = `${REPO}/blob/main/PRIVACY.md`;
 export const CONTACT = "gracefullight.dev@gmail.com";
-export const AD_INQUIRY = `mailto:${CONTACT}?subject=${encodeURIComponent("[모두다아이] 광고 문의")}`;
+export const AD_INQUIRY = `mailto:${CONTACT}?subject=${encodeURIComponent("[모두다 AI] 광고 문의")}`;
 // Set once the Chrome Web Store review is approved.
 export const STORE: string | null = null;
 

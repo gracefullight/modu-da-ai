@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { Wordmark } from "@/components/wordmark";
 import { faqs } from "@/content";
 import { useDark } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -84,7 +85,7 @@ function Nav() {
         <div className="flex items-center gap-2">
           <a href="#top" className="flex items-center gap-2 rounded-lg font-semibold">
             <img src={`${BASE}favicon.svg`} alt="" className="size-7 rounded-lg" />
-            모두다아이
+            <Wordmark />
           </a>
           <div className="text-muted-foreground ml-6 hidden items-center gap-1 text-sm md:flex">
             {links.map(([href, label]) => (
@@ -325,7 +326,7 @@ function Showcase() {
               <source srcSet={`${BASE}compare-dark.jpg`} media="(prefers-color-scheme: dark)" />
               <img
                 src={`${BASE}compare-light.jpg`}
-                alt="모두다아이에서 세 서비스의 답변을 한 화면에 띄워 비교하는 실제 화면"
+                alt="모두다 AI에서 세 서비스의 답변을 한 화면에 띄워 비교하는 실제 화면"
                 className="w-full rounded-2xl"
                 width={1280}
                 height={800}
@@ -440,7 +441,7 @@ const steps = [
     icon: DownloadSimple,
     title: "설치하기",
     desc: STORE
-      ? "Chrome 웹스토어에서 모두다아이를 추가하세요."
+      ? "Chrome 웹스토어에서 모두다 AI를 추가하세요."
       : "ZIP을 받아 압축을 풀고, chrome://extensions에서 개발자 모드를 켠 뒤 '압축해제된 확장 프로그램을 로드합니다'로 폴더를 선택하세요.",
     action: { href: STORE ?? DOWNLOAD, label: STORE ? "웹스토어 열기" : "최신 ZIP 받기" },
   },
@@ -452,7 +453,7 @@ const steps = [
   {
     icon: PaperPlaneTilt,
     title: "질문하기",
-    desc: "툴바의 모두다아이 아이콘을 누르고 질문을 입력하세요. Enter는 전송, Shift+Enter는 줄바꿈이에요.",
+    desc: "툴바의 모두다 AI 아이콘을 누르고 질문을 입력하세요. Enter는 전송, Shift+Enter는 줄바꿈이에요.",
   },
 ];
 

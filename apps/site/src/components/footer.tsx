@@ -1,4 +1,5 @@
 import { ArrowSquareOut, Heart } from "@phosphor-icons/react";
+import { Wordmark } from "@/components/wordmark";
 import { AUTHOR, ISSUES, OFFICIAL, OMA, PRIVACY, REPO, SPONSOR } from "@/site";
 
 const BASE = import.meta.env.BASE_URL;
@@ -10,7 +11,7 @@ export function Footer() {
         <div className="max-w-md">
           <div className="text-foreground mb-3 flex items-center gap-2 font-semibold">
             <img src={`${BASE}favicon.svg`} alt="" className="size-6 rounded-md" />
-            모두다아이 (모두다AI)
+            <Wordmark />
           </div>
           <p className="text-xs leading-relaxed">
             개인이 만든 비공식 오픈소스 프로젝트예요. 과학기술정보통신부, '모두의 AI' 및 각 서비스

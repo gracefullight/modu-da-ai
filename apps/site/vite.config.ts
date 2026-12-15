@@ -27,15 +27,15 @@ function jsonLd() {
         "@type": "WebSite",
         "@id": `${SITE}#website`,
         url: SITE,
-        name: "모두다아이",
-        alternateName: ["모두다AI", "Modu Da AI"],
+        name: "모두다 AI",
+        alternateName: ["모두다아이", "모두다AI", "Modu Da AI"],
         inLanguage: "ko-KR",
         publisher: author,
       },
       {
         "@type": "SoftwareApplication",
         "@id": `${SITE}#app`,
-        name: "모두다아이 (모두다AI)",
+        name: "모두다 AI (모두다아이)",
         alternateName: "Modu Da AI",
         description:
           "'모두의 AI' 이음큐브·에이닷올·톡톡박사에 같은 질문을 한 번에 보내고 세 답변을 한 화면에서 비교하는 Chrome 확장 프로그램.",
@@ -80,7 +80,7 @@ function guideLd() {
         url: GUIDE,
         headline: "OpenAI 호환 API 설정 가이드",
         description:
-          "모두다아이 로컬 API로 이음큐브·에이닷올·톡톡박사를 OpenCode, Qwen Code 같은 OpenAI 호환 클라이언트에 연결하는 방법.",
+          "모두다 AI 로컬 API로 이음큐브·에이닷올·톡톡박사를 OpenCode, Qwen Code 같은 OpenAI 호환 클라이언트에 연결하는 방법.",
         inLanguage: "ko-KR",
         author,
         isPartOf: { "@id": `${SITE}#website` },
@@ -89,7 +89,7 @@ function guideLd() {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "모두다아이", item: SITE },
+          { "@type": "ListItem", position: 1, name: "모두다 AI", item: SITE },
           { "@type": "ListItem", position: 2, name: "API 설정 가이드", item: GUIDE },
         ],
       },

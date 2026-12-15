@@ -11,7 +11,9 @@ function OgCard() {
       <div className="flex w-[640px] flex-col justify-between py-16 pl-20">
         <div className="flex items-center gap-3 text-2xl font-bold">
           <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-12" />
-          모두다아이
+          <span>
+            모두다 AI <span className="text-[0.8em] font-semibold text-white/70">(모두다아이)</span>
+          </span>
           <span className="ml-2 rounded-full border border-white/20 px-3 py-1 text-base font-medium text-white/75">
             비공식 Chrome 확장
           </span>

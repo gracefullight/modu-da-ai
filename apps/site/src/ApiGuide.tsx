@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { CodeBlock, CopyButton } from "@/components/code-block";
 import { Footer } from "@/components/footer";
 import { buttonVariants } from "@/components/ui/button";
+import { Wordmark } from "@/components/wordmark";
 import {
   API_BASE,
   apiModels,
@@ -36,7 +37,7 @@ function Header() {
       >
         <a href={BASE} className="flex items-center gap-2 rounded-lg font-semibold">
           <img src={`${BASE}favicon.svg`} alt="" className="size-7 rounded-lg" />
-          모두다아이
+          <Wordmark />
           <span className="text-muted-foreground hidden text-sm font-normal sm:inline">
             API 가이드
           </span>
@@ -224,7 +225,7 @@ export default function ApiGuide() {
             OpenAI 호환 API 설정 가이드
           </h1>
           <p className="text-muted-foreground mt-5 text-base leading-relaxed break-keep sm:text-lg">
-            모두다아이 API를 켜면 {services.map((s) => s.name).join("·")}를 <C>{API_BASE}</C>에서
+            모두다 AI API를 켜면 {services.map((s) => s.name).join("·")}를 <C>{API_BASE}</C>에서
             OpenAI Chat Completions 형식으로 부를 수 있어요. 서비스 호출은 확장 안에서만 하고,
             로그인 쿠키는 브라우저 밖으로 나가지 않아요.
           </p>
