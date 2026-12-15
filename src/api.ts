@@ -231,14 +231,22 @@ async function kakao(prompt: string, prev: Previous, onText?: OnText): Promise<R
   for await (const { json } of events(r)) {
     const u = json.update;
     if (json.type === "thread.item.updated" && u) {
-      if (u.type === "assistant_message.content_part.added")
+      // The first tokens can arrive with the part itself or before it is announced:
+      // keep every part's text and show only the parts known to be text.
+      if (u.type === "assistant_message.content_part.added") {
         kinds.set(u.contentIndex, u.content?.type);
-      if (
-        u.type === "assistant_message.content_part.text_delta" &&
-        kinds.get(u.contentIndex) === "text"
-      ) {
+        if (typeof u.content?.text === "string" && !parts.has(u.contentIndex))
+          parts.set(u.contentIndex, u.content.text);
+      }
+      if (u.type === "assistant_message.content_part.text_delta")
         parts.set(u.contentIndex, (parts.get(u.contentIndex) ?? "") + u.delta);
-        onText?.([...parts.values()].join(""));
+      if (u.type.startsWith("assistant_message.content_part.")) {
+        const shown = [...parts]
+          .filter(([k]) => kinds.get(k) === "text")
+          .sort(([a], [b]) => a - b)
+          .map(([, t]) => t)
+          .join("");
+        if (shown) onText?.(shown);
       }
     }
     if (json.type === "thread.item.done" && json.item?.type === "assistant_message")
@@ -247,7 +255,8 @@ async function kakao(prompt: string, prev: Previous, onText?: OnText): Promise<R
         .map((c: { text: string }) => c.text)
         .join("");
   }
-  return { answer: answer || [...parts.values()].join(""), url };
+  const text = [...parts].filter(([k]) => kinds.get(k) === "text").map(([, t]) => t);
+  return { answer: answer || text.join(""), url };
 }
 
 const transports = [daum, adot, kakao];
