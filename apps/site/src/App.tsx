@@ -372,7 +372,7 @@ const features = [
   {
     icon: Tag,
     title: "대화 관리",
-    desc: "검색, 고정, Markdown 저장. 먼저 도착한 제목을 자동으로 붙이고, 다른 서비스가 지은 제목은 이름을 바꿀 때 제안해요.",
+    desc: "질문·답변까지 검색, 고정, Markdown 저장. 먼저 도착한 제목을 자동으로 붙이고, 다른 서비스가 지은 제목은 이름을 바꿀 때 제안해요.",
     span: "md:col-span-2 md:row-span-2",
     image: true,
   },
