@@ -103,7 +103,26 @@ function uuidv7() {
 
 // ── 이음큐브 (ai.daum.net) ──────────────────────────────────────────────
 const daumHeaders = { "X-Requested-With": "XMLHttpRequest" };
+
+/**
+ * 이음큐브 also answers signed-out guests: its API succeeds, but the chat is not kept in any
+ * account. The page is rendered with the login flag (`SF.iam.login`), so read it from there.
+ */
+export function daumSignedIn(html: string) {
+  return /\biam\s*:\s*\{[^}]*?\blogin\s*:\s*true\b/.test(html);
+}
+
+let daumSeen = 0;
+async function daumLogin() {
+  if (Date.now() - daumSeen < 60_000) return true;
+  const r = await fetch(`${DAUM}/moai?w=ai`, { credentials: "include" });
+  const ok = r.ok && daumSignedIn(await r.text());
+  daumSeen = ok ? Date.now() : 0;
+  return ok;
+}
+
 async function daum(prompt: string, prev: Previous, onText?: OnText): Promise<Reply> {
+  if (!(await daumLogin())) throw new LoginError("signed out");
   const tid = prev.url ? new URL(prev.url).searchParams.get("tid") : null;
   const r = await call(`${DAUM}/ai/moai/stream?profile=AURORA_CHAT`, {
     method: "POST",
@@ -277,13 +296,10 @@ export async function title(i: number, url: string): Promise<string | undefined>
 /** Can this browser's login reach the service API? */
 export async function reachable(i: number) {
   try {
-    if (i === 0)
-      return (
-        await fetch(`${DAUM}/ai/moai/threads?profile=AURORA_CHAT`, {
-          credentials: "include",
-          headers: daumHeaders,
-        })
-      ).ok;
+    if (i === 0) {
+      daumSeen = 0;
+      return await daumLogin();
+    }
     if (i === 1)
       return (
         await fetch(`${ADOT}/api/v1/conversations?agent_id=${AGENT}`, { credentials: "include" })
