@@ -3,6 +3,7 @@ import {
   ArrowSquareOut,
   ArrowsClockwise,
   ArrowUp,
+  Bug,
   ChatCircleDots,
   ChatsCircle,
   Check,
@@ -11,6 +12,8 @@ import {
   Cube,
   DownloadSimple,
   FileText,
+  GearSix,
+  GithubLogo,
   Lightbulb,
   MagnifyingGlass,
   Moon,
@@ -19,7 +22,9 @@ import {
   PlugsConnected,
   Plus,
   PushPin,
+  Robot,
   Scales,
+  ShieldCheck,
   SidebarSimple,
   StarFour,
   Sun,
@@ -144,6 +149,16 @@ function Emblem() {
     </div>
   );
 }
+const REPO = "https://github.com/gracefullight/modu-da-ai";
+const OMA = "https://github.com/first-fluke/oh-my-agent";
+const about = [
+  [GithubLogo, "만든 사람", "gracefullight", "https://github.com/gracefullight"],
+  [Bug, "문제 제보", "GitHub 이슈", `${REPO}/issues/new`],
+  [Code, "소스 코드", "GitHub", REPO],
+  [ShieldCheck, "개인정보처리방침", "", `${REPO}/blob/main/PRIVACY.md`],
+] as const;
+const version = globalThis.chrome?.runtime?.getManifest?.().version ?? "";
+
 function App() {
   const [rooms, setRooms] = useState(read);
   const [id, select] = useState("");
@@ -168,6 +183,7 @@ function App() {
   );
   const locked = listening || reading;
   const modal = useRef<HTMLDialogElement>(null);
+  const settings = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const active = rooms.find((r) => r.id === id);
   const busy = active?.turns.some((t) => Object.values(t.results).some((r) => r.pending));
@@ -718,6 +734,14 @@ function App() {
             <button
               type="button"
               className="w-full justify-start px-2.5 py-[11px] text-left"
+              onClick={() => settings.current?.showModal()}
+            >
+              <GearSix />
+              설정
+            </button>
+            <button
+              type="button"
+              className="w-full justify-start px-2.5 py-[11px] text-left"
               onClick={() => {
                 theme(!dark);
                 localStorage.theme = dark ? "light" : "dark";
@@ -933,6 +957,73 @@ function App() {
           <ArrowsClockwise />
           연결 다시 확인
         </button>
+      </dialog>
+      <dialog
+        ref={settings}
+        aria-label="설정"
+        className="bg-paper text-ink m-auto w-[min(92vw,500px)] rounded-[20px] px-6 pt-3 pb-[26px] backdrop:bg-[#0b182854] backdrop:backdrop-blur-[3px]"
+      >
+        <header className="flex min-h-[62px] items-center gap-[9px]">
+          <h2 className="text-[22px] font-bold">설정</h2>
+          <div className="flex-1" />
+          <button type="button" title="닫기" onClick={() => settings.current?.close()}>
+            <X />
+          </button>
+        </header>
+        <h3 className="text-muted mt-2 mb-1 text-[13px] font-bold">화면</h3>
+        <div className="border-line flex items-center gap-[9px] border-t py-3">
+          {dark ? <Moon /> : <Sun />}
+          <span>다크 모드</span>
+          <div className="flex-1" />
+          <button
+            type="button"
+            role="switch"
+            aria-checked={dark}
+            aria-label="다크 모드"
+            onClick={() => {
+              theme(!dark);
+              localStorage.theme = dark ? "light" : "dark";
+            }}
+            className="bg-line aria-checked:bg-brand relative h-7 w-12 rounded-full p-0 transition-colors"
+          >
+            <span className="absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform in-aria-checked:translate-x-5" />
+          </button>
+        </div>
+        <h3 className="text-muted mt-4 mb-1 text-[13px] font-bold">정보</h3>
+        {about.map(([Icon, label, value, href]) => (
+          <a
+            key={label}
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+            className="border-line hover:bg-hover -mx-2 flex items-center gap-[9px] rounded-lg border-t px-2 py-3"
+          >
+            <Icon />
+            <span>{label}</span>
+            <div className="flex-1" />
+            <small className="text-muted text-[13px]">{value}</small>
+            <ArrowSquareOut className="text-muted" />
+          </a>
+        ))}
+        <small className="text-muted block pt-1 text-[13px]">모두다아이 {version}</small>
+        <a
+          href={OMA}
+          target="_blank"
+          rel="noreferrer"
+          className="border-line hover:bg-hover mt-5 flex items-start gap-3 rounded-2xl border p-4"
+        >
+          <Robot className="text-accent mt-0.5 size-7 shrink-0" weight="duotone" />
+          <span className="min-w-0">
+            <strong className="block">oh-my-agent</strong>
+            <span className="text-muted mt-1 block text-[13px] leading-[1.6] break-keep">
+              모두다아이도 oh-my-agent로 만들었어요. Claude Code, Codex, Cursor 같은 코딩 에이전트에
+              스킬과 전문 에이전트 팀을 붙여 주는 오픈소스예요.
+            </span>
+            <span className="text-accent mt-2 inline-flex items-center gap-1 text-[13px] font-bold">
+              GitHub에서 보기 <ArrowSquareOut />
+            </span>
+          </span>
+        </a>
       </dialog>
       {note && (
         <div
