@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.19](https://github.com/gracefullight/modu-da-ai/compare/v0.4.18...v0.4.19) (2026-12-15)
+
+
+### 기능
+
+* 확장 첫 화면 제목을 '한 번 물으면 세 AI가 답해요'로 바꿈 ([cd2779d](https://github.com/gracefullight/modu-da-ai/commit/cd2779d27c62166107c369290d9ad937c8c48300))
+
 ## [0.4.18](https://github.com/gracefullight/modu-da-ai/compare/v0.4.17...v0.4.18) (2026-12-15)
 
 
