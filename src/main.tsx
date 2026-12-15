@@ -10,9 +10,11 @@ import {
   Copy,
   Cube,
   DownloadSimple,
+  FileText,
   Lightbulb,
   MagnifyingGlass,
   Moon,
+  Paperclip,
   PencilSimple,
   PlugsConnected,
   Plus,
@@ -28,6 +30,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Markdown from "react-markdown";
 import gfm from "remark-gfm";
+import { acceptFor, pack, type Upload, validation } from "./attachments";
 import {
   ask,
   extension,
@@ -39,6 +42,8 @@ import {
   status,
   type Turn,
 } from "./session";
+import { Speaker } from "./speaker";
+import { VoiceButton } from "./voice";
 import "./style.css";
 
 const icons = [Cube, StarFour, ChatCircleDots];
@@ -51,7 +56,7 @@ function read(): Room[] {
         for (const a of Object.values(t.results))
           if (a.pending) {
             a.pending = false;
-            a.error = "비교 화면을 닫아 수신이 중단됐어요. 원본 탭을 확인하세요.";
+            a.error = "답변 수신이 중단됐어요. 원본 탭을 확인하세요.";
           }
     return rooms;
   } catch {
@@ -80,6 +85,16 @@ function App() {
   const [linked, link] = useState<boolean[]>([]);
   const [note, say] = useState("");
   const [storageFail, fail] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
+  const [listening, listen] = useState(false);
+  const [reading, setReading] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
+  const warnings = validation(
+    files,
+    enabled,
+    services.map((s) => s.name),
+  );
+  const locked = listening || reading;
   const modal = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -117,6 +132,11 @@ function App() {
     }
   }, [note]);
   const go = (next: string) => {
+    if (locked) {
+      say("음성 입력이나 파일 읽기를 마친 뒤 이동하세요.");
+      return;
+    }
+    setFiles([]);
     select(next);
     edit("");
     if (innerWidth < 950) toggle(true);
@@ -128,8 +148,8 @@ function App() {
   function update(k: string, f: (room: Room) => Room) {
     setRooms((old) => old.map((r) => (r.id === k ? f(r) : r)));
   }
-  function run(r: Room, t: Turn, i: number) {
-    ask(r, i, t.prompt).then((a) => {
+  function run(r: Room, t: Turn, i: number, media: Upload[] = []) {
+    ask(r, i, t.prompt, media).then((a) => {
       update(r.id, (x) => ({
         ...x,
         turns: x.turns.map((y) =>
@@ -139,12 +159,24 @@ function App() {
       refresh();
     });
   }
-  function send() {
+  async function send() {
     const prompt = draft.trim();
-    if (!prompt || !count || busy) return;
+    if (!prompt || !count || busy || locked || warnings.length) return;
     if (!extension) {
       say("Chrome에 확장 프로그램을 설치한 뒤 전송하세요.");
       return;
+    }
+    let media: Upload[] = [];
+    if (files.length) {
+      setReading(true);
+      try {
+        media = await pack(files);
+      } catch {
+        say("파일을 읽지 못했어요. 다시 선택하세요.");
+        return;
+      } finally {
+        setReading(false);
+      }
     }
     const r = active ?? {
       id: crypto.randomUUID(),
@@ -152,7 +184,12 @@ function App() {
       title: prompt.slice(0, 42),
       turns: [],
     };
-    const t: Turn = { id: crypto.randomUUID(), prompt, results: {} };
+    const t: Turn = {
+      id: crypto.randomUUID(),
+      prompt,
+      results: {},
+      filenames: media.map((f) => f.name),
+    };
     enabled.forEach((b, i) => {
       if (b) t.results[i] = { pending: true };
     });
@@ -160,16 +197,22 @@ function App() {
     setRooms((old) => [next, ...old.filter((x) => x.id !== r.id)]);
     go(r.id);
     enabled.forEach((b, i) => {
-      if (b) run(r, t, i);
+      if (b) run(r, t, i, media);
     });
   }
   function retry(t: Turn, i: number) {
-    if (
-      !active ||
-      busy ||
-      !confirm("원본에 이미 질문이 도착했을 수도 있어요. 이 서비스에 다시 보낼까요?")
-    )
+    if (t.filenames?.length) {
+      if (draft || files.length) {
+        say("먼저 작성 중인 질문을 정리하세요.");
+        return;
+      }
+      edit(t.prompt);
+      enable(services.map((_, j) => i === j));
+      say("파일을 다시 선택하고 내용을 확인한 뒤 전송하세요.");
+      input.current?.focus();
       return;
+    }
+    if (!active || busy || !confirm("이미 전송된 질문일 수 있어요. 다시 보낼까요?")) return;
     update(id, (r) => ({
       ...r,
       turns: r.turns.map((y) =>
@@ -205,6 +248,7 @@ function App() {
           <Icon size={23} weight="fill" className={`ink${i}`} />
           <strong>{services[i].name}</strong>
           <div className="space" />
+          {a.answer && <Speaker text={a.answer} disabled={listening} />}
           {a.answer && (
             <button
               type="button"
@@ -219,7 +263,11 @@ function App() {
               <Copy />
             </button>
           )}
-          <button type="button" title="원본 열기" onClick={() => openSite(i, a.url)}>
+          <button
+            type="button"
+            title={a.url ? "원본 대화 열기" : "서비스 열기"}
+            onClick={() => openSite(i, a.url)}
+          >
             <ArrowSquareOut />
           </button>
         </header>
@@ -250,9 +298,9 @@ function App() {
           <div className="error">
             {a.error}
             {!a.answer && active?.turns.at(-1) === t && (
-              <button type="button" disabled={busy} onClick={() => retry(t, i)}>
+              <button type="button" disabled={busy || locked} onClick={() => retry(t, i)}>
                 <ArrowsClockwise />
-                다시 보내기
+                {t.filenames?.length ? "다시 첨부해 보내기" : "다시 보내기"}
               </button>
             )}
           </div>
@@ -267,11 +315,67 @@ function App() {
     .sort((a, b) => Number(!!b.pin) - Number(!!a.pin) || b.updated - a.updated);
   const composer = (
     <div className="compose">
+      <input
+        type="file"
+        hidden
+        ref={picker}
+        multiple={!enabled[2]}
+        accept={acceptFor(enabled)}
+        onChange={(e) => {
+          const picked = Array.from(e.currentTarget.files ?? []);
+          setFiles((old) =>
+            [...old, ...picked].filter(
+              (f, i, a) =>
+                a.findIndex(
+                  (v) =>
+                    v.name === f.name && v.size === f.size && v.lastModified === f.lastModified,
+                ) === i,
+            ),
+          );
+          e.target.value = "";
+        }}
+      />
+      {!!files.length && (
+        <div className="uploads">
+          {files.map((f) => (
+            <div className="upload" key={f.name + f.lastModified + f.size}>
+              <FileText />
+              <span title={f.name}>{f.name}</span>
+              <small>{Math.max(1, Math.ceil(f.size / 1024))} KB</small>
+              <button
+                disabled={reading}
+                type="button"
+                aria-label={`${f.name} 삭제`}
+                onClick={() => setFiles(files.filter((x) => x !== f))}
+              >
+                <X />
+              </button>
+            </div>
+          ))}
+          <small>
+            전송하면 선택한 서비스에 파일이 올라갑니다. 삼소리에는 파일명만 남아요.
+            {enabled[1] ? " 에이닷올은 하루 3개까지 가능해요." : ""}
+          </small>
+          {warnings.map((w) => (
+            <div key={w} role="alert">
+              {w}
+            </div>
+          ))}
+        </div>
+      )}
       <textarea
         ref={input}
+        readOnly={locked}
+        onPaste={(e) => {
+          if (!locked && e.clipboardData.files.length) {
+            e.preventDefault();
+            const f = Array.from(e.clipboardData.files);
+            setFiles((old) => [...old, ...f].slice(0, 20));
+          }
+        }}
         rows={2}
         aria-label="질문"
-        placeholder={active ? "이어서 질문하세요" : "세 AI에게 물어볼 내용을 입력하세요"}
+        placeholder={active ? "이어서 질문하세요" : "질문을 입력하세요"}
         value={draft}
         onChange={(e) => edit(e.target.value)}
         onKeyDown={(e) => {
@@ -288,9 +392,8 @@ function App() {
             <button
               type="button"
               key={s.name}
-              title={
-                active && previous(active, i) ? "기존 스레드에 이어서 질문" : "새 스레드로 질문"
-              }
+              title={active && previous(active, i) ? "이전 대화에 이어서 질문" : "새 대화에서 질문"}
+              disabled={reading}
               aria-pressed={enabled[i]}
               onClick={() => enable(enabled.map((v, j) => (j === i ? !v : v)))}
             >
@@ -301,11 +404,34 @@ function App() {
           );
         })}
         <div className="space" />
+        <div className="media">
+          <button
+            type="button"
+            title="파일 첨부"
+            aria-label="파일 첨부"
+            disabled={locked || !count}
+            onClick={() => picker.current?.click()}
+          >
+            <Paperclip />
+          </button>
+          <VoiceButton
+            key={id}
+            disabled={reading}
+            onBusy={(on) => {
+              if (on) window.speechSynthesis?.cancel();
+              listen(on);
+            }}
+            onText={(s) => {
+              edit((old) => old + (old && !/\s$/.test(old) ? " " : "") + s);
+              input.current?.focus();
+            }}
+          />
+        </div>
         <button
           type="button"
           className="send"
           title={`${count}곳에 전송`}
-          disabled={!count || !draft.trim() || busy}
+          disabled={!count || !draft.trim() || busy || locked || !!warnings.length}
           onClick={send}
         >
           <ArrowUp size={25} weight="bold" />
@@ -365,9 +491,7 @@ function App() {
                 <span>{r.title}</span>
               </button>
             ))}
-            {!list.length && (
-              <p>{q ? "검색 결과가 없어요." : "첫 질문을 보내면 여기에\n대화가 저장됩니다."}</p>
-            )}
+            {!list.length && <p>{q ? "검색 결과가 없어요." : "아직 대화가 없어요."}</p>}
           </nav>
           <footer>
             <button
@@ -380,7 +504,7 @@ function App() {
               {dark ? <Sun /> : <Moon />}
               {dark ? "라이트 모드" : "다크 모드"}
             </button>
-            <small>이 브라우저에만 저장</small>
+            <small>삼소리 기록은 이 브라우저에 저장돼요.</small>
           </footer>
         </aside>
       )}
@@ -418,7 +542,7 @@ function App() {
               </button>
               <button
                 type="button"
-                title="고정 전환"
+                title={active.pin ? "고정 해제" : "대화 고정"}
                 onClick={() => update(id, (r) => ({ ...r, pin: !r.pin }))}
               >
                 <PushPin weight={active.pin ? "fill" : "regular"} />
@@ -428,8 +552,8 @@ function App() {
               </button>
               <button
                 type="button"
-                title="삭제"
-                disabled={busy}
+                title="대화 삭제"
+                disabled={busy || locked}
                 onClick={() => {
                   if (confirm("삼소리에서 이 대화를 삭제할까요? 각 AI의 원본은 그대로 남습니다.")) {
                     setRooms(rooms.filter((r) => r.id !== id));
@@ -451,7 +575,7 @@ function App() {
             }}
           >
             <PlugsConnected />
-            연결 관리 <small>{linked.filter(Boolean).length}/3</small>
+            연결 관리 <small title="입력 가능한 서비스 수">{linked.filter(Boolean).length}/3</small>
           </button>
         </header>
         {storageFail && (
@@ -461,8 +585,8 @@ function App() {
           <section className="welcome">
             <div className="center">
               <Emblem />
-              <h1>한 번 묻고, 세 답변을 비교하세요</h1>
-              <p>같은 질문을 선택한 AI에 보내고 나란히 읽어 보세요.</p>
+              <h1>AI 답변을 나란히 비교하세요</h1>
+              <p>질문을 보낼 AI를 아래에서 선택하세요.</p>
               {composer}
               <div className="ideas">
                 {[
@@ -497,6 +621,12 @@ function App() {
               {active.turns.map((t) => (
                 <section key={t.id} className="turn">
                   <h2>{t.prompt}</h2>
+                  {!!t.filenames?.length && (
+                    <p className="filenames">
+                      <Paperclip />
+                      {t.filenames.join(" · ")}
+                    </p>
+                  )}
                   <div className="grid">
                     {Object.entries(t.results).map(([i, a]) => result(t, +i, a))}
                   </div>
@@ -509,7 +639,7 @@ function App() {
         <div className="hint">
           {busy
             ? "답변을 받는 동안 이 화면과 원본 탭을 열어 두세요."
-            : "선택한 서비스에 질문이 전송됩니다. 개인정보는 입력하지 마세요."}
+            : "개인정보는 입력하지 마세요."}
         </div>
       </main>
       <dialog ref={modal}>
@@ -521,8 +651,8 @@ function App() {
           </button>
         </header>
         <p>
-          같은 Chrome 프로필의 로그인을 사용합니다. 쿠키를 복사할 필요가 없어요. 로그인이 풀리면
-          해당 사이트에서 다시 로그인하세요.
+          이 Chrome 프로필의 로그인 상태를 사용해요. 로그인이 풀리면 해당 사이트를 열어 다시
+          로그인하세요.
         </p>
         {services.map((s, i) => {
           const Icon = icons[i];
@@ -531,7 +661,7 @@ function App() {
               <Icon className={`ink${i}`} weight="fill" />
               <strong>{s.name}</strong>
               <div className="space" />
-              <small>{linked[i] ? "입력창 감지" : "열린 입력창 없음"}</small>
+              <small>{linked[i] ? "입력 가능" : "입력창 확인 필요"}</small>
               <button type="button" onClick={() => openSite(i)}>
                 열기
                 <ArrowSquareOut />
@@ -540,12 +670,12 @@ function App() {
           );
         })}
         <p>
-          입력창 감지는 로그인 확인이 아닙니다. 전송할 때 전용 탭이 열리며, 닫힌 탭은 다음 질문에서
-          다시 연결됩니다.
+          입력 가능 여부만 표시해요. 로그인 여부는 각 사이트에서 확인하세요. 전용 탭을 닫아도 다음
+          질문을 보내면 다시 열려요.
         </p>
         <button type="button" className="new" onClick={refresh}>
           <ArrowsClockwise />
-          연결 다시 확인
+          입력창 다시 확인
         </button>
       </dialog>
       {note && (

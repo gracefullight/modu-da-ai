@@ -1,3 +1,4 @@
+import type { Upload } from "./attachments";
 export const services = [
   { name: "이음큐브", home: "https://ai.daum.net/moai?w=ai", color: "#1556bc" },
   { name: "에이닷올", home: "https://all.adot.ai/modu/home", color: "#7040bc" },
@@ -10,6 +11,7 @@ export interface Result {
   pending?: boolean;
 }
 export interface Turn {
+  filenames?: string[];
   id: string;
   prompt: string;
   results: Record<number, Result>;
@@ -83,7 +85,12 @@ async function ready(id: number, i: number, expected?: string) {
   }
   return false;
 }
-export async function ask(room: Room, i: number, prompt: string): Promise<Result> {
+export async function ask(
+  room: Room,
+  i: number,
+  prompt: string,
+  files: Upload[] = [],
+): Promise<Result> {
   if (!extension) return { error: "Chrome 확장 프로그램에서 전송할 수 있어요." };
   const expected = previous(room, i);
   const key = `${room.id}:${i}`;
@@ -97,12 +104,12 @@ export async function ask(room: Room, i: number, prompt: string): Promise<Result
     }
     if (!(await ready(id, i, expected)))
       return {
-        error: "입력창을 찾지 못했어요. 원본 탭에서 로그인이나 로딩 상태를 확인하세요.",
+        error: "입력창을 찾지 못했어요. 원본 탭을 열어 로그인 상태를 확인하세요.",
         url: expected,
       };
     let reply: Result;
     try {
-      reply = await chrome.tabs.sendMessage(id, { type: "ask", prompt, fresh: !expected });
+      reply = await chrome.tabs.sendMessage(id, { type: "ask", prompt, fresh: !expected, files });
     } catch {
       await pause(650);
       for (let n = 0; n < 30; n++) {
@@ -118,7 +125,7 @@ export async function ask(room: Room, i: number, prompt: string): Promise<Result
         url,
         error: url ? undefined : "원본 주소가 없어 다음 질문은 새 대화로 시작합니다.",
       };
-    return { error: reply?.error || "응답을 확인하지 못했어요. 원본을 확인하세요.", url };
+    return { error: reply?.error || "답변을 불러오지 못했어요. 원본 탭을 확인하세요.", url };
   } catch {
     return {
       error: "탭 연결이 끊겼어요. 중복 전송을 막기 위해 다시 보내지 않았어요.",

@@ -1,3 +1,6 @@
+import type { Upload } from "./attachments";
+import { chips, upload } from "./upload";
+
 // Isolated world. Only interact with the site's rendered chat controls.
 (() => {
   const sites = {
@@ -47,6 +50,7 @@
     const box = el.closest(site.composer);
     return (
       !box ||
+      chips(box).length > 0 ||
       box.matches('[data-has-attachments="true"]') ||
       !!box.querySelector('[aria-label*="첨부 삭제"],[aria-label*="파일 삭제"]') ||
       Array.from(box.querySelectorAll<HTMLInputElement>("input[type=file]")).some(
@@ -111,9 +115,9 @@
       } else if (answer && Date.now() - since >= 1500) return answer;
       await delay(350);
     }
-    throw new Error("2분 안에 답변 완료를 확인하지 못했어요. 원본을 확인하세요.");
+    throw new Error("2분이 지났어요. 원본 탭에서 답변을 확인하세요.");
   }
-  async function ask(prompt: string, fresh: boolean) {
+  async function ask(prompt: string, fresh: boolean, files: Upload[] = []) {
     const start = location.href;
     const url = new URL(start);
     if (
@@ -136,7 +140,21 @@
     if (fresh && (before.users.length || before.replies.length))
       throw new Error("기존 대화가 있어 전송하지 않았어요.");
     if (el.value || hasAttachments(el))
-      throw new Error("작성 중인 내용이나 첨부가 있어 전송하지 않았어요.");
+      throw new Error("원본 탭에 작성 중인 글이나 첨부 파일이 있어 보내지 않았어요.");
+    const box = el.closest(site.composer);
+    if (!box) throw Error("입력창을 확인하세요.");
+    const attached = files.length
+      ? await upload(
+          box,
+          files,
+          () =>
+            location.href === start &&
+            box.querySelector<HTMLTextAreaElement>(site.editor)?.value === "" &&
+            messages().users.length === before.users.length,
+        )
+      : [];
+    el = editor();
+    if (!el || el.closest(site.composer) !== box) throw Error("첨부 후 입력창을 확인할 수 없어요.");
     el.focus();
     if (el.value || editor() !== el || location.href !== start)
       throw new Error("입력창이 바뀌어 중단했어요.");
@@ -157,7 +175,14 @@
         location.href !== start ||
         editor() !== el ||
         el.value !== prompt ||
-        hasAttachments(el) ||
+        (attached.length
+          ? chips(box).length !== attached.length ||
+            attached.some(
+              (n) =>
+                !box.contains(n) ||
+                (n.hasAttribute("data-status") && n.getAttribute("data-status") !== "ready"),
+            )
+          : hasAttachments(el)) ||
         messages().users.length !== before.users.length
       )
         throw new Error("화면이 변경되어 전송을 중단했어요.");
@@ -190,7 +215,8 @@
     }
     busy = true;
     const prompt = request.prompt.replace(/\r\n?/g, "\n");
-    const result = request.type === "resume" ? readAnswer(prompt, 0) : ask(prompt, request.fresh);
+    const result =
+      request.type === "resume" ? readAnswer(prompt, 0) : ask(prompt, request.fresh, request.files);
     result
       .then(
         (answer) => respond({ answer, url: location.href }),

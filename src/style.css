@@ -630,3 +630,143 @@ dialog .new {
     transition: none;
   }
 }
+.compose {
+  position: relative;
+  container-type: inline-size;
+}
+.media,
+.upload,
+.filenames {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.media {
+  margin-left: auto;
+}
+.targets .media button:not(.send) {
+  border: none;
+  border-radius: 9px;
+  padding: 9px;
+  color: var(--ink);
+  min-width: 36px;
+}
+.targets .media svg {
+  font-size: 22px;
+}
+.targets .media button[aria-pressed="true"] {
+  color: #c32938;
+  background: #fff0f1;
+}
+.voice-panel {
+  position: absolute;
+  z-index: 5;
+  bottom: 56px;
+  right: 0;
+  width: min(390px, 100%);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  text-align: left;
+  border: 1px solid var(--line);
+  box-shadow: 0 7px 24px #183e6b26;
+  border-radius: 16px;
+  background: var(--paper);
+  word-break: keep-all;
+}
+.voice-caption,
+.voice-error {
+  flex: 1;
+  overflow: auto;
+  max-height: 110px;
+  overflow-wrap: anywhere;
+}
+.targets .media button.voice-accept {
+  color: white;
+  background: var(--blue);
+  padding: 9px 15px;
+}
+.voice-cancel {
+  margin-left: auto;
+}
+.uploads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  text-align: left;
+  padding: 0 4px 12px;
+  max-height: 22vh;
+  overflow: auto;
+}
+.upload {
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px 4px 3px 10px;
+  background: var(--faint);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.upload span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 230px;
+}
+.upload small {
+  white-space: nowrap;
+}
+.uploads > small,
+.uploads [role="alert"] {
+  width: 100%;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.uploads [role="alert"],
+.voice-error {
+  color: #ac2b2b;
+}
+.dark .uploads [role="alert"],
+.dark .voice-error {
+  color: #ff9393;
+}
+.filenames {
+  color: var(--muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.dock {
+  max-height: 65vh;
+  overflow: auto;
+}
+.dock:has(.voice-panel) {
+  overflow: visible;
+}
+.center {
+  min-width: 0;
+}
+.targets .media button[aria-pressed="false"] {
+  text-decoration: none;
+}
+.targets .media button svg:last-child:not(:first-child) {
+  display: inline;
+}
+@container (max-width: 530px) {
+  .targets > .space {
+    flex-basis: 100%;
+    height: 0;
+  }
+  .targets {
+    justify-content: flex-start;
+  }
+  .targets .media button:not(.send) {
+    padding: 6px;
+  }
+  .targets .media svg {
+    font-size: 20px;
+  }
+  .voice-panel {
+    bottom: 48px;
+  }
+}

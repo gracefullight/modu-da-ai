@@ -18,8 +18,9 @@ function mock(host) {
     : adot
       ? ["modu-chat-input", "modu-chat-input__field", "modu-chat-input__send"]
       : ["chat-composer", "chat-composer-input", "chat-composer-send"];
-  return `<html lang="ko"><meta charset="utf-8"><body><main></main><ai-chatkit></ai-chatkit><form class="${box}"><textarea class="${input}"></textarea><button type="button" aria-label="전송 버튼" class="${send}">전송</button></form><script>
- const root=${daum || adot ? "document.querySelector('main')" : "document.querySelector('ai-chatkit').attachShadow({mode:'open'})"};const el=document.querySelector('textarea');document.querySelector('button').onclick=()=>{const prompt=el.value;el.value='';history.pushState(null,'','${route}');const div=document.createElement('div');root.append(div);div.innerHTML='${daum ? '<div class="aio-chat-msg--user"><dds-chat-bubble></dds-chat-bubble></div><div class="aio-chat-msg--ai"><aurora-ui></aurora-ui><div class="aio-chat-msg__footer"></div></div>' : adot ? '<div class="modu-user-bubble__text"></div><div class="modu-message-list__flow"><div class="modu-md"></div></div><div class="modu-message-list__time"></div>' : '<div data-user-message-text></div><div class="chat_block" data-message-id="1"><div class="response_block"></div><button data-response-action="copy"></button></div>'}';div.querySelector('dds-chat-bubble,.modu-user-bubble__text,[data-user-message-text]').textContent=prompt;const host=div.querySelector('aurora-ui');if(host)host.attachShadow({mode:'open'}).innerHTML='<div class="aurora-ui"></div>';(host?.shadowRoot.querySelector('div')||div.querySelector('.modu-md,.response_block')).textContent='테스트 답변 '+prompt;};</script></body></html>`;
+  return `<html lang="ko"><meta charset="utf-8"><body><main></main><ai-chatkit></ai-chatkit><form class="${box}"><input type="file" hidden ${daum || adot ? "multiple" : ""}><textarea class="${input}"></textarea><button type="button" aria-label="전송 버튼" class="${send}">전송</button></form><script>
+ const file=document.querySelector('input');file.onchange=async()=>{const f=file.files[0];document.body.dataset.file=await f.text();const chip=document.createElement('div');chip.className='${daum ? "moai-composer__attachment" : adot ? "modu-chat-input__thumb-delete" : "chat-composer-attachments"}';if(chip.className==='chat-composer-attachments'){chip.innerHTML='<span data-status="uploading"></span>';setTimeout(()=>chip.firstChild.dataset.status=f.name==='failed.pdf'?'failed':'ready',400)}file.parentNode.append(chip)};
+ const root=${daum || adot ? "document.querySelector('main')" : "document.querySelector('ai-chatkit').attachShadow({mode:'open'})"};const el=document.querySelector('textarea');document.querySelector('button').onclick=()=>{const prompt=el.value;el.value='';file.value='';document.querySelector('.moai-composer__attachment,.modu-chat-input__thumb-delete,.chat-composer-attachments')?.remove();history.pushState(null,'','${route}');const div=document.createElement('div');root.append(div);div.innerHTML='${daum ? '<div class="aio-chat-msg--user"><dds-chat-bubble></dds-chat-bubble></div><div class="aio-chat-msg--ai"><aurora-ui></aurora-ui><div class="aio-chat-msg__footer"></div></div>' : adot ? '<div class="modu-user-bubble__text"></div><div class="modu-message-list__flow"><div class="modu-md"></div></div><div class="modu-message-list__time"></div>' : '<div data-user-message-text></div><div class="chat_block" data-message-id="1"><div class="response_block"></div><button data-response-action="copy"></button></div>'}';div.querySelector('dds-chat-bubble,.modu-user-bubble__text,[data-user-message-text]').textContent=prompt;const host=div.querySelector('aurora-ui');if(host)host.attachShadow({mode:'open'}).innerHTML='<div class="aurora-ui"></div>';(host?.shadowRoot.querySelector('div')||div.querySelector('.modu-md,.response_block')).textContent='테스트 답변 '+prompt;};</script></body></html>`;
 }
 test((useShell ? "shell transport" : "unpacked MV3") +
   ": UI, parallel turns, closed tab recovery and persistence", {
@@ -82,7 +83,50 @@ test((useShell ? "shell transport" : "unpacked MV3") +
           throw e;
         });
     };
+    const editor = p.getByRole("textbox", { name: "질문" });
+    const attach = p.locator("input[type=file]");
+    await p.evaluate(() => {
+      window.SpeechRecognition = class {
+        start() {
+          this.onresult({ results: [{ isFinal: true, 0: { transcript: "회의록을 요약해 줘" } }] });
+        }
+        stop() {
+          this.onend();
+        }
+        abort() {
+          this.onend();
+        }
+      };
+    });
+    await p.getByTitle("음성 입력", { exact: true }).click();
+    await p.getByText("동의하고 시작").click();
+    await p.getByLabel("음성 입력 취소").click();
+    assert.equal(await editor.inputValue(), "");
+    await p.getByTitle("음성 입력", { exact: true }).click();
+    await p.getByTitle("음성 입력 종료").click();
+    assert.equal(await editor.inputValue(), "회의록을 요약해 줘");
+    assert.equal(pages().length, 0);
+    await attach.setInputFiles({
+      name: "메모.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("abc"),
+    });
+    await p.getByText(/이음큐브: 메모.txt/).waitFor();
+    assert.ok(await p.getByTitle("3곳에 전송").isDisabled());
+    await p.getByLabel("메모.txt 삭제").click();
+    await attach.setInputFiles({
+      name: "회의록.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("sample-file-content"),
+    });
+    await p.getByText("회의록.pdf", { exact: true }).waitFor();
+    if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, "media.png") });
     await send("첫 질문", 3);
+    for (const t of pages())
+      assert.equal(await t.evaluate(() => document.body.dataset.file), "sample-file-content");
+    assert.ok(
+      !(await p.evaluate(() => JSON.stringify(localStorage).includes(btoa("sample-file-content")))),
+    );
     assert.equal(pages().length, 3);
     function pages() {
       return ctx.pages().filter((x) => x.url().startsWith("http://site") && x !== p);
@@ -97,9 +141,20 @@ test((useShell ? "shell transport" : "unpacked MV3") +
     await p.reload();
     await p.getByRole("navigation").getByText("첫 질문").click();
     assert.equal(await p.locator("article").count(), 5);
-    await p.getByTitle("고정 전환").click();
+    await p.getByTitle("대화 고정").click();
+    await p.getByRole("button", { name: "이음큐브", exact: true }).click();
+    await p.getByRole("button", { name: "에이닷올", exact: true }).click();
+    await attach.setInputFiles({
+      name: "failed.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("invalid"),
+    });
+    await editor.fill("실패하면 보내지 말기");
+    await p.getByTitle("1곳에 전송").click();
+    await p.getByText(/첨부를 확인하지 못해 질문을 보내지 않았어요/).waitFor();
+    assert.equal(await p.getByText("테스트 답변 실패하면 보내지 말기").count(), 0);
     p.once("dialog", (d) => d.accept());
-    await p.getByTitle("삭제", { exact: true }).click();
+    await p.getByTitle("대화 삭제", { exact: true }).click();
     await p.getByRole("heading", { level: 1 }).waitFor();
   } finally {
     await ctx.close();
