@@ -1,6 +1,6 @@
 import { Microphone, Stop, X } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
-import { tool } from "./ui";
+import { tool } from "@/ui";
 
 type Recognition = {
   lang: string;

@@ -1,0 +1,42 @@
+amends "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
+
+min_hk_version = "2.16.0"
+
+// Biome lint/format, including every @gracefullight/biome-plugin GritQL rule wired in biome.json.
+local biome = new Step {
+  glob = List("src/**/*.{ts,tsx,css}", "tests/**/*.mjs", "vite.config.ts", "biome.json", "tsconfig.json")
+  check = "npx --no-install biome check --no-errors-on-unmatched {{files}}"
+  fix = "npx --no-install biome check --write --no-errors-on-unmatched {{files}}"
+}
+
+// TypeScript 7 type check of the whole project (tsc reads tsconfig.json, not single files).
+local typecheck = new Step {
+  glob = List("src/**/*.{ts,tsx}", "tsconfig.json", "package.json", "package-lock.json")
+  check = "npx --no-install tsc --noEmit"
+}
+
+local linters = new Mapping<String, Step> {
+  ["biome"] = biome
+  ["typecheck"] = typecheck
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = false
+    stash = "none"
+    steps = linters
+  }
+  ["pre-push"] {
+    fix = false
+    stash = "none"
+    steps = linters
+  }
+  ["check"] {
+    steps = linters
+  }
+  ["fix"] {
+    fix = true
+    stash = "none"
+    steps = linters
+  }
+}

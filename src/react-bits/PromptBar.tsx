@@ -22,8 +22,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { services } from "../session";
-import { cn } from "../ui";
+import { services } from "@/session";
+import { cn } from "@/ui";
 
 const commands = [
   {

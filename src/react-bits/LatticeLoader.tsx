@@ -1,7 +1,7 @@
 // React Bits · David Haz. See public/React-Bits-LICENSE.txt.
 
 import React, { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { cn } from "../ui";
+import { cn } from "@/ui";
 
 export type LatticeStatus = "working" | "done" | "error";
 export type LatticePatternName =

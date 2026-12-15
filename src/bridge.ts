@@ -1,5 +1,5 @@
-import type { Upload } from "./attachments";
-import { chips, upload } from "./upload";
+import type { Upload } from "@/attachments";
+import { chips, upload } from "@/upload";
 
 // Isolated world. Only interact with the site's rendered chat controls.
 (() => {

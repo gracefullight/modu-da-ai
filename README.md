@@ -56,8 +56,11 @@
 Node.js 24 이상, npm. React + TypeScript, Tailwind CSS v4(KRDS 토큰), Pretendard, Phosphor, Biome, Vite, Manifest V3.
 
 ```sh
+mise install        # hk, pkl
+hk install          # pre-commit·pre-push 훅: Biome(GritQL 플러그인 포함) + TypeScript 7 타입체크
 npm ci
-npm run check
+npm run check       # Biome 포맷·린트 (@gracefullight/biome-plugin 규칙 12개)
+npm run typecheck   # tsc --noEmit (TypeScript 7)
 npm run build
 npx playwright-core install chromium
 npm test            # 빌드된 확장을 Chromium에 로드해 모의 API로 검증

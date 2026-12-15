@@ -1,5 +1,5 @@
-import { LoginError, prepare, reachable, send, title } from "./api";
-import type { Upload } from "./attachments";
+import { LoginError, prepare, reachable, send, title } from "@/api";
+import type { Upload } from "@/attachments";
 export const services = [
   { name: "이음큐브", home: "https://ai.daum.net/moai?w=ai", color: "#1556bc" },
   { name: "에이닷올", home: "https://all.adot.ai/modu/home", color: "#7040bc" },

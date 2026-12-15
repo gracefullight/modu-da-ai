@@ -19,7 +19,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { cn, mini } from "./ui";
+import { cn, mini } from "@/ui";
 
 const dot =
   "size-[7px] flex-none rounded-full bg-line data-[tone=done]:bg-[#228738] data-[tone=error]:bg-[#d63d3d] data-[tone=pending]:animate-blink data-[tone=pending]:bg-accent motion-reduce:animate-none";

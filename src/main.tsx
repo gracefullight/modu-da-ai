@@ -35,9 +35,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Markdown from "react-markdown";
 import gfm from "remark-gfm";
-import { acceptFor, pack, type Upload, validation } from "./attachments";
-import LatticeLoader from "./react-bits/LatticeLoader";
-import { PromptBar } from "./react-bits/PromptBar";
+import { acceptFor, pack, type Upload, validation } from "@/attachments";
+import LatticeLoader from "@/react-bits/LatticeLoader";
+import { PromptBar } from "@/react-bits/PromptBar";
 import {
   ask,
   extension,
@@ -49,13 +49,13 @@ import {
   serviceTitle,
   status,
   type Turn,
-} from "./session";
-import { Speaker } from "./speaker";
-import { type Pane, SplitView, type Tone } from "./split";
-import { TitleEditor } from "./title";
-import { cn, ink, mini, primary, tool } from "./ui";
-import { VoiceButton } from "./voice";
-import "./index.css";
+} from "@/session";
+import { Speaker } from "@/speaker";
+import { type Pane, SplitView, type Tone } from "@/split";
+import { TitleEditor } from "@/title";
+import { cn, ink, mini, primary, tool } from "@/ui";
+import { VoiceButton } from "@/voice";
+import "@/index.css";
 
 // Markdown answers: restore readable defaults that Tailwind's preflight resets.
 const prose = cn(

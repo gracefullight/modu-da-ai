@@ -1,4 +1,4 @@
-import type { Upload } from "./attachments";
+import type { Upload } from "@/attachments";
 
 const wait = (t: number) => new Promise((r) => setTimeout(r, t));
 const chipSelectors: Record<string, string> = {

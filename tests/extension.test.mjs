@@ -1,5 +1,5 @@
-import { localSites } from "./fixture.mjs";
-import { shell } from "./shell.mjs";
+import { localSites } from "#tests/fixture.mjs";
+import { shell } from "#tests/shell.mjs";
 
 const useShell = process.env.SHELL_TEST === "1";
 

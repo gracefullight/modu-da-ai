@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { acceptFor, limits, validation } from "../src/attachments.ts";
+import { acceptFor, limits, validation } from "#src/attachments.ts";
 
 const f = (name, size) => ({ name, size });
 const pdf = f("문서.PDF", 1);
