@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.16](https://github.com/gracefullight/modu-da-ai/compare/v0.4.15...v0.4.16) (2026-12-15)
+
+
+### 기능
+
+* 설정에서 스크롤 함께 움직이기를 켜고 끌 수 있게 함 ([42dc0e9](https://github.com/gracefullight/modu-da-ai/commit/42dc0e9a20ca0f9c0932109e3570625953403e90))
+
 ## [0.4.15](https://github.com/gracefullight/modu-da-ai/compare/v0.4.14...v0.4.15) (2026-12-15)
 
 
