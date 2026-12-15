@@ -206,13 +206,6 @@ function Hero() {
 
       <div className="mx-auto grid max-w-6xl items-center gap-2 px-5 lg:min-h-[calc(88svh-6rem)] lg:grid-cols-[1.05fr_1fr]">
         <div className="order-2 text-center lg:order-1 lg:text-left">
-          <Badge
-            variant="outline"
-            className="text-foreground/80 border-foreground/15 bg-foreground/5 mb-6 rounded-full px-3 py-1 text-xs backdrop-blur"
-          >
-            '모두의 AI' 비공식 확장 프로그램
-          </Badge>
-
           <h1 className="text-[2.6rem] leading-[1.12] font-extrabold tracking-[-0.035em] sm:text-6xl lg:text-[4.4rem]">
             <SplitText
               text="한 번 물으면"
