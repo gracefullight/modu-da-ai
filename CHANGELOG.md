@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.18](https://github.com/gracefullight/modu-da-ai/compare/v0.4.17...v0.4.18) (2026-12-15)
+
+
+### 기능
+
+* 랜딩을 moduda-ai.gracefullight.dev 사용자 지정 도메인으로 옮김 ([cc4197a](https://github.com/gracefullight/modu-da-ai/commit/cc4197abb78df16d6043c7073c795db557628a40))
+
 ## [0.4.17](https://github.com/gracefullight/modu-da-ai/compare/v0.4.16...v0.4.17) (2026-12-15)
 
 
