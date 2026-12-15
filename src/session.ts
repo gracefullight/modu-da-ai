@@ -27,6 +27,8 @@ export interface Room {
   named?: boolean;
   /** Index of the service whose generated title the room uses. */
   auto?: number;
+  /** Every title a service generated for this room, by service index. Offered when renaming. */
+  titles?: Record<number, string>;
   updated: number;
   turns: Turn[];
   pin?: boolean;

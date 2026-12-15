@@ -47,6 +47,7 @@ import {
 } from "./session";
 import { Speaker } from "./speaker";
 import { type Pane, SplitView, type Tone } from "./split";
+import { TitleEditor } from "./title";
 import { cn, ink, mini, primary, tool } from "./ui";
 import { VoiceButton } from "./voice";
 import "./index.css";
@@ -157,6 +158,8 @@ function App() {
   const [files, setFiles] = useState<File[]>([]);
   const [listening, listen] = useState(false);
   const [reading, setReading] = useState(false);
+  const [renaming, rename] = useState(false);
+  const stopRename = useCallback(() => rename(false), []);
   const picker = useRef<HTMLInputElement>(null);
   const warnings = validation(
     files,
@@ -205,6 +208,7 @@ function App() {
       return;
     }
     setFiles([]);
+    rename(false);
     select(next);
     edit("");
     if (innerWidth < 950) toggle(true);
@@ -249,11 +253,12 @@ function App() {
     serviceTitle(r, i, url).then((title) => {
       const name = title?.replace(/\s+/g, " ").trim().slice(0, 60);
       if (!name || name === prompt.trim()) return;
-      update(r.id, (x) =>
-        x.named || x.auto !== undefined || x.title !== x.turns[0]?.prompt.slice(0, 42)
-          ? x
-          : { ...x, title: name, auto: i },
-      );
+      update(r.id, (x) => {
+        const titles = { ...x.titles, [i]: name };
+        const fresh =
+          !x.named && x.auto === undefined && x.title === x.turns[0]?.prompt.slice(0, 42);
+        return fresh ? { ...x, titles, title: name, auto: i } : { ...x, titles };
+      });
     });
   }
   // The turn is complete only when every selected service has settled, success or not.
@@ -730,21 +735,43 @@ function App() {
               </button>
             </>
           )}
-          <strong className="max-phone:max-w-[22vw] mx-[7px] truncate text-[17px]">
-            {active?.title || "새 대화"}
-          </strong>
+          {active && renaming ? (
+            <TitleEditor
+              value={active.title}
+              suggestions={Object.entries(active.titles ?? {}).map(([k, title]) => {
+                const Icon = icons[+k];
+                return {
+                  i: +k,
+                  service: services[+k].name,
+                  title,
+                  icon: <Icon weight="fill" className={ink[+k]} />,
+                };
+              })}
+              onCancel={stopRename}
+              onSave={(title) => {
+                if (title !== active.title) update(id, (r) => ({ ...r, title, named: true }));
+                rename(false);
+              }}
+            />
+          ) : (
+            <strong
+              className="max-phone:max-w-[22vw] mx-[7px] truncate text-[17px]"
+              title={
+                active?.auto !== undefined && !active.named
+                  ? `${services[active.auto].name}이 붙인 이름`
+                  : undefined
+              }
+            >
+              {active?.title || "새 대화"}
+            </strong>
+          )}
           {active && (
             <>
-              <button
-                type="button"
-                title="이름 변경"
-                onClick={() => {
-                  const title = prompt("대화 이름", active.title)?.trim();
-                  if (title) update(id, (r) => ({ ...r, title, named: true }));
-                }}
-              >
-                <PencilSimple />
-              </button>
+              {!renaming && (
+                <button type="button" title="이름 변경" onClick={() => rename(true)}>
+                  <PencilSimple />
+                </button>
+              )}
               <button
                 type="button"
                 title={active.pin ? "고정 해제" : "대화 고정"}

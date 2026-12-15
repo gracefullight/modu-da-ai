@@ -142,6 +142,11 @@ test((useShell ? "shell transport" : "unpacked MV3") +
       .close();
     await p.getByRole("button", { name: "에이닷올", exact: true }).click();
     await send("후속 질문", 2);
+    // 이음큐브 names its thread later; it is kept as a rename suggestion, not applied.
+    await p.waitForFunction(() =>
+      localStorage["samsori.rooms.v1"].includes("이음큐브가 지은 제목"),
+    );
+    assert.equal(await p.getByRole("navigation").getByText("에이닷올이 지은 제목").count(), 1);
     assert.ok(visits.some((u) => u.searchParams.has("tid")));
     assert.equal(await p.locator("article").count(), 5);
     // Split view: one pane per service, settled summary, resize, hide, maximize, tabs.
@@ -198,8 +203,23 @@ test((useShell ? "shell transport" : "unpacked MV3") +
     await p.reload();
     await p.getByRole("navigation").getByText("에이닷올이 지은 제목").click();
     assert.equal(await p.getByRole("navigation").getByText("이음큐브가 지은 제목").count(), 0);
-    p.once("dialog", (d) => d.accept("내가 정한 이름"));
+    // Renaming offers the other services' titles; picking one fills the field, saving names the room.
     await p.getByTitle("이름 변경").click();
+    const nameField = p.getByRole("textbox", { name: "대화 이름" });
+    assert.equal(await nameField.inputValue(), "에이닷올이 지은 제목");
+    if (process.env.SHOTS) await p.waitForTimeout(400);
+    if (process.env.SHOTS)
+      await p.screenshot({
+        path: path.join(process.env.SHOTS, "rename.png"),
+        clip: { x: 260, y: 0, width: 760, height: 260 },
+      });
+    await p.getByRole("button", { name: "이음큐브 제안: 이음큐브가 지은 제목" }).click();
+    assert.equal(await nameField.inputValue(), "이음큐브가 지은 제목");
+    await p.keyboard.press("Escape");
+    assert.equal(await nameField.count(), 0);
+    await p.getByTitle("이름 변경").click();
+    await nameField.fill("내가 정한 이름");
+    await nameField.press("Enter");
     await p.getByRole("navigation").getByText("내가 정한 이름").waitFor();
     assert.ok(await p.evaluate(() => localStorage["samsori.rooms.v1"].includes('"named":true')));
     assert.equal(await p.locator("article").count(), 5);
