@@ -98,9 +98,13 @@ function Nav() {
             ))}
           </div>
           <div className="ml-auto flex items-center gap-1.5">
+            {/* Below 360px the logo and buttons collide; the hero's 소스 보기 button covers GitHub there. */}
             <a
               href={REPO}
-              className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "icon" }),
+                "max-[359px]:hidden",
+              )}
               aria-label="GitHub 저장소"
             >
               <GithubLogo className="size-5" />
@@ -254,7 +258,7 @@ function Hero() {
             initial={reduce ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.7, duration: 0.7 }}
-            className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start"
+            className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start"
           >
             <InstallButton />
             <a
@@ -265,7 +269,7 @@ function Hero() {
               )}
             >
               <GithubLogo weight="bold" className="size-5" />
-              소스 코드 보기
+              소스 보기
             </a>
           </motion.div>
           <InstallNote className="mt-4" />
