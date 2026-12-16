@@ -1,0 +1,98 @@
+name: Chrome Web Store
+# Uploads a release ZIP to the Chrome Web Store and submits it for review.
+# Called by release.yml after each release; can also be run by hand to check status or (re)publish a tag.
+# Auth: GitHub OIDC -> Google Workload Identity Federation -> service account (no stored keys).
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (e.g. v0.4.19). Leave empty to only check the store status."
+        type: string
+        required: false
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: webstore
+  cancel-in-progress: false
+env:
+  ITEM: publishers/2d6d1f64-eda4-4314-827d-928b7b45c8f6/items/moaelgiajabphkngafcjpmicoifhocha
+  API: https://chromewebstore.googleapis.com
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/1095207399359/locations/global/workloadIdentityPools/github/providers/github-actions
+          service_account: cws-publisher@chrome-tools-491405.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Store status (before)
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          curl -fsS -H "Authorization: Bearer $TOKEN" "$API/v2/$ITEM:fetchStatus" | tee status.json | jq .
+
+      - name: Download release ZIP
+        if: inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          version="${TAG#v}"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "modu-da-ai-${version}.zip" --output ext.zip
+          test "$(unzip -p ext.zip manifest.json | jq -r .version)" = "$version"
+          # The store build must not ask for the local-API permissions.
+          if unzip -p ext.zip manifest.json | jq -e '.permissions | index("nativeMessaging")' >/dev/null; then
+            echo "::error::ZIP is the local-API build, not the store build."; exit 1
+          fi
+
+      - name: Upload and submit for review
+        if: inputs.tag != ''
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          auth=(-H "Authorization: Bearer $TOKEN")
+
+          published="$(jq -r '.publishedItemRevisionStatus.distributionChannels[0].crxVersion // empty' status.json)"
+          submitted="$(jq -r '.submittedItemRevisionStatus.distributionChannels[0].crxVersion // empty' status.json)"
+          pending="$(jq -r '.submittedItemRevisionStatus.state // empty' status.json)"
+          if [ "$published" = "$version" ] || { [ "$submitted" = "$version" ] && [ "$pending" = PENDING_REVIEW ]; }; then
+            echo "::notice::$version is already published or in review. Nothing to do."
+            exit 0
+          fi
+          # Only one submission can be in review. A newer release replaces the older one still waiting.
+          if [ "$pending" = PENDING_REVIEW ]; then
+            echo "::notice::Cancelling the pending review of $submitted so $version can be submitted."
+            curl -fsS -X POST "${auth[@]}" "$API/v2/$ITEM:cancelSubmission" | jq .
+          fi
+
+          curl -sS -X POST "${auth[@]}" -T ext.zip "$API/upload/v2/$ITEM:upload" | tee upload.json | jq .
+          state="$(jq -r '.uploadState // empty' upload.json)"
+          for i in $(seq 1 30); do
+            case "$state" in
+              SUCCEEDED) break ;;
+              IN_PROGRESS|UPLOAD_IN_PROGRESS) sleep 10
+                state="$(curl -fsS "${auth[@]}" "$API/v2/$ITEM:fetchStatus" | jq -r '.lastAsyncUploadState // empty')" ;;
+              *) echo "::error::Upload failed: $(cat upload.json)"; exit 1 ;;
+            esac
+          done
+          [ "$state" = SUCCEEDED ] || { echo "::error::Upload did not finish (state: $state)"; exit 1; }
+
+          curl -sS -X POST "${auth[@]}" -H "Content-Type: application/json" -d '{}' \
+            "$API/v2/$ITEM:publish" | tee publish.json | jq .
+          jq -e '.state' publish.json >/dev/null || { echo "::error::Publish failed"; exit 1; }
+          echo "::notice::Submitted $version for review (state: $(jq -r .state publish.json))."
