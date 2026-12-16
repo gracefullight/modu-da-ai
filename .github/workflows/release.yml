@@ -119,3 +119,12 @@ jobs:
     uses: ./.github/workflows/webstore.yml
     with:
       tag: ${{ needs.release-please.outputs.tag_name }}
+  # Submit the same ZIP to Microsoft Edge Add-ons (see edge.yml).
+  edge:
+    needs: [release-please, package]
+    permissions:
+      contents: read
+    uses: ./.github/workflows/edge.yml
+    with:
+      tag: ${{ needs.release-please.outputs.tag_name }}
+    secrets: inherit

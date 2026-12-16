@@ -1,0 +1,88 @@
+name: Edge Add-ons
+# Uploads the release ZIP (same package as the Chrome Web Store) to Microsoft Edge Add-ons and
+# submits it for certification. Called by release.yml; can also be run by hand for a tag.
+# Needs secrets EDGE_CLIENT_ID, EDGE_API_KEY (Partner Center > Microsoft Edge > Publish API) and
+# EDGE_PRODUCT_ID. The API key expires; renew it in Partner Center and update the secret.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+    secrets:
+      EDGE_CLIENT_ID:
+        required: false
+      EDGE_API_KEY:
+        required: false
+      EDGE_PRODUCT_ID:
+        required: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to submit (e.g. v0.4.20)"
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: edge
+  cancel-in-progress: false
+env:
+  API: https://api.addons.microsoftedge.microsoft.com/v1
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Upload and submit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          API_KEY: ${{ secrets.EDGE_API_KEY }}
+          PRODUCT: ${{ secrets.EDGE_PRODUCT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CLIENT_ID" ] || [ -z "$API_KEY" ] || [ -z "$PRODUCT" ]; then
+            echo "::warning::Skipped Edge submission: set EDGE_CLIENT_ID, EDGE_API_KEY and EDGE_PRODUCT_ID."
+            exit 0
+          fi
+          version="${TAG#v}"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "modu-da-ai-${version}.zip" --output ext.zip
+          test "$(unzip -p ext.zip manifest.json | jq -r .version)" = "$version"
+          auth=(-H "Authorization: ApiKey $API_KEY" -H "X-ClientID: $CLIENT_ID")
+
+          # Wait for an operation (upload or publish) behind a Location header to finish.
+          wait_op() {
+            local url="$1" body status
+            for i in $(seq 1 60); do
+              body="$(curl -sS "${auth[@]}" "$url")"
+              status="$(jq -r '.status // empty' <<<"$body")"
+              case "$status" in
+                InProgress|"") sleep 10 ;;
+                Succeeded) echo "$body" | jq .; return 0 ;;
+                *) echo "$body" | jq .; return 1 ;;
+              esac
+            done
+            echo "::error::Timed out waiting for $url"; return 1
+          }
+
+          curl -sS -D upload.h -o upload.json -X POST "${auth[@]}" -H "Content-Type: application/zip" \
+            -T ext.zip "$API/products/$PRODUCT/submissions/draft/package"
+          op="$(grep -i '^location:' upload.h | awk '{print $2}' | tr -d '\r')"
+          [ -n "$op" ] || { echo "::error::Upload was not accepted: $(head -1 upload.h) $(cat upload.json)"; exit 1; }
+          if ! wait_op "$API/products/$PRODUCT/submissions/draft/package/operations/$op"; then
+            # Most often: the previous version is still in certification. Edge has no cancel API.
+            echo "::warning::Edge did not take $version (see the response above). It will go out with the next release, or submit it by hand."
+            exit 0
+          fi
+
+          curl -sS -D publish.h -o publish.json -X POST "${auth[@]}" -H "Content-Type: application/json" \
+            -d "{\"notes\":\"Release $TAG: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG\"}" \
+            "$API/products/$PRODUCT/submissions"
+          op="$(grep -i '^location:' publish.h | awk '{print $2}' | tr -d '\r')"
+          [ -n "$op" ] || { echo "::error::Publish was not accepted: $(head -1 publish.h) $(cat publish.json)"; exit 1; }
+          if wait_op "$API/products/$PRODUCT/submissions/operations/$op"; then
+            echo "::notice::Submitted $version to Edge Add-ons for certification."
+          else
+            echo "::warning::Edge did not accept the submission of $version (see the response above)."
+          fi
