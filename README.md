@@ -27,10 +27,10 @@
 
 ## 설치
 
-1. [릴리스](https://github.com/gracefullight/modu-da-ai/releases/latest)에서 ZIP을 받아 압축을 풉니다. (Chrome 웹스토어 등록은 검토 중입니다.)
-2. Chrome에서 `chrome://extensions` → 개발자 모드 → **압축해제된 확장 프로그램을 로드합니다** → `manifest.json`이 있는 폴더를 선택합니다.
-3. 같은 Chrome 프로필에서 [이음큐브](https://ai.daum.net/moai?w=ai), [에이닷올](https://all.adot.ai), [톡톡박사](https://ai4all.kakao.com)에 각각 로그인합니다.
-4. 툴바의 모두다 AI 아이콘을 누르고, 오른쪽 위 **연결 관리**에서 세 서비스가 "연결됨"인지 확인한 뒤 질문하세요. Enter는 전송, Shift+Enter는 줄바꿈입니다.
+1. [Chrome 웹스토어](https://chromewebstore.google.com/detail/moaelgiajabphkngafcjpmicoifhocha)에서 **Chrome에 추가**를 누릅니다.
+   - 직접 설치하려면 [릴리스](https://github.com/gracefullight/modu-da-ai/releases/latest)에서 ZIP을 받아 압축을 풀고, `chrome://extensions` → 개발자 모드 → **압축해제된 확장 프로그램을 로드합니다** → `manifest.json`이 있는 폴더를 선택합니다.
+2. 같은 Chrome 프로필에서 [이음큐브](https://ai.daum.net/moai?w=ai), [에이닷올](https://all.adot.ai), [톡톡박사](https://ai4all.kakao.com)에 각각 로그인합니다.
+3. 툴바의 모두다 AI 아이콘을 누르고, 오른쪽 위 **연결 관리**에서 세 서비스가 "연결됨"인지 확인한 뒤 질문하세요. Enter는 전송, Shift+Enter는 줄바꿈입니다.
 
 업데이트할 때는 압축을 풀었던 같은 폴더에 새 파일을 덮어쓰고 확장 관리 화면에서 새로고침하세요. 다른 폴더에 새로 설치하면 별도 확장으로 인식되어 이전 대화가 보이지 않을 수 있습니다.
 
@@ -99,7 +99,7 @@ bun run api install      # 네이티브 호스트 등록과 API 키 생성
 
 ### 릴리스
 
-[Release Please](https://github.com/googleapis/release-please)가 main의 [Conventional Commits](https://www.conventionalcommits.org/ko/)(`feat:`, `fix:` 등)로 릴리스를 자동으로 만듭니다. main에 푸시된 커밋이 테스트(Extension checks)를 통과하면 릴리스 PR을 열고 바로 머지합니다. 그러면 `package.json`·`apps/extension/package.json`·`apps/extension/public/manifest.json` 버전과 `CHANGELOG.md`가 갱신되고, 태그와 GitHub 릴리스가 생성되며, 빌드한 확장 ZIP이 릴리스에 첨부됩니다. 이 ZIP을 Chrome 웹스토어에 올리면 됩니다. `docs`, `test`, `chore`, `ci` 커밋만 있으면 릴리스하지 않습니다.
+[Release Please](https://github.com/googleapis/release-please)가 main의 [Conventional Commits](https://www.conventionalcommits.org/ko/)(`feat:`, `fix:` 등)로 릴리스를 자동으로 만듭니다. main에 푸시된 커밋이 테스트(Extension checks)를 통과하면 릴리스 PR을 열고 바로 머지합니다. 그러면 `package.json`·`apps/extension/package.json`·`apps/extension/public/manifest.json` 버전과 `CHANGELOG.md`가 갱신되고, 태그와 GitHub 릴리스가 생성되며, 빌드한 확장 ZIP이 릴리스에 첨부됩니다. 이어서 [webstore.yml](.github/workflows/webstore.yml)이 같은 ZIP을 Chrome 웹스토어에 올리고 검토를 요청합니다. 검토 대기 중인 이전 버전이 있으면 그 제출을 취소하고 새 버전으로 바꿉니다. 인증은 GitHub OIDC와 Google Workload Identity Federation으로 서비스 계정을 쓰기 때문에 저장소에 키나 토큰이 없습니다. Actions에서 webstore 워크플로를 태그 없이 수동 실행하면 스토어 상태만 확인합니다. `docs`, `test`, `chore`, `ci` 커밋만 있으면 릴리스하지 않습니다.
 
 ### 소개 페이지
 
