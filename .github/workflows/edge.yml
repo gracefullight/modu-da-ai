@@ -54,7 +54,7 @@ jobs:
           # Wait for an operation (upload or publish) behind a Location header to finish.
           wait_op() {
             local url="$1" body status
-            for i in $(seq 1 60); do
+            for _ in $(seq 1 60); do
               body="$(curl -sS "${auth[@]}" "$url")"
               status="$(jq -r '.status // empty' <<<"$body")"
               case "$status" in
@@ -76,8 +76,23 @@ jobs:
             exit 0
           fi
 
+          # Certification notes are required on every submission.
+          notes="$(cat <<EOF
+          Unofficial open-source extension that sends one question to three Korean public AI chat services ("Modu-ui AI"): KT Eum Cube (ai.daum.net), SKT A.dot All (all.adot.ai) and Kakao TokTok Baksa (ai4all.kakao.com, chatkit.kakao.com), and shows the answers on one page.
+
+          Accounts: the extension has no account of its own and uses the user's existing sign-in on each site (browser cookies). We cannot share personal accounts; sign in to any of the three sites with your own Kakao/KT/SKT account. Without sign-in the extension still opens and shows each service as "not connected".
+
+          How to test: 1) sign in to one or more of the three sites in Edge; 2) click the toolbar icon; 3) type a question and send. Answers stream into one column per service.
+
+          Permissions: declarativeNetRequestWithHostAccess sets Origin/Referer only on the extension's own XHR requests to the three hosts (session rules, initiatorDomains = the extension). Content scripts on the three sites run only when the user attaches a file. No remote code, no analytics.
+
+          Release $TAG (same ZIP as the Chrome Web Store): https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG
+          Source (MIT): https://github.com/$GITHUB_REPOSITORY
+          Privacy policy: https://github.com/$GITHUB_REPOSITORY/blob/main/PRIVACY.md
+          EOF
+          )"
           curl -sS -D publish.h -o publish.json -X POST "${auth[@]}" -H "Content-Type: application/json" \
-            -d "{\"notes\":\"Release $TAG: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG\"}" \
+            -d "$(jq -n --arg notes "$notes" '{notes: $notes}')" \
             "$API/products/$PRODUCT/submissions"
           op="$(grep -i '^location:' publish.h | awk '{print $2}' | tr -d '\r')"
           [ -n "$op" ] || { echo "::error::Publish was not accepted: $(head -1 publish.h) $(cat publish.json)"; exit 1; }
