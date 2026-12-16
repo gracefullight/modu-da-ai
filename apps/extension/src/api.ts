@@ -47,7 +47,8 @@ export async function prepare() {
       },
       condition: {
         requestDomains: [host],
-        initiatorDomains: [chrome.runtime.id],
+        // The extension's own origin host: the ID in Chrome, a per-install UUID in Firefox.
+        initiatorDomains: [new URL(chrome.runtime.getURL("")).hostname],
         resourceTypes: ["xmlhttprequest" as chrome.declarativeNetRequest.ResourceType],
       },
     })),
