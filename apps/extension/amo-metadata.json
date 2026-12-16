@@ -1,0 +1,6 @@
+{
+  "version": {
+    "license": "MIT",
+    "approval_notes": "Source code is attached. Build steps (macOS or Linux):\n1. Install Bun (version in package.json \"packageManager\"/mise.toml, e.g. `curl -fsSL https://bun.sh/install | bash`).\n2. In the source root: `bun install --frozen-lockfile`\n3. `bun run build:firefox`\nThe add-on is written to `dist/` (the uploaded ZIP is the contents of that folder).\n\nWhat it does: sends the question the user types to three Korean public AI chat services (ai.daum.net, all.adot.ai, ai4all.kakao.com) using the user's existing login in this browser, and shows the answers side by side. It has no server of its own and no analytics. declarativeNetRequest only sets Origin/Referer on the extension's own requests to those hosts.\n\nThe innerHTML / document.write lint warnings come from bundled React DOM and micromark (Markdown parser) internals, not from extension code; answers are rendered as React elements without raw HTML.\n\nTo test you need accounts on those services; signed out, the app shows each service as \"login needed\" (연결 관리 0/3)."
+  }
+}
