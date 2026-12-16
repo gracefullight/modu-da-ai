@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.21](https://github.com/gracefullight/modu-da-ai/compare/v0.4.20...v0.4.21) (2026-12-16)
+
+
+### 버그 수정
+
+* 스토어 요약 문구를 새 소개 문구에 맞춤 ([ffc734b](https://github.com/gracefullight/modu-da-ai/commit/ffc734b2188550b0214e8a512362e9d4769b086b))
+
 ## [0.4.20](https://github.com/gracefullight/modu-da-ai/compare/v0.4.19...v0.4.20) (2026-12-16)
 
 
