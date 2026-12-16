@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.20](https://github.com/gracefullight/modu-da-ai/compare/v0.4.19...v0.4.20) (2026-12-16)
+
+
+### 기능
+
+* Firefox 빌드 추가 ([b6ee9b7](https://github.com/gracefullight/modu-da-ai/commit/b6ee9b7cfab26b99a6f4645f5c86b7e919dfff97))
+
 ## [0.4.19](https://github.com/gracefullight/modu-da-ai/compare/v0.4.18...v0.4.19) (2026-12-15)
 
 
