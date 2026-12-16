@@ -52,7 +52,7 @@ const BRAND = {
 };
 // Until the Web Store listing is live, installing means a ZIP + developer mode, so the
 // buttons say so and point to the install steps.
-const INSTALL_LABEL = STORE ? "Chrome에 추가하기" : "설치 파일 받기";
+const INSTALL_LABEL = STORE ? "Chrome에 추가" : "설치 파일 받기";
 const INSTALL_NOTE = STORE ? null : "웹스토어 검토 중이라 지금은 ZIP으로 설치해요.";
 
 const links = [
