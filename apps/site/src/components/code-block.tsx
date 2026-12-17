@@ -2,6 +2,7 @@ import { Check, Copy, Sparkle } from "@phosphor-icons/react";
 import { createHighlightedCodeBlockProps } from "@tanstack/highlight/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { t } from "@/i18n";
 import { highlighter } from "@/lib/highlight";
 import { cn } from "@/lib/utils";
 
@@ -27,8 +28,8 @@ async function copyText(text: string) {
 /** Copies `text` and reports it for a moment, also to screen readers. */
 export function CopyButton({
   text,
-  label = "복사",
-  done = "복사했어요",
+  label = t({ ko: "복사", en: "Copy" }),
+  done = t({ ko: "복사했어요", en: "Copied" }),
   icon = "copy",
   className,
 }: {
