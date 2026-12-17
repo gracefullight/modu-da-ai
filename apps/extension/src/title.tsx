@@ -1,5 +1,6 @@
 import { Check, X } from "@phosphor-icons/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useT } from "@/settings";
 
 export interface Suggestion {
   i: number;
@@ -20,6 +21,7 @@ export function TitleEditor({
   onSave: (title: string) => void;
   onCancel: () => void;
 }) {
+  const t = useT();
   const [draft, setDraft] = useState(value);
   const root = useRef<HTMLFormElement>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -52,24 +54,24 @@ export function TitleEditor({
         ref={field}
         value={draft}
         maxLength={60}
-        aria-label="대화 이름"
+        aria-label={t.chatName}
         onChange={(e) => setDraft(e.target.value)}
         className="border-accent bg-paper h-10 rounded-[10px] border px-3 text-[17px] font-bold shadow-[0_0_0_2px_color-mix(in_srgb,var(--accent)_25%,transparent)]"
       />
-      <button type="submit" title="이름 저장" aria-label="이름 저장" disabled={!name}>
+      <button type="submit" title={t.saveName} aria-label={t.saveName} disabled={!name}>
         <Check />
       </button>
-      <button type="button" title="취소" aria-label="이름 변경 취소" onClick={onCancel}>
+      <button type="button" title={t.cancel} aria-label={t.cancelRename} onClick={onCancel}>
         <X />
       </button>
       {!!others.length && (
         <div className="animate-pop border-line bg-paper absolute top-[calc(100%+6px)] left-0 z-10 w-[min(420px,calc(100vw-24px))] rounded-xl border p-1 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.18),0_1px_2px_rgba(0,0,0,0.08)] motion-reduce:animate-none">
-          <p className="text-muted px-2.5 pt-1.5 pb-1 text-[13px]">다른 AI가 지은 이름</p>
+          <p className="text-muted px-2.5 pt-1.5 pb-1 text-[13px]">{t.otherNames}</p>
           {others.map((s) => (
             <button
               type="button"
               key={s.i}
-              aria-label={`${s.service} 제안: ${s.title}`}
+              aria-label={t.suggestion(s.service, s.title)}
               className="flex w-full justify-start gap-2.5 px-2.5 py-2 text-left font-normal"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {

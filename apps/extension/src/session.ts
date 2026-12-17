@@ -1,5 +1,6 @@
 import { LoginError, prepare, reachable, send, title } from "@/api";
 import type { Upload } from "@/attachments";
+import { type ErrorCode, type Lang, messages } from "@/i18n";
 export const services = [
   { name: "이음큐브", home: "https://ai.daum.net/moai?w=ai", color: "#1556bc" },
   { name: "에이닷올", home: "https://all.adot.ai/modu/home", color: "#7040bc" },
@@ -8,6 +9,8 @@ export const services = [
 export interface Result {
   answer?: string;
   error?: string;
+  /** Known failure, shown in the current UI language. `error` keeps the text for older readers. */
+  code?: ErrorCode;
   url?: string;
   pending?: boolean;
   /** 이음큐브 turn number, so the next follow-up continues the same thread. */
@@ -113,9 +116,15 @@ export async function ask(
   prompt: string,
   files: Upload[] = [],
   onText?: (partial: string) => void,
+  lang: Lang = "ko",
 ): Promise<Result> {
-  if (!extension) return { error: "Chrome 확장 프로그램에서 전송할 수 있어요." };
-  if (files.length) return viaTab(room, i, prompt, files);
+  const fail = (code: ErrorCode, url?: string): Result => ({
+    code,
+    error: messages[lang].errors[code].replace("{service}", messages[lang].services[i]),
+    url,
+  });
+  if (!extension) return fail("extensionOnly");
+  if (files.length) return viaTab(room, i, prompt, files, lang, fail);
   const url = previous(room, i);
   const turn = [...room.turns].reverse().find((t) => t.results[i]?.turn)?.results[i].turn;
   try {
@@ -123,18 +132,20 @@ export async function ask(
     const reply = await send(i, prompt, { url, turn }, onText);
     const next = thread(i, reply.url) ?? url;
     if (reply.answer) return { answer: reply.answer, url: next, turn: reply.turn };
-    return { error: "답변이 비어 있어요. 원본 대화를 확인하세요.", url: next };
+    return fail("empty", next);
   } catch (e) {
-    if (e instanceof LoginError)
-      return {
-        error: `${services[i].name}에 로그인돼 있지 않아요. 사이트에서 로그인한 뒤 다시 보내세요.`,
-        url,
-      };
-    return { error: "답변을 받는 중 연결이 끊겼어요. 원본 대화에서 답변을 확인하세요.", url };
+    return fail(e instanceof LoginError ? "login" : "dropped", url);
   }
 }
 /** File uploads still go through the site's own composer in a background tab. */
-async function viaTab(room: Room, i: number, prompt: string, files: Upload[]): Promise<Result> {
+async function viaTab(
+  room: Room,
+  i: number,
+  prompt: string,
+  files: Upload[],
+  lang: Lang,
+  fail: (code: ErrorCode, url?: string) => Result,
+): Promise<Result> {
   const expected = previous(room, i);
   const key = `${room.id}:${i}`;
   let id = tabs.get(key);
@@ -145,34 +156,29 @@ async function viaTab(room: Room, i: number, prompt: string, files: Upload[]): P
       if (!id) throw Error();
       tabs.set(key, id);
     }
-    if (!(await ready(id, i, expected)))
-      return {
-        error: "입력창을 찾지 못했어요. 원본 탭을 열어 로그인 상태를 확인하세요.",
-        url: expected,
-      };
+    if (!(await ready(id, i, expected))) return fail("noEditor", expected);
     let reply: Result;
     try {
-      reply = await chrome.tabs.sendMessage(id, { type: "ask", prompt, fresh: !expected, files });
+      reply = await chrome.tabs.sendMessage(id, {
+        type: "ask",
+        prompt,
+        fresh: !expected,
+        files,
+        lang,
+      });
     } catch {
       await pause(650);
       for (let n = 0; n < 30; n++) {
         if ((await probe(id))?.ready) break;
         await pause(400);
       }
-      reply = await chrome.tabs.sendMessage(id, { type: "resume", prompt });
+      reply = await chrome.tabs.sendMessage(id, { type: "resume", prompt, lang });
     }
     const url = thread(i, reply?.url) ?? thread(i, (await probe(id))?.url) ?? expected;
     if (reply?.answer)
-      return {
-        answer: reply.answer,
-        url,
-        error: url ? undefined : "원본 주소가 없어 다음 질문은 새 대화로 시작합니다.",
-      };
-    return { error: reply?.error || "답변을 불러오지 못했어요. 원본 탭을 확인하세요.", url };
+      return url ? { answer: reply.answer, url } : { ...fail("noThread"), answer: reply.answer };
+    return reply?.error ? { error: reply.error, url } : fail("noReply", url);
   } catch {
-    return {
-      error: "탭 연결이 끊겼어요. 중복 전송을 막기 위해 다시 보내지 않았어요.",
-      url: id ? (thread(i, (await probe(id))?.url) ?? expected) : expected,
-    };
+    return fail("tabLost", id ? (thread(i, (await probe(id))?.url) ?? expected) : expected);
   }
 }

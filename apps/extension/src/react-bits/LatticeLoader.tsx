@@ -35,6 +35,8 @@ export interface LatticeLoaderProps {
   glowColor?: string;
   showTimer?: boolean;
   elapsed?: number;
+  /** Timer text for a number of seconds, in the UI language. */
+  format?: (seconds: number) => string;
   className?: string;
   style?: CSSProperties;
 }
@@ -105,14 +107,8 @@ const resolvePattern = (
     lit: pattern.lit ?? 0.62,
   };
 };
-const fmt = (ds: number) =>
-  ds < 600
-    ? `${(ds / 10).toFixed(1)}초`
-    : `${Math.floor(ds / 600)}분 ${((ds % 600) / 10).toFixed(1)}초`;
-const spoken = (ds: number) =>
-  ds < 600
-    ? `${(ds / 10).toFixed(1)}초`
-    : `${Math.floor(ds / 600)}분 ${((ds % 600) / 10).toFixed(1)}초`;
+const seconds = (s: number) =>
+  s < 60 ? `${s.toFixed(1)}초` : `${Math.floor(s / 60)}분 ${(s % 60).toFixed(1)}초`;
 
 const LatticeLoader: React.FC<LatticeLoaderProps> = ({
   label = "답변 대기 중",
@@ -134,6 +130,7 @@ const LatticeLoader: React.FC<LatticeLoaderProps> = ({
   glowColor = "",
   showTimer = true,
   elapsed,
+  format = seconds,
   className = "",
   style,
 }) => {
@@ -149,10 +146,12 @@ const LatticeLoader: React.FC<LatticeLoaderProps> = ({
   const mark = status === "working" ? markRef.current : status;
   markRef.current = mark;
   const [announce, setAnnounce] = useState(`${label}`);
+  const formatRef = useRef(format);
+  formatRef.current = format;
 
   const paint = React.useCallback((ds: number) => {
     dsRef.current = ds;
-    if (timerRef.current) timerRef.current.textContent = fmt(ds);
+    if (timerRef.current) timerRef.current.textContent = formatRef.current(ds / 10);
   }, []);
 
   useLayoutEffect(() => {
@@ -171,7 +170,7 @@ const LatticeLoader: React.FC<LatticeLoaderProps> = ({
     if (status === "working") setAnnounce(`${label}`);
     else
       setAnnounce(
-        `${status === "done" ? doneLabel : errorLabel}${showTimer ? ` ${spoken(dsRef.current)}` : ""}`,
+        `${status === "done" ? doneLabel : errorLabel}${showTimer ? ` ${formatRef.current(dsRef.current / 10)}` : ""}`,
       );
   }, [status, label, doneLabel, errorLabel, showTimer]);
 
@@ -275,7 +274,7 @@ const LatticeLoader: React.FC<LatticeLoaderProps> = ({
           className="font-mono text-[calc(var(--ll-font)*0.875)] tabular-nums opacity-60"
           aria-hidden="true"
         >
-          0.0초
+          {format(0)}
         </span>
       ) : null}
       <span className="sr-only">{announce}</span>

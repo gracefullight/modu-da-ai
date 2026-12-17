@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "모두다아이(모두다AI) · 모두의 AI 답변 비교",
+    "description": "Extension name in the Chrome Web Store and chrome://extensions."
+  },
+  "extShortName": {
+    "message": "모두다아이",
+    "description": "Short name where space is tight."
+  },
+  "extDescription": {
+    "message": "'모두의 AI'(모두아이) 이음큐브·에이닷올·톡톡박사에 한 번 물으면, 세 AI의 답변을 한 화면에서 비교할 수 있어요.",
+    "description": "Store and chrome://extensions description, 132 characters max."
+  },
+  "actionTitle": {
+    "message": "모두다아이 열기",
+    "description": "Toolbar button tooltip."
+  }
+}

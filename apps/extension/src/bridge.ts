@@ -1,4 +1,5 @@
 import type { Upload } from "@/attachments";
+import { messages as strings } from "@/i18n";
 import { chips, upload } from "@/upload";
 
 // Isolated world. Only interact with the site's rendered chat controls.
@@ -60,6 +61,8 @@ import { chips, upload } from "@/upload";
   if (!site || world.moduDaAiBridge) return;
   world.moduDaAiBridge = true;
   let busy = false;
+  // Errors go back to the extension page in its UI language, sent with each request.
+  let text = strings.ko.bridge;
   const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
   const normalize = (s: string) => s.replace(/\r\n?/g, "\n").trim();
   const visible = (el: HTMLElement) =>
@@ -141,7 +144,7 @@ import { chips, upload } from "@/upload";
       } else if (answer && Date.now() - since >= 1500) return answer;
       await delay(350);
     }
-    throw new Error("2분이 지났어요. 원본 탭에서 답변을 확인하세요.");
+    throw new Error(text.timeout);
   }
   async function ask(prompt: string, fresh: boolean, files: Upload[] = []) {
     const start = location.href;
@@ -152,23 +155,21 @@ import { chips, upload } from "@/upload";
         url.searchParams.has("tid") ||
         url.searchParams.has("q"))
     )
-      throw new Error("새 대화 화면이 아닙니다.");
+      throw new Error(text.notFresh);
     const deadline = Date.now() + 15000;
     let el = editor();
     while (!el && Date.now() < deadline) {
       await delay(250);
       el = editor();
     }
-    if (!el) throw new Error("입력창을 찾지 못했어요. 로그인을 확인하세요.");
+    if (!el) throw new Error(text.noEditor);
     if (el.maxLength >= 0 && prompt.length > el.maxLength)
-      throw new Error(`질문은 ${el.maxLength}자 이하로 입력하세요.`);
+      throw new Error(text.tooLong(el.maxLength));
     const before = messages();
-    if (fresh && (before.users.length || before.replies.length))
-      throw new Error("기존 대화가 있어 전송하지 않았어요.");
-    if (el.value || hasAttachments(el))
-      throw new Error("원본 탭에 작성 중인 글이나 첨부 파일이 있어 보내지 않았어요.");
+    if (fresh && (before.users.length || before.replies.length)) throw new Error(text.existing);
+    if (el.value || hasAttachments(el)) throw new Error(text.draft);
     const box = el.closest(site.composer);
-    if (!box) throw Error("입력창을 확인하세요.");
+    if (!box) throw Error(text.checkEditor);
     const attached = files.length
       ? await upload(
           box,
@@ -177,13 +178,13 @@ import { chips, upload } from "@/upload";
             location.href === start &&
             box.querySelector<HTMLTextAreaElement>(site.editor)?.value === "" &&
             messages().users.length === before.users.length,
+          text,
         )
       : [];
     el = editor();
-    if (!el || el.closest(site.composer) !== box) throw Error("첨부 후 입력창을 확인할 수 없어요.");
+    if (!el || el.closest(site.composer) !== box) throw Error(text.afterAttach);
     el.focus();
-    if (el.value || editor() !== el || location.href !== start)
-      throw new Error("입력창이 바뀌어 중단했어요.");
+    if (el.value || editor() !== el || location.href !== start) throw new Error(text.editorChanged);
     // Native setter lets controlled textareas observe the subsequent input event.
     Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set?.call(el, prompt);
     el.dispatchEvent(
@@ -211,14 +212,14 @@ import { chips, upload } from "@/upload";
           : hasAttachments(el)) ||
         messages().users.length !== before.users.length
       )
-        throw new Error("화면이 변경되어 전송을 중단했어요.");
+        throw new Error(text.pageChanged);
       const button = el.closest(site.composer)?.querySelector<HTMLButtonElement>(site.send);
       if (button && visible(button) && !button.disabled && button.ariaDisabled !== "true") {
         button.click();
         return readAnswer(prompt, before.users.length);
       }
     } while (Date.now() < until);
-    throw new Error("전송 버튼이 없어 질문을 입력창에 남겼어요.");
+    throw new Error(text.noSend);
   }
   chrome.runtime.onMessage.addListener((request, _sender, respond) => {
     if (request?.type === "status") {
@@ -238,6 +239,7 @@ import { chips, upload } from "@/upload";
       return true;
     }
     if (request?.type !== "ask" && request?.type !== "resume") return false;
+    if (!busy) text = strings[request.lang === "en" ? "en" : "ko"].bridge;
     if (
       busy ||
       typeof request.prompt !== "string" ||
@@ -245,7 +247,7 @@ import { chips, upload } from "@/upload";
       (request.type === "ask" && typeof request.fresh !== "boolean")
     ) {
       respond({
-        error: busy ? "이미 답변을 받고 있어요." : "질문을 다시 확인하세요.",
+        error: busy ? text.busy : text.checkQuestion,
         url: location.href,
       });
       return false;

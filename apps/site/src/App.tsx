@@ -370,7 +370,7 @@ function Showcase() {
         <figcaption className="text-muted-foreground mt-4 text-center text-sm">
           {t({
             ko: "실제 확장 프로그램 화면",
-            en: "The actual extension. Its interface is in Korean.",
+            en: "The actual extension, shown in Korean. It also runs in English.",
           })}
         </figcaption>
       </figure>

@@ -1,10 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "모두다아이(모두다AI) · 모두의 AI 답변 비교",
+  "name": "__MSG_extName__",
   "version": "0.4.22",
-  "description": "'모두의 AI'(모두아이) 이음큐브·에이닷올·톡톡박사에 한 번 물으면, 세 AI의 답변을 한 화면에서 비교할 수 있어요.",
+  "description": "__MSG_extDescription__",
+  "default_locale": "ko",
   "action": {
-    "default_title": "모두다아이 열기"
+    "default_title": "__MSG_actionTitle__"
   },
   "background": {
     "service_worker": "worker.js"
@@ -37,5 +38,5 @@
     "https://ai4all.kakao.com/*",
     "https://chatkit.kakao.com/*"
   ],
-  "short_name": "모두다아이"
+  "short_name": "__MSG_extShortName__"
 }

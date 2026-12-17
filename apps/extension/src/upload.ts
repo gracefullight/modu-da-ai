@@ -1,4 +1,5 @@
 import type { Upload } from "@/attachments";
+import { type BridgeText, messages } from "@/i18n";
 
 const wait = (t: number) => new Promise((r) => setTimeout(r, t));
 const chipSelectors: Record<string, string> = {
@@ -9,7 +10,12 @@ const chipSelectors: Record<string, string> = {
 export function chips(box: Element) {
   return Array.from(box.querySelectorAll(chipSelectors[location.hostname]));
 }
-export async function upload(box: Element, files: Upload[], valid: () => boolean) {
+export async function upload(
+  box: Element,
+  files: Upload[],
+  valid: () => boolean,
+  text: BridgeText = messages.ko.bridge,
+) {
   const input = box.querySelector<HTMLInputElement>("input[type=file]:not([capture])");
   if (
     !input ||
@@ -18,7 +24,7 @@ export async function upload(box: Element, files: Upload[], valid: () => boolean
     !valid() ||
     chips(box).length
   )
-    throw Error("첨부할 수 없는 화면이에요. 원본 탭을 확인하세요.");
+    throw Error(text.cannotAttach);
   const transfer = new DataTransfer();
   for (const f of files) {
     const bytes = Uint8Array.from(atob(f.data), (c) => c.charCodeAt(0));
@@ -31,7 +37,7 @@ export async function upload(box: Element, files: Upload[], valid: () => boolean
   let stable = 0;
   while (Date.now() < until) {
     await wait(250);
-    if (!box.isConnected || !valid()) throw Error("첨부 중 화면이 바뀌어 전송하지 않았어요.");
+    if (!box.isConnected || !valid()) throw Error(text.changedWhileAttaching);
     const nodes = chips(box);
     if (nodes.length) seen = true;
     if (
@@ -52,7 +58,5 @@ export async function upload(box: Element, files: Upload[], valid: () => boolean
     stable = ok ? stable + 1 : 0;
     if (stable >= 3) return nodes;
   }
-  throw Error(
-    "첨부를 확인하지 못해 질문을 보내지 않았어요. 원본 탭에서 파일과 업로드 한도를 확인하세요.",
-  );
+  throw Error(text.attachUnconfirmed);
 }
