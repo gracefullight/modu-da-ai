@@ -1000,9 +1000,11 @@ function App() {
             </div>
           </>
         )}
-        <div className="text-muted max-phone:text-xs px-3 pt-3.5 pb-[19px] text-center text-[13px] break-keep">
-          {busy ? t.keepOpen : t.noPersonal}
-        </div>
+        {busy && (
+          <div className="text-muted max-phone:text-xs px-3 pt-3.5 pb-[19px] text-center text-[13px] break-keep">
+            {t.keepOpen}
+          </div>
+        )}
       </main>
       <dialog
         ref={modal}
