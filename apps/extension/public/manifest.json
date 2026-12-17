@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "모두다아이(모두다AI) · 모두의 AI 답변 비교",
-  "version": "0.4.21",
+  "version": "0.4.22",
   "description": "'모두의 AI'(모두아이) 이음큐브·에이닷올·톡톡박사에 한 번 물으면, 세 AI의 답변을 한 화면에서 비교할 수 있어요.",
   "action": {
     "default_title": "모두다아이 열기"
