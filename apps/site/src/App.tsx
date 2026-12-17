@@ -114,17 +114,6 @@ function Nav() {
           </div>
           <div className="ml-auto flex items-center gap-1.5">
             <LangMenu className="hidden md:block" />
-            {/* Below 360px the logo and buttons collide; the hero's source button covers GitHub there. */}
-            <a
-              href={REPO}
-              className={cn(
-                buttonVariants({ variant: "ghost", size: "icon" }),
-                "max-[359px]:hidden",
-              )}
-              aria-label={t({ ko: "GitHub 저장소", en: "GitHub repository" })}
-            >
-              <GithubLogo className="size-5" />
-            </a>
             <a href="#how" className={cn(buttonVariants({ size: "sm" }), "rounded-lg")}>
               <DownloadSimple weight="bold" />
               {t({ ko: "설치하기", en: "Install" })}
