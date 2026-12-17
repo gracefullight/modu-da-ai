@@ -10,6 +10,12 @@
         apply();
         q.addEventListener("change", apply);
       })();
+      // English picked in the language switcher (src/i18n.ts, key LOCALE_KEY in src/site.ts):
+      // open the same page under /en/ instead. English URLs never redirect, so shared links work.
+      try {
+        if (localStorage.getItem("modu-site-locale") === "en")
+          location.replace("/en" + location.pathname + location.search + location.hash);
+      } catch {}
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>모두다 AI (모두다아이) · 한 번 물으면 세 AI가 답해요</title>
@@ -21,6 +27,9 @@
     <meta name="naver-site-verification" content="b5449ffbee3b232111c51aae5d102cd87ef88394" />
     <meta name="msvalidate.01" content="65AD1E28C0D057CEB3C68FBC0293E55B" />
     <link rel="canonical" href="https://moduda-ai.gracefullight.dev/" />
+    <link rel="alternate" hreflang="ko" href="https://moduda-ai.gracefullight.dev/" />
+    <link rel="alternate" hreflang="en" href="https://moduda-ai.gracefullight.dev/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://moduda-ai.gracefullight.dev/" />
 
     <meta name="theme-color" content="#f7f8fc" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#05070d" media="(prefers-color-scheme: dark)" />
@@ -39,6 +48,7 @@
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ko_KR" />
+    <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:site_name" content="모두다 AI" />
     <meta property="og:title" content="모두다 AI · 한 번 물으면 세 AI가 답해요" />
     <meta property="og:description" content="이음큐브·에이닷올·톡톡박사 답변을 한 화면에서 비교하는 무료 Chrome 확장 프로그램." />

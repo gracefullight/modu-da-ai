@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      // Follow the OS theme before the first paint, and whenever it changes.
+      (() => {
+        const q = matchMedia("(prefers-color-scheme: dark)");
+        const apply = () => document.documentElement.classList.toggle("dark", q.matches);
+        apply();
+        q.addEventListener("change", apply);
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Modu Da AI · Ask once, compare three Korean AI answers</title>
+    <meta name="description" content="A free Chrome extension that sends one question to EeumCube, A.ll and Dr. TalkTalk, the three services in Korea's AI for All program, and shows their answers side by side." />
+    <meta name="keywords" content="Modu Da AI, 모두다 AI, AI for All, 모두의 AI, EeumCube, A.ll, Dr. TalkTalk, 이음큐브, 에이닷올, 톡톡박사, compare AI answers, Chrome extension" />
+    <meta name="author" content="gracefullight" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://moduda-ai.gracefullight.dev/en/" />
+    <link rel="alternate" hreflang="ko" href="https://moduda-ai.gracefullight.dev/" />
+    <link rel="alternate" hreflang="en" href="https://moduda-ai.gracefullight.dev/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://moduda-ai.gracefullight.dev/" />
+
+    <meta name="theme-color" content="#f7f8fc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#05070d" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="application-name" content="Modu Da AI" />
+    <meta name="apple-mobile-web-app-title" content="Modu Da AI" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/en/site.webmanifest" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ko_KR" />
+    <meta property="og:site_name" content="Modu Da AI" />
+    <meta property="og:title" content="Modu Da AI · Ask once, three AIs answer" />
+    <meta property="og:description" content="A free Chrome extension that compares answers from EeumCube, A.ll and Dr. TalkTalk on one screen." />
+    <meta property="og:url" content="https://moduda-ai.gracefullight.dev/en/" />
+    <meta property="og:image" content="https://moduda-ai.gracefullight.dev/og.jpg" />
+    <meta property="og:image:secure_url" content="https://moduda-ai.gracefullight.dev/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Modu Da AI logo with 3D icons for EeumCube, A.ll and Dr. TalkTalk and the Korean tagline 한 번 물으면 세 AI가 답해요 (Ask once, three AIs answer)" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Modu Da AI · Ask once, three AIs answer" />
+    <meta name="twitter:description" content="A free Chrome extension that compares answers from EeumCube, A.ll and Dr. TalkTalk on one screen." />
+    <meta name="twitter:image" content="https://moduda-ai.gracefullight.dev/og.jpg" />
+    <meta name="twitter:image:alt" content="The Modu Da AI logo with 3D icons for EeumCube, A.ll and Dr. TalkTalk and the Korean tagline 한 번 물으면 세 AI가 답해요 (Ask once, three AIs answer)" />
+  </head>
+  <body>
+    <noscript>The Modu Da AI page needs JavaScript. See <a href="https://github.com/gracefullight/modu-da-ai">GitHub</a> for details.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
