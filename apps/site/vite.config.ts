@@ -52,8 +52,8 @@ function jsonLd(l: Locale) {
         applicationSubCategory: "Chrome Extension",
         operatingSystem: "Chrome",
         softwareVersion: extension.version,
-        // The extension's own interface is Korean on both pages.
-        inLanguage: LANG.ko,
+        // The extension's interface comes in Korean and English.
+        inLanguage: [LANG.ko, LANG.en],
         url,
         downloadUrl: STORE ?? DOWNLOAD,
         installUrl: STORE ?? DOWNLOAD,

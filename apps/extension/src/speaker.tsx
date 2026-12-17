@@ -1,6 +1,13 @@
 import { SpeakerHigh, Stop } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/settings";
+
+// Read the answer with a voice for its own language: Korean if it has Hangul, English otherwise.
+const hangul = /[\u3131-\u318e\uac00-\ud7a3]/;
+
 export function Speaker({ text, disabled }: { text: string; disabled: boolean }) {
+  const t = useT();
+  const korean = hangul.test(text);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState(false);
   const current = useRef<SpeechSynthesisUtterance | null>(null);
@@ -24,7 +31,7 @@ export function Speaker({ text, disabled }: { text: string; disabled: boolean })
     }
     const voice = engine
       .getVoices()
-      .find((v) => v.localService && v.lang.toLowerCase().startsWith("ko"));
+      .find((v) => v.localService && v.lang.toLowerCase().startsWith(korean ? "ko" : "en"));
     if (!voice) {
       setError(true);
       return;
@@ -40,7 +47,7 @@ export function Speaker({ text, disabled }: { text: string; disabled: boolean })
         return;
       }
       const utterance = new SpeechSynthesisUtterance(parts[index++]);
-      utterance.lang = "ko-KR";
+      utterance.lang = korean ? "ko-KR" : "en-US";
       utterance.voice = voice;
       current.current = utterance;
       utterance.onend = () => {
@@ -61,14 +68,14 @@ export function Speaker({ text, disabled }: { text: string; disabled: boolean })
     <>
       <button
         type="button"
-        title={playing ? "읽기 중지" : "답변 읽어주기"}
+        title={playing ? t.stopReading : t.readAloud}
         aria-pressed={playing}
         disabled={disabled && !playing}
         onClick={toggle}
       >
         {playing ? <Stop /> : <SpeakerHigh />}
       </button>
-      {error && <small role="alert">기기의 한국어 음성을 확인하세요.</small>}
+      {error && <small role="alert">{t.noVoice(korean)}</small>}
     </>
   );
 }

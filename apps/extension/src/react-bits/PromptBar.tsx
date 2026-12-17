@@ -22,40 +22,29 @@ import {
   useRef,
   useState,
 } from "react";
+import type { Messages } from "@/i18n";
 import { services } from "@/session";
+import { useT } from "@/settings";
 import { cn } from "@/ui";
 
-const commands = [
-  {
-    key: "summary",
-    name: "/요약",
-    description: "핵심만 세 줄로 정리",
-    icon: TextAlignLeft,
-    text: "다음 내용을 핵심만 세 줄로 요약해 줘.\n",
-  },
-  {
-    key: "compare",
-    name: "/비교",
-    description: "같은 기준으로 장단점 비교",
-    icon: Scales,
-    text: "다음 선택지의 장단점을 같은 기준으로 비교해 줘.\n",
-  },
-  {
-    key: "code",
-    name: "/코드",
-    description: "오류와 개선점 검토",
-    icon: Code,
-    text: "다음 코드에서 오류 가능성과 개선점을 찾아 줘.\n",
-  },
-];
-const sources = [
-  ...services.map((s, i) => ({
+const commandKeys = [
+  ["summary", TextAlignLeft],
+  ["compare", Scales],
+  ["code", Code],
+] as const;
+const commands = (t: Messages): Row[] =>
+  commandKeys.map(([key, icon], i) => {
+    const [name, description, text] = t.commands[i];
+    return { key, name, description, icon, text };
+  });
+const sources = (t: Messages): Row[] => [
+  ...t.services.map((name, i) => ({
     key: String(i),
-    name: s.name,
-    description: "이 AI만 선택",
+    name,
+    description: t.onlyThis,
     icon: [Cube, StarFour, ChatCircleDots][i],
   })),
-  { key: "all", name: "전체", description: "세 AI 모두 선택", icon: UsersThree },
+  { key: "all", name: t.all, description: t.allThree, icon: UsersThree },
 ];
 type Row = { key: string; name: string; description: string; icon: typeof Code; text?: string };
 const parseToken = (draft: string) => {
@@ -96,6 +85,7 @@ export function PromptBar({
   busy,
   docked = false,
 }: Props) {
+  const t = useT();
   const rootRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLSpanElement>(null);
   const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -107,11 +97,11 @@ export function PromptBar({
   const open = locked ? null : plusOpen ? "slash" : token?.kind;
   const query = plusOpen ? "" : (token?.query ?? "");
   const list = useMemo<Row[]>(() => {
-    if (open === "at") return sources.filter((s) => s.name.toLowerCase().includes(query));
+    if (open === "at") return sources(t).filter((s) => s.name.toLowerCase().includes(query));
     if (open === "slash")
-      return commands.filter((c) => c.name.replace(/^\//, "").startsWith(query));
+      return commands(t).filter((c) => c.name.replace(/^\//, "").startsWith(query));
     return [];
-  }, [open, query]);
+  }, [open, query, t]);
   const cursor = Math.min(active, Math.max(0, list.length - 1));
   const shown = !!open && list.length > 0;
   const closeMenus = () => {
@@ -204,7 +194,7 @@ export function PromptBar({
           id="prompt-choices"
           data-popover
           className="animate-pop border-line bg-paper absolute bottom-[calc(100%+8px)] left-0 z-2 max-h-[30dvh] w-[min(400px,100%)] origin-bottom overflow-auto rounded-xl border p-1 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.14),0_1px_2px_rgba(0,0,0,0.08)] motion-reduce:animate-none"
-          aria-label={open === "at" ? "전송 대상" : "질문 템플릿"}
+          aria-label={open === "at" ? t.targets : t.templates}
         >
           <span
             ref={glowRef}
@@ -252,7 +242,7 @@ export function PromptBar({
           "max-phone:text-base block [field-sizing:content] max-h-[24vh] resize-none px-1.5 py-0.5 text-lg",
           docked ? "min-h-[42px]" : "min-h-[76px]",
         )}
-        aria-label="질문"
+        aria-label={t.question}
         aria-autocomplete="list"
         aria-controls={shown ? "prompt-choices" : undefined}
         aria-activedescendant={shown ? `prompt-${list[cursor].key}` : undefined}
@@ -278,7 +268,7 @@ export function PromptBar({
               "text-muted aria-expanded:bg-faint min-w-9 gap-1 rounded-[9px] p-[7px] text-sm @max-[651px]:mr-auto @max-[531px]:p-1.5"
             }
             disabled={locked}
-            title="질문 템플릿 열기"
+            title={t.openTemplates}
             aria-expanded={shown && open === "slash"}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
@@ -288,7 +278,7 @@ export function PromptBar({
               inputRef.current?.focus();
             }}
           >
-            <Command size={16} /> 템플릿{" "}
+            <Command size={16} /> {t.template}{" "}
             <kbd className="border-line min-w-[18px] rounded border text-xs leading-[18px] @max-[651px]:hidden">
               /
             </kbd>

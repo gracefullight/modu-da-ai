@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Modu Da AI · Compare AI for All answers",
+    "description": "Extension name in the Chrome Web Store and chrome://extensions."
+  },
+  "extShortName": {
+    "message": "Modu Da AI",
+    "description": "Short name where space is tight."
+  },
+  "extDescription": {
+    "message": "Ask EeumCube, A.ll and Dr. TalkTalk from Korea's AI for All program once, and compare their answers side by side.",
+    "description": "Store and chrome://extensions description, 132 characters max."
+  },
+  "actionTitle": {
+    "message": "Open Modu Da AI",
+    "description": "Toolbar button tooltip."
+  }
+}

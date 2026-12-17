@@ -30,6 +30,7 @@ import {
   SidebarSimple,
   StarFour,
   Sun,
+  Translate,
   Trash,
   X,
 } from "@phosphor-icons/react";
@@ -39,6 +40,8 @@ import { createRoot } from "react-dom/client";
 import Markdown from "react-markdown";
 import gfm from "remark-gfm";
 import { acceptFor, pack, type Upload, validation } from "@/attachments";
+import { errorText, type Messages, messages } from "@/i18n";
+import { LanguageMenu } from "@/language";
 import LatticeLoader from "@/react-bits/LatticeLoader";
 import { PromptBar } from "@/react-bits/PromptBar";
 import { search as find, index } from "@/search";
@@ -54,7 +57,7 @@ import {
   status,
   type Turn,
 } from "@/session";
-import { syncScrollAtom, type Theme, themeAtom, useDark } from "@/settings";
+import { langAtom, syncScrollAtom, type Theme, themeAtom, useDark } from "@/settings";
 import { Speaker } from "@/speaker";
 import { type Pane, SplitView, type Tone } from "@/split";
 import { TitleEditor } from "@/title";
@@ -74,7 +77,7 @@ const prose = cn(
 const icons = [Cube, StarFour, ChatCircleDots];
 // Retain the original storage namespace for existing installations.
 const key = "samsori.rooms.v1";
-function read(): Room[] {
+function read(m: Messages): Room[] {
   try {
     const rooms: Room[] = JSON.parse(localStorage.getItem(key) || "[]");
     for (const r of rooms)
@@ -82,24 +85,28 @@ function read(): Room[] {
         for (const a of Object.values(t.results))
           if (a.pending) {
             a.pending = false;
-            a.error = "답변 수신이 중단됐어요. 원본 대화를 확인하세요.";
+            a.code = "interrupted";
+            a.error = m.errors.interrupted;
           }
     return rooms;
   } catch {
     return [];
   }
 }
-function elapsed(a?: { started?: number; ended?: number }) {
+function elapsed(m: Messages, a?: { started?: number; ended?: number }) {
   if (!a?.started || !a.ended) return "";
-  return `${((a.ended - a.started) / 1000).toFixed(1)}초`;
+  return m.seconds((a.ended - a.started) / 1000);
 }
-function tone(a?: Result): { tone: Tone; status: string } {
+function tone(m: Messages, a?: Result): { tone: Tone; status: string } {
   if (!a) return { tone: "idle", status: "" };
-  if (a.pending) return { tone: "pending", status: "답변 받는 중" };
-  if (a.answer) return { tone: "done", status: elapsed(a) ? `답변 · ${elapsed(a)}` : "답변" };
-  return { tone: "error", status: "실패" };
+  if (a.pending) return { tone: "pending", status: m.answering };
+  if (a.answer) {
+    const took = elapsed(m, a);
+    return { tone: "done", status: took ? m.answeredIn(took) : m.answered };
+  }
+  return { tone: "error", status: m.failed };
 }
-function summary(t?: Turn) {
+function summary(m: Messages, t?: Turn) {
   if (!t) return null;
   const all = Object.entries(t.results).map(([i, a]) => ({ i: +i, a }));
   const ok = all.filter((x) => x.a.answer && !x.a.pending);
@@ -108,7 +115,8 @@ function summary(t?: Turn) {
   if (!t.settled || waiting)
     return (
       <LatticeLoader
-        label={`${all.length}곳 중 ${all.length - waiting}곳 도착`}
+        label={m.arrived(all.length - waiting, all.length)}
+        format={m.duration}
         cellSize={4}
         pattern="orbit"
         color="var(--accent)"
@@ -120,9 +128,9 @@ function summary(t?: Turn) {
       (x, y) => (x.a.ended ?? 0) - (x.a.started ?? 0) - ((y.a.ended ?? 0) - (y.a.started ?? 0)),
     )[0];
   const parts = [
-    failed ? `${ok.length}곳 답변 · ${failed}곳 실패` : `${ok.length}곳 모두 답변`,
-    fast && ok.length > 1 ? `가장 빠른 곳 ${services[fast.i].name} ${elapsed(fast.a)}` : "",
-    t.started ? `전체 ${((t.settled - t.started) / 1000).toFixed(1)}초` : "",
+    failed ? m.someFailed(ok.length, failed) : m.allAnswered(ok.length),
+    fast && ok.length > 1 ? m.fastest(m.services[fast.i], elapsed(m, fast.a)) : "",
+    t.started ? m.total(m.seconds((t.settled - t.started) / 1000)) : "",
   ];
   return (
     <span className={cn(failed > 0 && "text-danger")}>{parts.filter(Boolean).join(" · ")}</span>
@@ -157,54 +165,52 @@ function Emblem() {
 const REPO = "https://github.com/gracefullight/modu-da-ai";
 const SPONSOR = "https://github.com/sponsors/gracefullight";
 const OMA = "https://github.com/first-fluke/oh-my-agent";
-const about = [
-  [GithubLogo, "만든 사람", "gracefullight", "https://github.com/gracefullight"],
-  [Bug, "문제 제보", "GitHub 이슈", `${REPO}/issues/new`],
-  [Heart, "후원하기", "GitHub Sponsors", SPONSOR],
-  [Code, "소스 코드", "GitHub", REPO],
-  [ShieldCheck, "개인정보처리방침", "", `${REPO}/blob/main/PRIVACY.md`],
-] as const;
+const about = (m: Messages) =>
+  [
+    [GithubLogo, m.madeBy, "gracefullight", "https://github.com/gracefullight"],
+    [Bug, m.report, m.issues, `${REPO}/issues/new`],
+    [Heart, m.sponsor, "GitHub Sponsors", SPONSOR],
+    [Code, m.source, "GitHub", REPO],
+    [ShieldCheck, m.privacy, "", `${REPO}/blob/main/PRIVACY.md`],
+  ] as const;
 const version = globalThis.chrome?.runtime?.getManifest?.().version ?? "";
 const CONTACT = "gracefullight.dev@gmail.com";
-const AD_INQUIRY = `mailto:${CONTACT}?subject=${encodeURIComponent("[모두다아이] 광고 문의")}`;
 /** Sponsored slot: a static notice and links only, no ad script or tracking. */
-function Ad() {
+function Ad({ m }: { m: Messages }) {
   return (
     <section
-      aria-label="광고"
+      aria-label={m.ad}
       className="border-line mb-2.5 rounded-xl border border-dashed px-3 py-2.5 text-[13px]"
     >
       <p className="flex items-center gap-1.5 font-bold">
         <span className="border-line text-muted rounded border px-1 text-[11px] font-bold">
-          광고
+          {m.ad}
         </span>
-        광고 영역
+        {m.adTitle}
       </p>
-      <p className="text-muted mt-1 leading-[1.6] break-keep">
-        GitHub Sponsors로 후원하신 뒤 메일로 문의 부탁드려요.
-      </p>
+      <p className="text-muted mt-1 leading-[1.6] break-keep">{m.adBody}</p>
       <p className="mt-1.5 flex gap-3">
         <a href={SPONSOR} target="_blank" rel="noreferrer" className="text-accent font-bold">
-          후원하기
+          {m.sponsor}
         </a>
         <a
-          href={AD_INQUIRY}
+          href={`mailto:${CONTACT}?subject=${encodeURIComponent(m.adSubject)}`}
           target="_blank"
           rel="noreferrer"
           className="text-accent font-bold"
           title={CONTACT}
         >
-          메일 문의
+          {m.adEmail}
         </a>
       </p>
     </section>
   );
 }
 
-const themes: [Theme, string][] = [
-  ["system", "시스템"],
-  ["light", "라이트"],
-  ["dark", "다크"],
+const themes = (m: Messages): [Theme, string][] => [
+  ["system", m.themeSystem],
+  ["light", m.themeLight],
+  ["dark", m.themeDark],
 ];
 
 function Switch({ label, on, set }: { label: string; on: boolean; set: (on: boolean) => void }) {
@@ -223,7 +229,9 @@ function Switch({ label, on, set }: { label: string; on: boolean; set: (on: bool
 }
 
 function App() {
-  const [rooms, setRooms] = useState(read);
+  const [lang] = useAtom(langAtom);
+  const t = messages[lang];
+  const [rooms, setRooms] = useState(() => read(t));
   const [sync, setSync] = useAtom(syncScrollAtom);
   const [id, select] = useState("");
   const [fold, toggle] = useState(innerWidth < 950 || localStorage.fold === "yes");
@@ -241,11 +249,7 @@ function App() {
   const [renaming, rename] = useState(false);
   const stopRename = useCallback(() => rename(false), []);
   const picker = useRef<HTMLInputElement>(null);
-  const warnings = validation(
-    files,
-    enabled,
-    services.map((s) => s.name),
-  );
+  const warnings = validation(files, enabled, t.services, t);
   const locked = listening || reading;
   const modal = useRef<HTMLDialogElement>(null);
   const settings = useRef<HTMLDialogElement>(null);
@@ -278,14 +282,18 @@ function App() {
     }
   }, [rooms]);
   useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = t.docTitle;
+  }, [lang, t]);
+  useEffect(() => {
     if (note) {
-      const t = setTimeout(() => say(""), 3000);
-      return () => clearTimeout(t);
+      const timer = setTimeout(() => say(""), 3000);
+      return () => clearTimeout(timer);
     }
   }, [note]);
   const go = (next: string) => {
     if (locked) {
-      say("음성 입력이나 파일 읽기를 마친 뒤 이동하세요.");
+      say(t.finishFirst);
       return;
     }
     setFiles([]);
@@ -304,9 +312,9 @@ function App() {
     update(room, (x) => ({ ...x, turns: x.turns.map((y) => (y.id === turn ? f(y) : y)) }));
   }
   // Each service settles its own pane as soon as it answers or fails.
-  function run(r: Room, t: Turn, i: number, media: Upload[] = []) {
+  function run(r: Room, turn: Turn, i: number, media: Upload[] = []) {
     const started = Date.now();
-    patchTurn(r.id, t.id, (y) => ({
+    patchTurn(r.id, turn.id, (y) => ({
       ...y,
       results: { ...y.results, [i]: { pending: true, started } },
     }));
@@ -317,7 +325,7 @@ function App() {
       partial = text;
       timer ??= setTimeout(() => {
         timer = undefined;
-        patchTurn(r.id, t.id, (y) =>
+        patchTurn(r.id, turn.id, (y) =>
           y.results[i]?.pending
             ? { ...y, results: { ...y.results, [i]: { pending: true, started, answer: partial } } }
             : y,
@@ -326,19 +334,19 @@ function App() {
     };
     const done = (a: Result) => {
       clearTimeout(timer);
-      patchTurn(r.id, t.id, (y) => ({
+      patchTurn(r.id, turn.id, (y) => ({
         ...y,
         results: { ...y.results, [i]: { ...a, pending: false, started, ended: Date.now() } },
       }));
     };
-    return ask(r, i, t.prompt, media, live)
+    return ask(r, i, turn.prompt, media, live, lang)
       .then(
         (a) => {
           done(a);
-          if (a.answer) adopt(r, i, a.url, t.prompt);
+          if (a.answer) adopt(r, i, a.url, turn.prompt);
         },
         (e) => {
-          done({ error: "답변을 받지 못했어요. 원본 대화를 확인하세요." });
+          done({ code: "failed", error: t.errors.failed });
           throw e;
         },
       )
@@ -368,7 +376,7 @@ function App() {
     const prompt = draft.trim();
     if (!prompt || !count || busy || locked || warnings.length) return;
     if (!extension) {
-      say("Chrome에 확장 프로그램을 설치한 뒤 전송하세요.");
+      say(t.installFirst);
       return;
     }
     let media: Upload[] = [];
@@ -377,7 +385,7 @@ function App() {
       try {
         media = await pack(files);
       } catch {
-        say("파일을 읽지 못했어요. 다시 선택하세요.");
+        say(t.readFailed);
         return;
       } finally {
         setReading(false);
@@ -389,7 +397,7 @@ function App() {
       title: prompt.slice(0, 42),
       turns: [],
     };
-    const t: Turn = {
+    const turn: Turn = {
       id: crypto.randomUUID(),
       prompt,
       results: {},
@@ -397,42 +405,42 @@ function App() {
       started: Date.now(),
     };
     enabled.forEach((b, i) => {
-      if (b) t.results[i] = { pending: true };
+      if (b) turn.results[i] = { pending: true };
     });
-    const next = { ...r, updated: Date.now(), turns: [...r.turns, t] };
+    const next = { ...r, updated: Date.now(), turns: [...r.turns, turn] };
     setRooms((old) => [next, ...old.filter((x) => x.id !== r.id)]);
     go(r.id);
     const picked = services.map((_, i) => i).filter((i) => enabled[i]);
     await settle(
       r,
-      t,
-      picked.map((i) => run(r, t, i, media)),
+      turn,
+      picked.map((i) => run(r, turn, i, media)),
     );
   }
-  function retry(t: Turn, i: number) {
-    if (t.filenames?.length) {
+  function retry(turn: Turn, i: number) {
+    if (turn.filenames?.length) {
       if (draft || files.length) {
-        say("먼저 작성 중인 질문을 정리하세요.");
+        say(t.clearDraft);
         return;
       }
-      edit(t.prompt);
+      edit(turn.prompt);
       enable(services.map((_, j) => i === j));
-      say("파일을 다시 선택하고 내용을 확인한 뒤 전송하세요.");
+      say(t.reattach);
       input.current?.focus();
       return;
     }
-    if (!active || busy || !confirm("이미 전송된 질문일 수 있어요. 다시 보낼까요?")) return;
-    settle(active, t, [run(active, t, i)]);
+    if (!active || busy || !confirm(t.resendConfirm)) return;
+    settle(active, turn, [run(active, turn, i)]);
   }
   function download() {
     if (!active) return;
     const text = active.turns
       .map(
-        (t) =>
-          `## ${t.prompt}\n\n${Object.entries(t.results)
+        (turn) =>
+          `## ${turn.prompt}\n\n${Object.entries(turn.results)
             .map(
               ([i, r]) =>
-                `### ${services[+i].name}\n\n${r.answer || r.error || "답변 대기 중"}\n\n${r.url || ""}`,
+                `### ${t.services[+i]}\n\n${r.answer || errorText(t, +i, r) || t.waiting}\n\n${r.url || ""}`,
             )
             .join("\n\n")}`,
       )
@@ -443,18 +451,20 @@ function App() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  function result(t: Turn, i: number, a: Result) {
-    const took = elapsed(a);
+  function result(turn: Turn, i: number, a: Result) {
+    const took = elapsed(t, a);
+    const error = errorText(t, i, a);
     return (
       <article
         key={i}
-        aria-label={`${services[i].name} 답변`}
+        aria-label={t.answerOf(t.services[i])}
         className="group/answer mt-3 min-w-0 wrap-anywhere"
       >
         {a.pending && (
           <LatticeLoader
             className="text-muted py-2"
-            label="답변 쓰는 중"
+            label={t.writing}
+            format={t.duration}
             color="var(--accent)"
             cellSize={5}
             pattern="orbit"
@@ -479,18 +489,18 @@ function App() {
             </Markdown>
           </div>
         )}
-        {a.error && (
+        {error && (
           <div className="border-line bg-panel text-muted rounded-xl border px-4 py-3">
-            {a.error}
-            {!a.answer && active?.turns.at(-1) === t && (
+            {error}
+            {!a.answer && active?.turns.at(-1) === turn && (
               <button
                 className="text-accent mt-2 flex px-0"
                 type="button"
                 disabled={busy || locked}
-                onClick={() => retry(t, i)}
+                onClick={() => retry(turn, i)}
               >
                 <ArrowsClockwise />
-                {t.filenames?.length ? "다시 첨부해 보내기" : "다시 보내기"}
+                {turn.filenames?.length ? t.retryAttach : t.retry}
               </button>
             )}
           </div>
@@ -501,12 +511,12 @@ function App() {
             {a.answer && (
               <button
                 type="button"
-                title="답변 복사"
+                title={t.copy}
                 onClick={() =>
                   navigator.clipboard
                     .writeText(a.answer || "")
-                    .then(() => say("복사했어요."))
-                    .catch(() => say("클립보드 권한을 확인하세요."))
+                    .then(() => say(t.copied))
+                    .catch(() => say(t.clipboardFailed))
                 }
               >
                 <Copy />
@@ -514,7 +524,7 @@ function App() {
             )}
             <button
               type="button"
-              title={a.url ? "원본 대화 열기" : "서비스 열기"}
+              title={a.url ? t.openThread : t.openService}
               onClick={() => openSite(i, a.url)}
             >
               <ArrowSquareOut />
@@ -532,47 +542,45 @@ function App() {
       const latest = [...r.turns].reverse().find((t) => t.results[i])?.results[i];
       return {
         i,
-        title: services[i].name,
+        title: t.services[i],
         icon: <Icon size={20} weight="fill" className={ink[i]} />,
-        ...tone(latest),
+        ...tone(t, latest),
         actions: (
           <button
             type="button"
             className={mini}
-            title={latest?.url ? "원본 대화 열기" : "서비스 열기"}
-            aria-label={`${services[i].name} 원본 열기`}
+            title={latest?.url ? t.openThread : t.openService}
+            aria-label={t.openOriginal(t.services[i])}
             onClick={() => openSite(i, latest?.url)}
           >
             <ArrowSquareOut />
           </button>
         ),
-        body: r.turns.map((t) => {
-          const sent = !!t.results[i];
+        body: r.turns.map((turn) => {
+          const sent = !!turn.results[i];
           // One chat exchange: my message on the right, this service's reply below it.
           return (
-            <div key={t.id} data-turn={t.id} className="pt-5 pb-3">
+            <div key={turn.id} data-turn={turn.id} className="pt-5 pb-3">
               <div
                 className={cn(
                   "ml-auto flex w-fit max-w-[85%] flex-col items-end gap-1.5",
                   !sent && "opacity-55",
                 )}
               >
-                {!!t.filenames?.length && sent && (
+                {!!turn.filenames?.length && sent && (
                   <p className="text-muted flex items-center gap-1.5 text-sm wrap-anywhere">
                     <Paperclip />
-                    {t.filenames.join(" · ")}
+                    {turn.filenames.join(" · ")}
                   </p>
                 )}
                 <p className="bg-faint rounded-[20px] rounded-br-md px-4 py-2.5 wrap-anywhere whitespace-pre-wrap">
-                  {t.prompt}
+                  {turn.prompt}
                 </p>
                 {!sent && (
-                  <small className="text-muted text-[13px]">
-                    {services[i].name}에는 보내지 않았어요
-                  </small>
+                  <small className="text-muted text-[13px]">{t.notSent(t.services[i])}</small>
                 )}
               </div>
-              {sent && result(t, i, t.results[i])}
+              {sent && result(turn, i, turn.results[i])}
             </div>
           );
         }),
@@ -592,7 +600,7 @@ function App() {
       busy={!!busy}
       onSend={send}
       onSelect={enable}
-      placeholder={active ? "이어서 질문하세요" : "질문을 입력하세요. / 템플릿 · @ AI 선택"}
+      placeholder={active ? t.placeholderFollowUp : t.placeholder}
       onPaste={(e) => {
         if (!locked && e.clipboardData.files.length) {
           e.preventDefault();
@@ -640,7 +648,7 @@ function App() {
                   <button
                     disabled={reading}
                     type="button"
-                    aria-label={`${f.name} 삭제`}
+                    aria-label={t.removeFile(f.name)}
                     onClick={() => setFiles(files.filter((x) => x !== f))}
                   >
                     <X />
@@ -648,8 +656,8 @@ function App() {
                 </div>
               ))}
               <small className="text-muted w-full text-[13px] wrap-anywhere">
-                전송하면 선택한 서비스에 파일이 올라갑니다. 모두다아이에는 파일명만 남아요.
-                {enabled[1] ? " 에이닷올은 하루 3개까지 가능해요." : ""}
+                {t.uploadNote}
+                {enabled[1] ? t.adotDaily : ""}
               </small>
               {warnings.map((w) => (
                 <div key={w} role="alert" className="text-danger w-full text-[13px] wrap-anywhere">
@@ -669,16 +677,14 @@ function App() {
               <button
                 type="button"
                 key={s.name}
-                title={
-                  active && previous(active, i) ? "이전 대화에 이어서 질문" : "새 대화에서 질문"
-                }
+                title={active && previous(active, i) ? t.continueThread : t.newThread}
                 disabled={reading}
                 aria-pressed={enabled[i]}
                 onClick={() => enable(enabled.map((v, j) => (j === i ? !v : v)))}
                 className="border-line text-muted aria-pressed:bg-faint aria-pressed:text-ink max-phone:gap-[3px] max-phone:px-1.5 max-phone:text-xs max-phone:aria-[pressed=false]:line-through max-phone:[&_svg]:text-[15px] rounded-[20px] border px-[11px] py-[7px] text-sm aria-pressed:border-[color-mix(in_srgb,var(--accent)_22%,var(--paper))] aria-[pressed=false]:[&_svg]:grayscale"
               >
                 <Icon weight="fill" className={ink[i]} />
-                {s.name}
+                {t.services[i]}
                 {enabled[i] && (
                   <Check size={15} weight="bold" className="text-accent max-phone:hidden" />
                 )}
@@ -691,8 +697,8 @@ function App() {
             <button
               type="button"
               className={tool}
-              title="파일 첨부"
-              aria-label="파일 첨부"
+              title={t.attach}
+              aria-label={t.attach}
               disabled={locked || !count}
               onClick={() => picker.current?.click()}
             >
@@ -714,7 +720,7 @@ function App() {
           <button
             type="button"
             className="bg-brand ease-out-soft max-phone:size-[35px] size-11 rounded-full text-white transition-[transform,background] duration-200 enabled:hover:-translate-y-0.5 enabled:hover:bg-[#0b459e] enabled:active:scale-[.94] disabled:bg-[#dce4f0] disabled:text-[#526786] disabled:opacity-100 motion-reduce:enabled:hover:translate-y-0"
-            title={`${count}곳에 전송`}
+            title={t.sendTo(count)}
             disabled={!count || !draft.trim() || busy || locked || !!warnings.length}
             onClick={send}
           >
@@ -739,11 +745,13 @@ function App() {
               <i className="h-[30px] w-[7px] rounded-[5px] bg-[#488aff]" />
               <i className="h-4 w-[7px] rounded-[5px] bg-[#7862cf]" />
             </div>
-            <b className="text-[23px] font-[820] tracking-[-0.06em]">모두다아이</b>
+            <b className="text-[23px] font-[820] tracking-[-0.06em] whitespace-nowrap">
+              {t.appName}
+            </b>
             <div className="flex-1" />
             <button
               type="button"
-              title="메뉴 접기"
+              title={t.collapse}
               onClick={() => {
                 toggle(true);
                 localStorage.fold = "yes";
@@ -760,19 +768,20 @@ function App() {
               search("");
             }}
           >
-            <Plus weight="bold" />새 대화
+            <Plus weight="bold" />
+            {t.newChat}
           </button>
           <label className="border-line text-muted my-3.5 flex items-center gap-[9px] border-b p-2.5 focus-within:shadow-[0_2px_var(--accent)]">
             <MagnifyingGlass />
             <input
               value={q}
-              placeholder="대화 검색"
-              aria-label="대화 검색"
+              placeholder={t.searchChats}
+              aria-label={t.searchChats}
               onChange={(e) => search(e.target.value)}
             />
           </label>
           <h3 className="text-muted mx-2.5 mt-4 mb-2.5 text-[13px] font-bold">
-            {q.trim() ? "검색 결과" : "내 대화"}{" "}
+            {q.trim() ? t.results : t.chats}{" "}
             <small className="ml-1 text-[13px]">{hits.length}</small>
           </h3>
           <nav className="flex-1 overflow-auto">
@@ -794,7 +803,7 @@ function App() {
                   {snippet && (
                     <small className="text-muted mt-0.5 line-clamp-2 text-[12px] leading-[1.5] font-normal break-all">
                       <span className="mr-1 font-bold">
-                        {snippet.field === "prompt" ? "질문" : "답변"}
+                        {snippet.field === "prompt" ? t.question : t.answer}
                       </span>
                       {snippet.parts.map((p, n) =>
                         p.hit ? (
@@ -816,28 +825,31 @@ function App() {
             ))}
             {!hits.length && (
               <p className="text-muted my-[13px] px-2.5 text-[13px] leading-[1.75] whitespace-pre-line">
-                {q ? "검색 결과가 없어요." : "아직 대화가 없어요."}
+                {q ? t.noResults : t.noChats}
               </p>
             )}
           </nav>
           <footer className="border-line border-t pt-[11px] pb-5">
-            <Ad />
+            <Ad m={t} />
             <button
               type="button"
               className="w-full justify-start px-2.5 py-[11px] text-left"
               onClick={() => settings.current?.showModal()}
             >
               <GearSix />
-              설정
+              {t.settings}
             </button>
-            <button
-              type="button"
-              className="w-full justify-start px-2.5 py-[11px] text-left"
-              onClick={() => setTheme(dark ? "light" : "dark")}
-            >
-              {dark ? <Sun /> : <Moon />}
-              {dark ? "라이트 모드" : "다크 모드"}
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                className="min-w-0 flex-1 justify-start px-2.5 py-[11px] text-left"
+                onClick={() => setTheme(dark ? "light" : "dark")}
+              >
+                {dark ? <Sun /> : <Moon />}
+                {dark ? t.lightMode : t.darkMode}
+              </button>
+              <LanguageMenu up />
+            </div>
           </footer>
         </aside>
       )}
@@ -847,7 +859,7 @@ function App() {
             <>
               <button
                 type="button"
-                title="메뉴 펼치기"
+                title={t.expand}
                 onClick={() => {
                   toggle(false);
                   localStorage.fold = "no";
@@ -855,7 +867,7 @@ function App() {
               >
                 <SidebarSimple />
               </button>
-              <button type="button" title="새 대화" onClick={() => go("")}>
+              <button type="button" title={t.newChat} onClick={() => go("")}>
                 <Plus />
               </button>
             </>
@@ -867,7 +879,7 @@ function App() {
                 const Icon = icons[+k];
                 return {
                   i: +k,
-                  service: services[+k].name,
+                  service: t.services[+k],
                   title,
                   icon: <Icon weight="fill" className={ink[+k]} />,
                 };
@@ -883,38 +895,36 @@ function App() {
               className="max-phone:max-w-[22vw] mx-[7px] truncate text-[17px]"
               title={
                 active?.auto !== undefined && !active.named
-                  ? `${services[active.auto].name}이 붙인 이름`
+                  ? t.namedBy(t.services[active.auto])
                   : undefined
               }
             >
-              {active?.title || "새 대화"}
+              {active?.title || t.newChat}
             </strong>
           )}
           {active && (
             <>
               {!renaming && (
-                <button type="button" title="이름 변경" onClick={() => rename(true)}>
+                <button type="button" title={t.rename} onClick={() => rename(true)}>
                   <PencilSimple />
                 </button>
               )}
               <button
                 type="button"
-                title={active.pin ? "고정 해제" : "대화 고정"}
+                title={active.pin ? t.unpin : t.pin}
                 onClick={() => update(id, (r) => ({ ...r, pin: !r.pin }))}
               >
                 <PushPin weight={active.pin ? "fill" : "regular"} />
               </button>
-              <button type="button" title="Markdown 저장" onClick={download}>
+              <button type="button" title={t.saveMarkdown} onClick={download}>
                 <DownloadSimple />
               </button>
               <button
                 type="button"
-                title="대화 삭제"
+                title={t.deleteChat}
                 disabled={busy || locked}
                 onClick={() => {
-                  if (
-                    confirm("모두다아이에서 이 대화를 삭제할까요? 각 AI의 원본은 그대로 남습니다.")
-                  ) {
+                  if (confirm(t.deleteConfirm)) {
                     setRooms(rooms.filter((r) => r.id !== id));
                     go("");
                   }
@@ -934,38 +944,29 @@ function App() {
             }}
           >
             <PlugsConnected />
-            연결 관리{" "}
+            {t.connections}{" "}
             <small
               className="text-accent text-[13px] font-bold tabular-nums"
-              title="연결된 서비스 수"
+              title={t.connectedCount}
             >
               {linked.filter(Boolean).length}/3
             </small>
           </button>
         </header>
-        {storageFail && (
-          <div role="alert">저장 공간이 부족합니다. 대화를 내보내고 오래된 기록을 삭제하세요.</div>
-        )}
+        {storageFail && <div role="alert">{t.storageFull}</div>}
         {!active ? (
           <section className="max-tablet:px-4 max-tablet:py-[22px] grid flex-1 place-items-center overflow-auto px-8 pt-10 pb-[9vh]">
             <div className="w-[min(100%,820px)] min-w-0 text-center">
               <Emblem />
               <h1 className="m-0 text-[clamp(27px,3.1vw,42px)] leading-[1.32] font-bold tracking-[-0.055em] break-keep">
-                한 번 물으면 세 AI가 답해요
+                {t.heroTitle}
               </h1>
               <p className="text-muted max-tablet:text-[15px] max-phone:break-keep mt-3 mb-[34px] text-[17px]">
-                질문을 보낼 AI를 아래에서 선택하세요.
+                {t.heroSub}
               </p>
               {composer(false)}
               <div className="max-phone:gap-0 mt-[23px] flex flex-wrap items-center justify-center gap-2.5">
-                {[
-                  [
-                    "아이디어 찾기",
-                    "작은 팀이 일주일 안에 만들 수 있는 서비스 아이디어 3개를 제안해 줘.",
-                  ],
-                  ["장단점 비교", "재택근무와 사무실 근무의 장단점을 같은 기준으로 비교해 줘."],
-                  ["코드 검토", "다음 코드에서 오류 가능성과 개선점을 찾아 줘.\n"],
-                ].map(([name, text], i) => {
+                {t.starters.map(([name, text], i) => {
                   const Icon = [Lightbulb, Scales, Code][i];
                   return (
                     <button
@@ -989,7 +990,7 @@ function App() {
           <>
             <SplitView
               panes={panes(active)}
-              summary={summary(active.turns.at(-1))}
+              summary={summary(t, active.turns.at(-1))}
               last={active.turns.at(-1)?.id}
               stamp={JSON.stringify(active.turns.at(-1)?.results ?? {})}
             />
@@ -1000,24 +1001,22 @@ function App() {
           </>
         )}
         <div className="text-muted max-phone:text-xs px-3 pt-3.5 pb-[19px] text-center text-[13px] break-keep">
-          {busy ? "답변을 받는 동안 이 화면을 열어 두세요." : "개인정보는 입력하지 마세요."}
+          {busy ? t.keepOpen : t.noPersonal}
         </div>
       </main>
       <dialog
         ref={modal}
+        aria-label={t.connections}
         className="bg-paper text-ink [&>p]:text-muted m-auto w-[min(92vw,500px)] rounded-[20px] px-6 pt-3 pb-[26px] backdrop:bg-[#0b182854] backdrop:backdrop-blur-[3px] [&>p]:my-[15px] [&>p]:leading-[1.65]"
       >
         <header className="flex min-h-[62px] items-center gap-[9px]">
-          <h2 className="text-[22px] font-bold">연결 관리</h2>
+          <h2 className="text-[22px] font-bold">{t.connections}</h2>
           <div className="flex-1" />
-          <button type="button" title="닫기" onClick={() => modal.current?.close()}>
+          <button type="button" title={t.close} onClick={() => modal.current?.close()}>
             <X />
           </button>
         </header>
-        <p>
-          이 Chrome 프로필의 로그인 상태로 각 서비스에 바로 질문해요. 탭을 따로 열지 않아요.
-          로그인이 풀리면 해당 사이트를 열어 다시 로그인하세요.
-        </p>
+        <p>{t.connectIntro}</p>
         {services.map((s, i) => {
           const Icon = icons[i];
           return (
@@ -1026,44 +1025,50 @@ function App() {
               key={s.name}
             >
               <Icon className={ink[i]} weight="fill" />
-              <strong>{s.name}</strong>
+              <strong>{t.services[i]}</strong>
               <div className="flex-1" />
               <small className="text-muted max-phone:text-xs text-[13px]">
-                {linked[i] ? "연결됨" : "로그인 필요"}
+                {linked[i] ? t.connected : t.signInNeeded}
               </small>
               <button type="button" className="text-accent" onClick={() => openSite(i)}>
-                열기
+                {t.open}
                 <ArrowSquareOut />
               </button>
             </div>
           );
         })}
-        <p>파일을 첨부한 질문만 해당 사이트를 백그라운드 탭으로 열어 올려요.</p>
+        <p>{t.fileTabs}</p>
         <button type="button" className={cn(primary, "w-full")} onClick={refresh}>
           <ArrowsClockwise />
-          연결 다시 확인
+          {t.recheck}
         </button>
       </dialog>
       <dialog
         ref={settings}
-        aria-label="설정"
+        aria-label={t.settings}
         className="bg-paper text-ink m-auto w-[min(92vw,500px)] rounded-[20px] px-6 pt-3 pb-[26px] backdrop:bg-[#0b182854] backdrop:backdrop-blur-[3px]"
       >
         <header className="flex min-h-[62px] items-center gap-[9px]">
-          <h2 className="text-[22px] font-bold">설정</h2>
+          <h2 className="text-[22px] font-bold">{t.settings}</h2>
           <div className="flex-1" />
-          <button type="button" title="닫기" onClick={() => settings.current?.close()}>
+          <button type="button" title={t.close} onClick={() => settings.current?.close()}>
             <X />
           </button>
         </header>
-        <h3 className="text-muted mt-2 mb-1 text-[13px] font-bold">화면</h3>
+        <h3 className="text-muted mt-2 mb-1 text-[13px] font-bold">{t.display}</h3>
+        <div className="border-line flex items-center gap-[9px] border-t py-3">
+          <Translate />
+          <span>{t.language}</span>
+          <div className="flex-1" />
+          <LanguageMenu />
+        </div>
         <div className="border-line flex items-center gap-[9px] border-t py-3">
           {dark ? <Moon /> : <Sun />}
-          <span>테마</span>
+          <span>{t.theme}</span>
           <div className="flex-1" />
           <fieldset className="bg-panel flex gap-0.5 rounded-full p-0.5">
-            <legend className="sr-only">테마</legend>
-            {themes.map(([value, label]) => (
+            <legend className="sr-only">{t.theme}</legend>
+            {themes(t).map(([value, label]) => (
               <label
                 key={value}
                 className="text-muted has-checked:bg-paper has-checked:text-ink has-focus-visible:outline-accent cursor-pointer rounded-full px-3 py-1 text-[13px] font-bold has-checked:shadow-sm has-focus-visible:outline-2"
@@ -1084,45 +1089,36 @@ function App() {
         <div className="border-line flex items-center gap-[9px] border-t py-3">
           <LinkSimple />
           <span className="min-w-0">
-            스크롤 함께 움직이기
-            <small className="text-muted block text-[13px]">
-              답변 하나를 스크롤하면 다른 답변도 같은 질문 위치로 따라가요.
-            </small>
+            {t.syncScroll}
+            <small className="text-muted block text-[13px]">{t.syncScrollHint}</small>
           </span>
           <div className="flex-1" />
-          <Switch label="스크롤 함께 움직이기" on={sync} set={setSync} />
+          <Switch label={t.syncScroll} on={sync} set={setSync} />
         </div>
-        <h3 className="text-muted mt-4 mb-1 text-[13px] font-bold">기록</h3>
+        <h3 className="text-muted mt-4 mb-1 text-[13px] font-bold">{t.history}</h3>
         <div className="border-line flex items-center gap-[9px] border-t py-3">
           <ChatsCircle />
-          <span>저장된 대화</span>
-          <small className="text-muted text-[13px]">{rooms.length}개</small>
+          <span>{t.savedChats}</span>
+          <small className="text-muted text-[13px]">{t.count(rooms.length)}</small>
           <div className="flex-1" />
           <button
             type="button"
             disabled={busy || !rooms.length}
             className="rounded-lg px-3 py-1.5 text-[14px] font-bold text-[#d6332a] hover:bg-[#d6332a14] disabled:opacity-40"
             onClick={() => {
-              if (
-                !confirm(
-                  `모두다아이에 저장된 대화 ${rooms.length}개를 모두 삭제할까요? 되돌릴 수 없어요. 각 AI 서비스의 원본 대화는 그대로 남아요.`,
-                )
-              )
-                return;
+              if (!confirm(t.deleteAllConfirm(rooms.length))) return;
               setRooms([]);
               go("");
-              say("대화를 모두 삭제했어요.");
+              say(t.deletedAll);
             }}
           >
             <Trash />
-            모두 삭제
+            {t.deleteAll}
           </button>
         </div>
-        <small className="text-muted block pt-1 text-[13px]">
-          대화 기록은 이 브라우저에만 저장돼요.
-        </small>
-        <h3 className="text-muted mt-4 mb-1 text-[13px] font-bold">정보</h3>
-        {about.map(([Icon, label, value, href]) => (
+        <small className="text-muted block pt-1 text-[13px]">{t.localOnly}</small>
+        <h3 className="text-muted mt-4 mb-1 text-[13px] font-bold">{t.about}</h3>
+        {about(t).map(([Icon, label, value, href]) => (
           <a
             key={label}
             href={href}
@@ -1137,7 +1133,9 @@ function App() {
             <ArrowSquareOut className="text-muted" />
           </a>
         ))}
-        <small className="text-muted block pt-1 text-[13px]">모두다아이(모두다AI) {version}</small>
+        <small className="text-muted block pt-1 text-[13px]">
+          {t.fullName} {version}
+        </small>
         <a
           href={OMA}
           target="_blank"
@@ -1148,11 +1146,10 @@ function App() {
           <span className="min-w-0">
             <strong className="block">oh-my-agent</strong>
             <span className="text-muted mt-1 block text-[13px] leading-[1.6] break-keep">
-              모두다아이도 oh-my-agent로 만들었어요. Claude Code, Codex, Cursor 같은 코딩 에이전트에
-              스킬과 전문 에이전트 팀을 붙여 주는 오픈소스예요.
+              {t.omaBody}
             </span>
             <span className="text-accent mt-2 inline-flex items-center gap-1 text-[13px] font-bold">
-              GitHub에서 보기 <ArrowSquareOut />
+              {t.viewOnGitHub} <ArrowSquareOut />
             </span>
           </span>
         </a>

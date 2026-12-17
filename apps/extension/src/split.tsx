@@ -20,7 +20,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { syncScrollAtom } from "@/settings";
+import { syncScrollAtom, useT } from "@/settings";
 import { cn, mini } from "@/ui";
 
 const dot =
@@ -61,9 +61,9 @@ function load(): Layout {
   }
 }
 const modes = [
-  { mode: "row" as const, label: "좌우로 나란히", Icon: Columns },
-  { mode: "column" as const, label: "위아래로 나란히", Icon: Rows },
-  { mode: "tabs" as const, label: "탭으로 하나씩", Icon: Tabs },
+  { mode: "row" as const, label: "sideBySide" as const, Icon: Columns },
+  { mode: "column" as const, label: "stacked" as const, Icon: Rows },
+  { mode: "tabs" as const, label: "tabs" as const, Icon: Tabs },
 ];
 // Minimum pane length in px before a split collapses into tabs or stops resizing.
 const minimum = { row: 260, column: 150 };
@@ -80,6 +80,7 @@ export function SplitView({
   /** Changes whenever an answer in the latest turn arrives. */
   stamp?: string;
 }) {
+  const t = useT();
   const [layout, setLayout] = useState(load);
   const [sync, setSync] = useAtom(syncScrollAtom);
   const [box, setBox] = useState({ w: 1200, h: 800 });
@@ -278,7 +279,7 @@ export function SplitView({
             onClick={() => patch({ hidden: layout.hidden.filter((h) => h !== p.i) })}
           >
             <Eye />
-            {p.title} 보이기
+            {t.show(p.title)}
           </button>
         ))}
         <div className="[&>button]:text-muted [&>button]:aria-pressed:bg-faint [&>button]:aria-pressed:text-accent [&>button]:enabled:hover:bg-faint [&>button]:enabled:hover:text-ink flex items-center gap-0.5 [&>button]:rounded-lg [&>button]:p-[7px] [&>button]:text-lg [&>button]:disabled:opacity-35">
@@ -286,8 +287,8 @@ export function SplitView({
             <button
               type="button"
               key={m}
-              title={label}
-              aria-label={label}
+              title={t[label]}
+              aria-label={t[label]}
               aria-pressed={layout.mode === m}
               onClick={() => patch({ mode: m, max: null })}
             >
@@ -297,8 +298,8 @@ export function SplitView({
           <span className="bg-line mx-1 h-[18px] w-px" />
           <button
             type="button"
-            title="같은 크기로"
-            aria-label="같은 크기로"
+            title={t.equalSize}
+            aria-label={t.equalSize}
             disabled={mode === "tabs" || !!maxed}
             onClick={() => patch({ sizes: {} })}
           >
@@ -306,8 +307,8 @@ export function SplitView({
           </button>
           <button
             type="button"
-            title={sync ? "스크롤 따로 움직이기" : "스크롤 함께 움직이기"}
-            aria-label="스크롤 함께 움직이기"
+            title={sync ? t.syncScrollOff : t.syncScroll}
+            aria-label={t.syncScroll}
             aria-pressed={sync}
             disabled={open.length < 2}
             onClick={() => setSync(!sync)}
@@ -320,7 +321,7 @@ export function SplitView({
         <div
           className="border-line flex gap-0.5 overflow-x-auto border-b px-3"
           role="tablist"
-          aria-label="답변"
+          aria-label={t.answers}
         >
           {visible.map((p, k) => (
             <button
@@ -351,7 +352,7 @@ export function SplitView({
               id={`split-pane-${p.i}`}
               className="bg-paper flex min-h-0 min-w-0 flex-[1_1_0] flex-col"
               role={mode === "tabs" && !maxed ? "tabpanel" : "region"}
-              aria-label={mode === "tabs" && !maxed ? undefined : `${p.title} 답변`}
+              aria-label={mode === "tabs" && !maxed ? undefined : t.answerOf(p.title)}
               aria-labelledby={mode === "tabs" && !maxed ? `split-tab-${p.i}` : undefined}
               style={{ flexGrow: open.length > 1 ? grow(p.i) : 1 }}
             >
@@ -370,8 +371,8 @@ export function SplitView({
                 <button
                   type="button"
                   className={mini}
-                  title={maxed ? "원래 크기로" : "이 답변만 크게"}
-                  aria-label={maxed ? `${p.title} 원래 크기로` : `${p.title} 크게 보기`}
+                  title={maxed ? t.restore : t.maximize}
+                  aria-label={maxed ? t.restoreName(p.title) : t.maximizeName(p.title)}
                   disabled={!maxed && visible.length < 2}
                   onClick={() => patch({ max: maxed ? null : p.i })}
                 >
@@ -380,8 +381,8 @@ export function SplitView({
                 <button
                   type="button"
                   className={mini}
-                  title="이 답변 숨기기"
-                  aria-label={`${p.title} 숨기기`}
+                  title={t.hide}
+                  aria-label={t.hideName(p.title)}
                   disabled={visible.length < 2}
                   onClick={() => hide(p.i)}
                 >
@@ -417,12 +418,12 @@ export function SplitView({
                 role="separator"
                 tabIndex={0}
                 aria-orientation={axis === "row" ? "vertical" : "horizontal"}
-                aria-label={`${p.title}와 ${next.title} 크기 조절`}
+                aria-label={t.resize(p.title, next.title)}
                 aria-controls={`split-pane-${p.i} split-pane-${next.i}`}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round((grow(p.i) / (grow(p.i) + grow(next.i))) * 100)}
-                title="끌어서 크기 조절 · 두 번 눌러 같은 크기로"
+                title={t.resizeHint}
                 onPointerDown={(e) => drag(e, p.i, next.i)}
                 onKeyDown={(e) => nudge(e, p.i, next.i)}
                 onDoubleClick={() => resize(p.i, next.i, (grow(p.i) + grow(next.i)) / 2)}

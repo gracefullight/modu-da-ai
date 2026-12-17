@@ -1,6 +1,7 @@
-import { useAtom } from "jotai";
+import { useAtom, useAtomValue } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 import { useSyncExternalStore } from "react";
+import { isLang, LANG_KEY, type Lang, messages, resolveLang } from "@/i18n";
 
 // Before this setting moved to the settings dialog it lived inside the split layout. Read it once
 // so an earlier choice survives the move.
@@ -49,4 +50,35 @@ export function useDark() {
   const [theme] = useAtom(themeAtom);
   const system = useSyncExternalStore(systemDark, () => darkQuery.matches);
   return theme === "system" ? system : theme === "dark";
+}
+
+/**
+ * UI language. Until the user picks one it follows Chrome's UI language and nothing is stored.
+ * Other open extension pages pick up a change through the `storage` event.
+ */
+export const langAtom = atomWithStorage<Lang>(
+  LANG_KEY,
+  resolveLang(null),
+  {
+    getItem: (key, initial) => {
+      const v = localStorage.getItem(key);
+      return isLang(v) ? v : initial;
+    },
+    setItem: (key, v) => localStorage.setItem(key, v),
+    removeItem: (key) => localStorage.removeItem(key),
+    subscribe: (key, callback, initial) => {
+      const listen = (e: StorageEvent) => {
+        if (e.storageArea === localStorage && e.key === key)
+          callback(isLang(e.newValue) ? e.newValue : initial);
+      };
+      addEventListener("storage", listen);
+      return () => removeEventListener("storage", listen);
+    },
+  },
+  { getOnInit: true },
+);
+
+/** Strings for the current UI language. */
+export function useT() {
+  return messages[useAtomValue(langAtom)];
 }

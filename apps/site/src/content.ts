@@ -61,7 +61,7 @@ export const faqs: Record<Locale, Faq[]> = {
     },
     {
       q: "Is the extension available in English?",
-      a: "Not yet. The extension's interface is in Korean, but you can type your questions in English.",
+      a: "Yes. It follows your Chrome language, and you can pick 한국어 or English in Settings. Your questions and the AI answers are never translated.",
     },
     {
       q: "What happens if a service changes its site?",

@@ -115,6 +115,9 @@ test((useShell ? "shell transport" : "unpacked MV3") +
     p.setDefaultTimeout(24000);
     p.on("pageerror", (e) => console.error(e.message));
     await p.goto(`${origin}/index.html`);
+    // CI's Chrome runs in English; this flow checks the Korean UI (language.test.mjs covers English).
+    await p.evaluate(() => localStorage.setItem("modu.lang.v1", "ko"));
+    await p.reload();
     await p.setViewportSize({ width: 1440, height: 900 });
     await p.getByRole("heading", { level: 1 }).waitFor();
     await p.evaluate(() => document.fonts.ready);
