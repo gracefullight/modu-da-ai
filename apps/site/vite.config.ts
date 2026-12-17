@@ -4,11 +4,13 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { faqs } from "#src/content.ts";
+import { inlineLocaleRedirect } from "#src/inline-locale-redirect.ts";
 import { AUTHOR, DOWNLOAD, type Locale, REPO, STORE } from "#src/site.ts";
 
 // Served from https://moduda-ai.gracefullight.dev/, the GitHub Pages custom domain of this repository.
 const SITE = "https://moduda-ai.gracefullight.dev/";
 const extension = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
+const localeRedirect = readFileSync(new URL("./src/locale-redirect.js", import.meta.url), "utf8");
 
 const author = {
   "@type": "Person",
@@ -167,9 +169,20 @@ ${urls.join("\n")}
   };
 }
 
+/** Inlines the first-visit language script into the <head> of the Korean pages. */
+function firstVisitLocale(): Plugin {
+  return {
+    name: "modu-locale-redirect",
+    transformIndexHtml: {
+      order: "pre",
+      handler: (html) => inlineLocaleRedirect(html, localeRedirect),
+    },
+  };
+}
+
 export default defineConfig({
   base: "/",
-  plugins: [react(), tailwindcss(), seo()],
+  plugins: [react(), tailwindcss(), firstVisitLocale(), seo()],
   build: {
     chunkSizeWarningLimit: 1400,
     rolldownOptions: {

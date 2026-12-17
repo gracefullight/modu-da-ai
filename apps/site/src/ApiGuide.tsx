@@ -3,7 +3,7 @@ import { ArrowLeft, GithubLogo, Info, Warning } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { CodeBlock, CopyButton } from "@/components/code-block";
 import { Footer } from "@/components/footer";
-import { LangSwitch } from "@/components/lang-switch";
+import { LangMenu } from "@/components/lang-menu";
 import { buttonVariants } from "@/components/ui/button";
 import { Wordmark } from "@/components/wordmark";
 import {
@@ -46,7 +46,7 @@ function Header() {
           </span>
         </a>
         <div className="ml-auto flex items-center gap-1.5">
-          <LangSwitch className="hidden sm:inline-flex" />
+          <LangMenu className="hidden sm:block" />
           <a
             href={REPO}
             className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}

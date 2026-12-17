@@ -6,7 +6,7 @@ on:
       - "apps/site/**"
       - "bun.lock"
       - ".github/workflows/pages.yml"
-  # Site PRs are skipped by test.yml, so check them here: lint and build only, no deploy.
+  # Site PRs are skipped by test.yml, so check them here: lint, unit tests and build, no deploy.
   pull_request:
     paths:
       - "apps/site/**"
@@ -37,6 +37,8 @@ jobs:
       - if: github.event_name == 'pull_request'
         run: bunx biome check apps/site
         working-directory: .
+      # First-visit language script and language menu (vitest + happy-dom, no browser download).
+      - run: bun run test
       - run: bun run build
       - if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
