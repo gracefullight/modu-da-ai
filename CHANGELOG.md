@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.22](https://github.com/gracefullight/modu-da-ai/compare/v0.4.21...v0.4.22) (2026-12-17)
+
+
+### 기능
+
+* add English pages to the intro site and API guide ([#16](https://github.com/gracefullight/modu-da-ai/issues/16)) ([f79e81a](https://github.com/gracefullight/modu-da-ai/commit/f79e81a318c67d66e457dd8163759a7f910ba851))
+* **site:** language menu and first-visit language detection ([#17](https://github.com/gracefullight/modu-da-ai/issues/17)) ([27ab3ba](https://github.com/gracefullight/modu-da-ai/commit/27ab3ba36c91d85adcbf994e2a16ad8af1d96266))
+
 ## [0.4.21](https://github.com/gracefullight/modu-da-ai/compare/v0.4.20...v0.4.21) (2026-12-16)
 
 
