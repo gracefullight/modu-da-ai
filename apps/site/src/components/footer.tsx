@@ -18,7 +18,7 @@ export function Footer() {
           <p className="text-xs leading-relaxed">
             {t({
               ko: "개인이 만든 비공식 오픈소스 프로젝트예요. 과학기술정보통신부, '모두의 AI' 및 각 서비스 운영사와 제휴하거나 공식 인증을 받지 않았어요. 서비스 이름과 상표는 각 소유자의 것이에요.",
-              en: "An unofficial open-source project by an independent developer. Not affiliated with or endorsed by the Ministry of Science and ICT, the AI for All program (모두의 AI), or the service operators. Service names and trademarks belong to their owners.",
+              en: "An unofficial open-source project by an independent developer. Not affiliated with or endorsed by the Ministry of Science and ICT, the 모두의 AI (Modu's AI) program, or the service operators. Service names and trademarks belong to their owners.",
             })}
           </p>
           <a
@@ -29,7 +29,7 @@ export function Footer() {
           >
             {t({
               ko: "'모두의 AI' 공식 사이트에서 전체 서비스 보기",
-              en: "All services on the official AI for All site (Korean)",
+              en: "All services on the official 모두의 AI (Modu's AI) site (Korean)",
             })}{" "}
             <ArrowSquareOut />
           </a>

@@ -46,7 +46,7 @@ function jsonLd(l: Locale) {
         alternateName: l === "en" ? "모두다 AI" : "Modu Da AI",
         description:
           l === "en"
-            ? "A Chrome extension that sends one question to EeumCube, A.ll and Dr. TalkTalk, the three services in Korea's AI for All program, and compares their answers on one screen."
+            ? "A Chrome extension that sends one question to EeumCube, A.ll and Dr. TalkTalk, the three services in Korea's 모두의 AI (Modu's AI) program, and compares their answers on one screen."
             : "'모두의 AI' 이음큐브·에이닷올·톡톡박사에 같은 질문을 한 번에 보내고 세 답변을 한 화면에서 비교하는 Chrome 확장 프로그램.",
         applicationCategory: "BrowserApplication",
         applicationSubCategory: "Chrome Extension",

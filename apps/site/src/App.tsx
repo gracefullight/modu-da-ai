@@ -262,7 +262,7 @@ function Hero() {
             ))}
             {t({
               ko: "에 같은 질문을 보내고, 답변을 한 화면에서 비교하는 Chrome 확장 프로그램이에요.",
-              en: ", the three services in Korea's AI for All program (모두의 AI), and shows their answers side by side.",
+              en: ", the three services in Korea's 모두의 AI (Modu's AI) program, and shows their answers side by side.",
             })}
           </motion.p>
 
