@@ -17,10 +17,15 @@ export const STORE: string | null =
 /** Korean pages live at /, English pages under /en/ (see en/index.html and en/api/index.html). */
 export type Locale = "ko" | "en";
 /**
- * localStorage key for the language picked in the switcher. The inline scripts in index.html
- * and api/index.html read the same key to send Korean URLs to /en/ before the first paint.
+ * localStorage key for the language picked in the language menu. The first-visit script
+ * (src/locale-redirect.js, inlined into the Korean pages) reads the same key before the first paint.
  */
 export const LOCALE_KEY = "modu-site-locale";
+/**
+ * One-shot query flag for picking 한국어 when storage is blocked. The first-visit script stays on
+ * the Korean page and removes the flag from the address bar.
+ */
+export const KOREAN_CHOICE = "modu-locale=ko";
 
 // English service names follow Korean English-language press coverage of the launch.
 export const services = [

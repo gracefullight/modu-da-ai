@@ -10,13 +10,8 @@
         apply();
         q.addEventListener("change", apply);
       })();
-      // English picked in the language switcher (src/i18n.ts, key LOCALE_KEY in src/site.ts):
-      // open the same page under /en/ instead. English URLs never redirect, so shared links work.
-      try {
-        if (localStorage.getItem("modu-site-locale") === "en")
-          location.replace("/en" + location.pathname + location.search + location.hash);
-      } catch {}
     </script>
+    <!-- locale-redirect -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>OpenAI 호환 API 설정 가이드 · 모두다 AI</title>
     <meta name="description" content="모두다 AI 로컬 API로 이음큐브·에이닷올·톡톡박사를 OpenCode, Qwen Code 같은 OpenAI 호환 클라이언트에 연결하는 방법. 설정 파일과 AI에게 맡길 프롬프트를 바로 복사할 수 있어요." />

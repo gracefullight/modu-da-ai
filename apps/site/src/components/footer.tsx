@@ -1,5 +1,5 @@
 import { ArrowSquareOut, Heart } from "@phosphor-icons/react";
-import { LangSwitch } from "@/components/lang-switch";
+import { LangMenu } from "@/components/lang-menu";
 import { Wordmark } from "@/components/wordmark";
 import { home, t } from "@/i18n";
 import { AUTHOR, ISSUES, OFFICIAL, OMA, PRIVACY, REPO, SPONSOR } from "@/site";
@@ -53,7 +53,10 @@ export function Footer() {
               {t({ ko: "후원하기", en: "Sponsor" })}
             </a>
           </div>
-          <LangSwitch className="self-start md:self-end" />
+          <LangMenu
+            className="self-start md:self-end"
+            menuClassName="bottom-full left-0 mb-1.5 md:right-0 md:left-auto"
+          />
         </div>
       </div>
       <div className="border-foreground/5 mx-auto mt-10 flex max-w-6xl flex-col gap-2 border-t pt-6 text-xs md:flex-row md:justify-between">

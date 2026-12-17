@@ -22,7 +22,7 @@ import { motion, useInView, useReducedMotion, useScroll, useTransform } from "mo
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Demo } from "@/components/demo";
 import { Footer } from "@/components/footer";
-import { LangSwitch } from "@/components/lang-switch";
+import { LangMenu } from "@/components/lang-menu";
 import CountUp from "@/components/react-bits/CountUp";
 import DecryptedText from "@/components/react-bits/DecryptedText";
 import GradientText from "@/components/react-bits/GradientText";
@@ -113,7 +113,7 @@ function Nav() {
             ))}
           </div>
           <div className="ml-auto flex items-center gap-1.5">
-            <LangSwitch className="hidden md:inline-flex" />
+            <LangMenu className="hidden md:block" />
             {/* Below 360px the logo and buttons collide; the hero's source button covers GitHub there. */}
             <a
               href={REPO}
@@ -157,7 +157,10 @@ function Nav() {
                 {label}
               </a>
             ))}
-            <LangSwitch className="mx-2 mt-2 mb-1 justify-self-start md:hidden" />
+            <LangMenu
+              className="mx-2 mt-2 mb-1 justify-self-start md:hidden"
+              menuClassName="top-full left-0 mt-1.5"
+            />
           </div>
         )}
       </nav>
