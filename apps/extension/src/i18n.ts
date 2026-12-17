@@ -128,7 +128,6 @@ const ko = {
     ["코드 검토", "다음 코드에서 오류 가능성과 개선점을 찾아 줘.\n"],
   ],
   keepOpen: "답변을 받는 동안 이 화면을 열어 두세요.",
-  noPersonal: "개인정보는 입력하지 마세요.",
   close: "닫기",
   connectIntro:
     "이 Chrome 프로필의 로그인 상태로 각 서비스에 바로 질문해요. 탭을 따로 열지 않아요. 로그인이 풀리면 해당 사이트를 열어 다시 로그인하세요.",
@@ -374,7 +373,6 @@ const en: Messages = {
     ["Review code", "Find possible bugs and improvements in the following code.\n"],
   ],
   keepOpen: "Keep this page open while answers arrive.",
-  noPersonal: "Don't enter personal information.",
   close: "Close",
   connectIntro:
     "Questions go straight to each service with this Chrome profile's sign-ins, without opening tabs. If you get signed out, open the site and sign in again.",
