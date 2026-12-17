@@ -1,5 +1,5 @@
 import type { Upload } from "@/attachments";
-import { isLang, messages as strings } from "@/i18n";
+import { messages as strings } from "@/i18n";
 import { chips, upload } from "@/upload";
 
 // Isolated world. Only interact with the site's rendered chat controls.
@@ -239,7 +239,7 @@ import { chips, upload } from "@/upload";
       return true;
     }
     if (request?.type !== "ask" && request?.type !== "resume") return false;
-    if (!busy) text = strings[isLang(request.lang) ? request.lang : "ko"].bridge;
+    if (!busy) text = strings[request.lang === "en" ? "en" : "ko"].bridge;
     if (
       busy ||
       typeof request.prompt !== "string" ||
