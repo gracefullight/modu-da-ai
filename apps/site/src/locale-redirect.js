@@ -4,9 +4,10 @@
 // The site is GitHub Pages behind Cloudflare: neither puts the visitor's country into the page,
 // so the browser language decides. Order, first match wins:
 //   1. ?modu-locale=ko: 한국어 was just picked in the language menu while storage was blocked
-//   2. a saved "ko" in localStorage (key "modu-site-locale", see src/site.ts)
-//   3. 한국어 picked earlier in this tab, or arriving from another page of this site
-//   4. a saved "en" -> /en/
+//   2. a saved "ko" in localStorage (key "modu-site-locale", see src/site.ts) stays
+//   3. a saved "en" -> /en/, even when arriving from another page of this site
+//   4. nothing saved: 한국어 picked earlier in this tab, or arriving from another page of this
+//      site, stays (covers reloads and later pages when storage is blocked)
 //   5. browser language: ko, ko-KR, ... stay; anything else -> /en/
 // The /en/ redirect keeps the sub-path, query string and hash.
 ((w) => {
@@ -42,8 +43,11 @@
     return;
   }
 
+  const toEnglish = () => loc.replace(`/en${loc.pathname}${loc.search}${loc.hash}`);
   const saved = read("localStorage");
   if (saved === "ko") return;
+  if (saved === "en") return toEnglish();
+
   let fromSite = false;
   try {
     fromSite = new URL(w.document.referrer).origin === loc.origin;
@@ -51,10 +55,7 @@
     // No referrer: typed URL, bookmark, or a link that hides it.
   }
   if (fromSite || read("sessionStorage") === "ko") return;
-  if (saved !== "en") {
-    const nav = w.navigator;
-    const first = nav.languages?.[0] || nav.language || "";
-    if (/^ko(-|$)/i.test(first)) return;
-  }
-  loc.replace(`/en${loc.pathname}${loc.search}${loc.hash}`);
+  const nav = w.navigator;
+  const first = nav.languages?.[0] || nav.language || "";
+  if (!/^ko(-|$)/i.test(first)) toEnglish();
 })(window);

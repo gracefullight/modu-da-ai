@@ -95,6 +95,17 @@ describe("first-visit language", () => {
     expect(visit({ url: "/", local: saved("en"), language: "ko-KR" }).redirect).toBe("/en/");
   });
 
+  it("puts a saved English choice before a same-site referrer", () => {
+    const referrer = `${ORIGIN}/en/api/`;
+    expect(visit({ url: "/", local: saved("en"), language: "ko-KR", referrer }).redirect).toBe(
+      "/en/",
+    );
+    expect(
+      visit({ url: "/api/?tab=1#opencode", local: saved("en"), session: saved("ko"), referrer })
+        .redirect,
+    ).toBe("/en/api/?tab=1#opencode");
+  });
+
   it("keeps the sub-path, query string and hash", () => {
     expect(visit({ url: "/?ref=abc#faq", language: "en-US" }).redirect).toBe("/en/?ref=abc#faq");
     expect(visit({ url: "/api/?tab=1#opencode", language: "fr" }).redirect).toBe(
