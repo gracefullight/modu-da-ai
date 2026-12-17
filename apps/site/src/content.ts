@@ -42,8 +42,8 @@ export const faqs: Record<Locale, Faq[]> = {
       a: "Yes. The full source code is on GitHub. Using the three services is subject to each service's own terms.",
     },
     {
-      q: "Is this an official 모두의 AI (Modu's AI) app?",
-      a: "No. Modu Da AI is an unofficial open-source project built by one developer. It isn't affiliated with or endorsed by the Ministry of Science and ICT, the 모두의 AI (Modu's AI) program, or any of the service operators.",
+      q: "Is this an official 모두의 AI (AI for All) app?",
+      a: "No. Modu Da AI is an unofficial open-source project built by one developer. It isn't affiliated with or endorsed by the Ministry of Science and ICT, the 모두의 AI (AI for All) program, or any of the service operators.",
     },
     {
       q: "Why do I need to sign in to each service?",
