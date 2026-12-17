@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.23](https://github.com/gracefullight/modu-da-ai/compare/v0.4.22...v0.4.23) (2026-12-17)
+
+
+### 기능
+
+* add English UI to the extension ([#18](https://github.com/gracefullight/modu-da-ai/issues/18)) ([658405b](https://github.com/gracefullight/modu-da-ai/commit/658405be93cfe8822101b69c8a34e6a00ba93780))
+
 ## [0.4.22](https://github.com/gracefullight/modu-da-ai/compare/v0.4.21...v0.4.22) (2026-12-17)
 
 
