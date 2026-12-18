@@ -840,14 +840,6 @@ function App() {
               {t.settings}
             </button>
             <div className="flex items-center gap-1">
-              <button
-                type="button"
-                className="min-w-0 flex-1 justify-start px-2.5 py-[11px] text-left"
-                onClick={() => setTheme(dark ? "light" : "dark")}
-              >
-                {dark ? <Sun /> : <Moon />}
-                {dark ? t.lightMode : t.darkMode}
-              </button>
               <LanguageMenu up />
             </div>
           </footer>
