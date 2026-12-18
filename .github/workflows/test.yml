@@ -27,7 +27,7 @@ jobs:
           bun-version-file: package.json
       - uses: actions/setup-node@v5
         with:
-          node-version: 26
+          node-version: 26.15.1
       - run: bun install --frozen-lockfile
       - run: bun run check && bun run build
       - run: bunx playwright-core install chromium --no-shell
