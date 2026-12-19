@@ -123,4 +123,4 @@ main에 `apps/site/` 변경이 푸시되면 Landing page 워크플로가 빌드�
 
 ## 라이선스
 
-[MIT](LICENSE)
+MIT + NO CLAUDE License (MITNC-1.0). See [LICENSE](LICENSE).
