@@ -6,7 +6,7 @@
       "name": "modu-da-ai",
       "devDependencies": {
         "@biomejs/biome": "^2.6.11",
-        "@gracefullight/biome-plugin": "^0.2.7",
+        "@gracefullight/biome-plugin": "^0.2.11",
         "@types/node": "^26.6.12",
         "typescript": "^7.0.2",
         "vitest": "^5.1.2",
@@ -14,7 +14,7 @@
     },
     "apps/extension": {
       "name": "@modu-da-ai/extension",
-      "version": "0.4.21",
+      "version": "0.4.23",
       "dependencies": {
         "@gracefullight/krds-tokens": "^1.0.1",
         "@modu-da-ai/protocol": "workspace:*",
@@ -180,7 +180,7 @@
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.12", "", {}, "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="],
 
-    "@gracefullight/biome-plugin": ["@gracefullight/biome-plugin@0.2.7", "", {}, "sha512-Z2BaSdgf4FouUc4A0P+64bPBP/jlqiwL5mIfVzZZuoqqRPDODHZuE68jnqqds6tr5rUAVFIhnKdVOEjMYgGmFA=="],
+    "@gracefullight/biome-plugin": ["@gracefullight/biome-plugin@0.2.11", "", {}, "sha512-nel8qTC1UsTdzwucMZ18k9sjN9JVQ6PIdxO/P+PQpgodkxCvf5r3Fc3I5BawFyh7GsvCzdzh7FgplIWRUMir6w=="],
 
     "@gracefullight/krds-tokens": ["@gracefullight/krds-tokens@1.0.1", "", { "dependencies": { "es-toolkit": "^1.37.2" } }, "sha512-dSyxRMeWihfVVFIseVrVycN4v2Ar5pMYZ8t3U+0oa0fbLvmPtZpmdJ6Mi5k8KHAASVhDpvWkactH8ZLYD1oaLQ=="],
 

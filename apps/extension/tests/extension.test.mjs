@@ -84,8 +84,7 @@ function mock(host, url = "/", body) {
  const file=document.querySelector('input');file.onchange=async()=>{const f=file.files[0];document.body.dataset.file=await f.text();const chip=document.createElement('div');chip.className='${daum ? "moai-composer__attachment" : adot ? "modu-chat-input__thumb-delete" : "chat-composer-attachments"}';if(chip.className==='chat-composer-attachments'){chip.innerHTML='<span data-status="uploading"></span>';setTimeout(()=>chip.firstChild.dataset.status=f.name==='failed.pdf'?'failed':'ready',400)}file.parentNode.append(chip)};
  const root=${daum || adot ? "document.querySelector('main')" : "document.querySelector('ai-chatkit').attachShadow({mode:'open'})"};const el=document.querySelector('textarea');document.querySelector('button').onclick=()=>{const prompt=el.value;el.value='';file.value='';document.querySelector('.moai-composer__attachment,.modu-chat-input__thumb-delete,.chat-composer-attachments')?.remove();history.pushState(null,'','${route}');const div=document.createElement('div');root.append(div);div.innerHTML='${daum ? '<div class="aio-chat-msg--user"><dds-chat-bubble></dds-chat-bubble></div><div class="aio-chat-msg--ai"><aurora-ui></aurora-ui><div class="aio-chat-msg__footer"></div></div>' : adot ? '<div class="modu-user-bubble__text"></div><div class="modu-message-list__flow"><div class="modu-md"></div></div><div class="modu-message-list__time"></div>' : '<div data-user-message-text></div><div class="chat_block" data-message-id="1"><div class="response_block"></div><button data-response-action="copy"></button></div>'}';div.querySelector('dds-chat-bubble,.modu-user-bubble__text,[data-user-message-text]').textContent=prompt;const host=div.querySelector('aurora-ui');if(host)host.attachShadow({mode:'open'}).innerHTML='<div class="aurora-ui"></div>';(host?.shadowRoot.querySelector('div')||div.querySelector('.modu-md,.response_block')).textContent='테스트 답변 '+prompt;};</script></body></html>`;
 }
-test((useShell ? "shell transport" : "unpacked MV3") +
-  ": UI, parallel turns, closed tab recovery and persistence", {
+test(`${useShell ? "shell transport" : "unpacked MV3"}: UI, parallel turns, closed tab recovery and persistence`, {
   timeout: 65000,
 }, async () => {
   const { dir, visits, posts, close } = await localSites(
@@ -113,7 +112,8 @@ test((useShell ? "shell transport" : "unpacked MV3") +
     if (useShell) await shell(ctx, dir);
     const p = await ctx.newPage();
     p.setDefaultTimeout(24000);
-    p.on("pageerror", (e) => console.error(e.message));
+    const pageErrors = [];
+    p.on("pageerror", (e) => pageErrors.push(e.message));
     await p.goto(`${origin}/index.html`);
     // CI's Chrome runs in English; this flow checks the Korean UI (language.test.mjs covers English).
     await p.evaluate(() => localStorage.setItem("modu.lang.v1", "ko"));
@@ -136,22 +136,23 @@ test((useShell ? "shell transport" : "unpacked MV3") +
         .nth(n - 1)
         .waitFor()
         .catch(async (e) => {
-          console.log(
-            "cards",
-            await p.locator("article").allTextContents(),
-            "mock requests",
-            visits.map((u) => u.hostname),
-          );
+          // The thrown error carries the page state, so a failure explains itself without console output.
+          const lines = [
+            `cards ${JSON.stringify(await p.locator("article").allTextContents())}`,
+            `mock requests ${JSON.stringify(visits.map((u) => u.hostname))}`,
+            `page errors ${JSON.stringify(pageErrors)}`,
+          ];
           for (const t of pages())
-            console.log(
-              new URL(t.url()).pathname,
-              await t.evaluate(() => [
-                document.visibilityState,
-                document.querySelector("textarea")?.value,
-                document.querySelectorAll("main div").length,
-              ]),
+            lines.push(
+              `${new URL(t.url()).pathname} ${JSON.stringify(
+                await t.evaluate(() => [
+                  document.visibilityState,
+                  document.querySelector("textarea")?.value,
+                  document.querySelectorAll("main div").length,
+                ]),
+              )}`,
             );
-          throw e;
+          throw new Error(`${e.message}\n${lines.join("\n")}`, { cause: e });
         });
     };
     const editor = p.getByRole("textbox", { name: "질문" });
@@ -176,7 +177,7 @@ test((useShell ? "shell transport" : "unpacked MV3") +
     await p.getByTitle("음성 입력", { exact: true }).click();
     await p.getByTitle("음성 입력 종료").click();
     expect(await editor.inputValue()).toBe("회의록을 요약해 줘");
-    expect(pages().length).toBe(0);
+    expect(pages()).toHaveLength(0);
     await attach.setInputFiles({
       name: "메모.txt",
       mimeType: "text/plain",
@@ -200,7 +201,7 @@ test((useShell ? "shell transport" : "unpacked MV3") +
     expect(
       await p.evaluate(() => JSON.stringify(localStorage).includes(btoa("sample-file-content"))),
     ).toBe(false);
-    expect(pages().length).toBe(3);
+    expect(pages()).toHaveLength(3);
     function pages() {
       return ctx.pages().filter((x) => x.url().startsWith("http://site") && x !== p);
     }
@@ -230,7 +231,7 @@ test((useShell ? "shell transport" : "unpacked MV3") +
     expect(await p.getByRole("navigation").getByRole("button").count()).toBeGreaterThan(0);
     await prefs.getByRole("button", { name: "닫기" }).click();
     // Text questions go straight to the APIs: the closed 이음큐브 tab is not reopened.
-    expect(pages().length).toBe(2);
+    expect(pages()).toHaveLength(2);
     expect(
       posts.some(
         (x) => x.url.startsWith("/ai/moai/stream") && x.body.thread_id && x.body.q === "후속 질문",
