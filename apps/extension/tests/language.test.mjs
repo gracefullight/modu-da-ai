@@ -32,15 +32,25 @@ const focused = (page) =>
     role: document.activeElement?.getAttribute("role"),
     popup: document.activeElement?.getAttribute("aria-haspopup"),
   }));
-async function expectLang(page, lang) {
+// Reads what the page shows for `lang`; the test asserts on it against `shown(lang)`.
+async function readLang(page, lang) {
   const t = ui[lang];
   await page.getByRole("heading", { level: 1, name: t.heading }).waitFor();
-  expect(await page.evaluate(() => document.documentElement.lang)).toBe(lang);
-  expect(await page.title()).toBe(t.title);
-  expect(await page.getByRole("textbox", { name: t.question, exact: true }).count()).toBe(1);
-  expect(await page.getByRole("button", { name: t.newChat, exact: true }).count()).toBe(1);
-  expect(await page.getByRole("button", { name: t.connections }).count()).toBe(1);
+  return {
+    lang: await page.evaluate(() => document.documentElement.lang),
+    title: await page.title(),
+    textboxes: await page.getByRole("textbox", { name: t.question, exact: true }).count(),
+    newChatButtons: await page.getByRole("button", { name: t.newChat, exact: true }).count(),
+    connectionsButtons: await page.getByRole("button", { name: t.connections }).count(),
+  };
 }
+const shown = (lang) => ({
+  lang,
+  title: ui[lang].title,
+  textboxes: 1,
+  newChatButtons: 1,
+  connectionsButtons: 1,
+});
 
 test("language: Chrome UI default, menu switcher, keyboard, persistence and sync across pages", {
   timeout: 65000,
@@ -56,12 +66,13 @@ test("language: Chrome UI default, menu switcher, keyboard, persistence and sync
     headless: true,
     args: [`--disable-extensions-except=${dir}`, `--load-extension=${dir}`, lna],
   });
+  const pageErrors = [];
   try {
     const worker = ctx.serviceWorkers()[0] ?? (await ctx.waitForEvent("serviceworker"));
     const index = `chrome-extension://${new URL(worker.url()).host}/index.html`;
     const p = await ctx.newPage();
     p.setDefaultTimeout(15000);
-    p.on("pageerror", (e) => console.error(e.message));
+    p.on("pageerror", (e) => pageErrors.push(e.message));
     await p.setViewportSize({ width: 1440, height: 900 });
     await p.goto(index);
 
@@ -69,7 +80,7 @@ test("language: Chrome UI default, menu switcher, keyboard, persistence and sync
     const chromeLang = await p.evaluate(() => chrome.i18n.getUILanguage());
     const first = /^ko(?:[-_]|$)/i.test(chromeLang) ? "ko" : "en";
     const other = first === "ko" ? "en" : "ko";
-    await expectLang(p, first);
+    expect(await readLang(p, first)).toEqual(shown(first));
     expect(await saved(p)).toBeNull();
 
     // A menu button that names the current language, not a toggle.
@@ -102,7 +113,7 @@ test("language: Chrome UI default, menu switcher, keyboard, persistence and sync
     await menu.waitFor({ state: "detached" });
     expect((await focused(p)).popup).toBe("menu");
     expect(await button.getAttribute("aria-expanded")).toBe("false");
-    await expectLang(p, first);
+    expect(await readLang(p, first)).toEqual(shown(first));
     expect(await saved(p)).toBeNull();
 
     // ArrowDown also opens it; Home/End jump; Enter picks, saves and returns focus to the button.
@@ -112,24 +123,24 @@ test("language: Chrome UI default, menu switcher, keyboard, persistence and sync
     expect((await focused(p)).text).toBe(ui[other].name);
     await p.keyboard.press("Enter");
     await menu.waitFor({ state: "detached" });
-    await expectLang(p, other);
+    expect(await readLang(p, other)).toEqual(shown(other));
     expect(await saved(p)).toBe(other);
     expect((await focused(p)).popup).toBe("menu");
     expect(await button.textContent()).toContain(ui[other].name);
 
     // The saved choice survives a reload and overrides Chrome's language.
     await p.reload();
-    await expectLang(p, other);
+    expect(await readLang(p, other)).toEqual(shown(other));
 
     // Mouse: open and click English; clicking outside closes the menu.
     await button.click();
     await menu.getByRole("menuitemradio", { name: "English" }).click();
-    await expectLang(p, "en");
+    expect(await readLang(p, "en")).toEqual(shown("en"));
     await button.click();
     await menu.waitFor();
     await p.getByRole("heading", { level: 1 }).click();
     await menu.waitFor({ state: "detached" });
-    await expectLang(p, "en");
+    expect(await readLang(p, "en")).toEqual(shown("en"));
 
     // The settings dialog has the same menu; Escape closes the menu but keeps the dialog open.
     await p.getByRole("button", { name: "Settings", exact: true }).click();
@@ -151,22 +162,25 @@ test("language: Chrome UI default, menu switcher, keyboard, persistence and sync
       .getByRole("dialog", { name: ui.ko.settings })
       .getByRole("button", { name: ui.ko.close })
       .click();
-    await expectLang(p, "ko");
+    expect(await readLang(p, "ko")).toEqual(shown("ko"));
     expect(await saved(p)).toBe("ko");
 
     // Another open extension page follows the change through the storage event.
     const q = await ctx.newPage();
     await q.setViewportSize({ width: 1440, height: 900 });
     await q.goto(index);
-    await expectLang(q, "ko");
+    expect(await readLang(q, "ko")).toEqual(shown("ko"));
     await q.getByRole("button", { name: /^언어: / }).click();
     await q.getByRole("menuitemradio", { name: "English" }).click();
-    await expectLang(q, "en");
+    expect(await readLang(q, "en")).toEqual(shown("en"));
     await p.waitForFunction(() => document.documentElement.lang === "en", undefined, {
       polling: 100,
     });
-    await expectLang(p, "en");
+    expect(await readLang(p, "en")).toEqual(shown("en"));
     expect(await saved(p)).toBe("en");
+  } catch (e) {
+    // Page errors explain a failed wait or assertion without console output.
+    throw new Error(`${e.message}\npage errors ${JSON.stringify(pageErrors)}`, { cause: e });
   } finally {
     await ctx.close();
     await close();

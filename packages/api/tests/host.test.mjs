@@ -4,6 +4,8 @@ import { afterEach, expect, test } from "vitest";
 import { frame, nativeBridge, reader, server, unpackedId } from "#src/host.ts";
 
 const user = (content) => ({ role: "user", content });
+let http;
+afterEach(() => http?.close());
 
 test("native messaging frames round-trip, split across reads", () => {
   const got = [];
@@ -23,8 +25,6 @@ test("unpacked extension ID matches Chrome's scheme", () => {
 
 // ── HTTP server against a fake extension ────────────────────────────────────────────
 const KEY = "sk-modu-test";
-let http;
-afterEach(() => http?.close());
 
 function free() {
   return new Promise((resolve) => {
