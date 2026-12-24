@@ -87,7 +87,7 @@ jobs:
           Permissions: declarativeNetRequestWithHostAccess sets Origin/Referer only on the extension's own XHR requests to the three hosts (session rules, initiatorDomains = the extension). Content scripts on the three sites run only when the user attaches a file. No remote code, no analytics.
 
           Release $TAG (same ZIP as the Chrome Web Store): https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG
-          Source (MIT): https://github.com/$GITHUB_REPOSITORY
+          Source (MITNC-1.0): https://github.com/$GITHUB_REPOSITORY
           Privacy policy: https://github.com/$GITHUB_REPOSITORY/blob/main/PRIVACY.md
           EOF
           )"
