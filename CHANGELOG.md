@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.24](https://github.com/gracefullight/modu-da-ai/compare/v0.4.23...v0.4.24) (2026-12-24)
+
+
+### 버그 수정
+
+* **extension:** remove the duplicate language menu from the sidebar ([#27](https://github.com/gracefullight/modu-da-ai/issues/27)) ([3cbaa49](https://github.com/gracefullight/modu-da-ai/commit/3cbaa499abe2badd921447c03b6a21514d94ed23))
+
 ## [0.4.23](https://github.com/gracefullight/modu-da-ai/compare/v0.4.22...v0.4.23) (2026-12-17)
 
 
