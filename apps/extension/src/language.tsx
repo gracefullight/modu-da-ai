@@ -10,7 +10,7 @@ import { cn } from "@/ui";
  * Keyboard: Enter, Space or the arrow keys open the menu, arrows/Home/End move, Enter or Space picks,
  * Escape closes and returns focus to the button.
  */
-export function LanguageMenu({ up = false, className }: { up?: boolean; className?: string }) {
+export function LanguageMenu({ className }: { className?: string }) {
   const [lang, setLang] = useAtom(langAtom);
   const t = messages[lang];
   const [open, setOpen] = useState(false);
@@ -98,10 +98,7 @@ export function LanguageMenu({ up = false, className }: { up?: boolean; classNam
           aria-labelledby={`${id}-button`}
           tabIndex={-1}
           onKeyDown={onMenuKey}
-          className={cn(
-            "animate-pop border-line bg-paper absolute right-0 z-10 w-44 rounded-xl border p-1 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.18),0_1px_2px_rgba(0,0,0,0.08)] motion-reduce:animate-none",
-            up ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]",
-          )}
+          className="animate-pop border-line bg-paper absolute top-[calc(100%+6px)] right-0 z-10 w-44 rounded-xl border p-1 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.18),0_1px_2px_rgba(0,0,0,0.08)] motion-reduce:animate-none"
         >
           {LANGS.map(([l, name], i) => (
             <button

@@ -83,8 +83,12 @@ test("language: Chrome UI default, menu switcher, keyboard, persistence and sync
     expect(await readLang(p, first)).toEqual(shown(first));
     expect(await saved(p)).toBeNull();
 
-    // A menu button that names the current language, not a toggle.
+    // The language menu is available only in Settings.
+    const openSettings = (page, lang) =>
+      page.getByRole("button", { name: ui[lang].settings, exact: true }).click();
     const button = p.getByRole("button", { name: /^(언어|Language): / });
+    expect(await button.count()).toBe(0);
+    await openSettings(p, first);
     expect(await button.count()).toBe(1);
     expect(await button.getAttribute("aria-haspopup")).toBe("menu");
     expect(await button.getAttribute("aria-expanded")).toBe("false");
@@ -113,7 +117,7 @@ test("language: Chrome UI default, menu switcher, keyboard, persistence and sync
     await menu.waitFor({ state: "detached" });
     expect((await focused(p)).popup).toBe("menu");
     expect(await button.getAttribute("aria-expanded")).toBe("false");
-    expect(await readLang(p, first)).toEqual(shown(first));
+    expect(await button.textContent()).toContain(ui[first].name);
     expect(await saved(p)).toBeNull();
 
     // ArrowDown also opens it; Home/End jump; Enter picks, saves and returns focus to the button.
@@ -123,29 +127,28 @@ test("language: Chrome UI default, menu switcher, keyboard, persistence and sync
     expect((await focused(p)).text).toBe(ui[other].name);
     await p.keyboard.press("Enter");
     await menu.waitFor({ state: "detached" });
-    expect(await readLang(p, other)).toEqual(shown(other));
     expect(await saved(p)).toBe(other);
     expect((await focused(p)).popup).toBe("menu");
     expect(await button.textContent()).toContain(ui[other].name);
+
+    await p.getByRole("button", { name: ui[other].close, exact: true }).click();
+    expect(await readLang(p, other)).toEqual(shown(other));
 
     // The saved choice survives a reload and overrides Chrome's language.
     await p.reload();
     expect(await readLang(p, other)).toEqual(shown(other));
 
-    // Mouse: open and click English; clicking outside closes the menu.
+    // Clicking outside the menu closes it.
+    await openSettings(p, other);
     await button.click();
     await menu.getByRole("menuitemradio", { name: "English" }).click();
-    expect(await readLang(p, "en")).toEqual(shown("en"));
+    const settings = p.getByRole("dialog", { name: "Settings" });
     await button.click();
     await menu.waitFor();
-    await p.getByRole("heading", { level: 1 }).click();
+    await settings.getByRole("heading", { name: "Display" }).click();
     await menu.waitFor({ state: "detached" });
-    expect(await readLang(p, "en")).toEqual(shown("en"));
 
-    // The settings dialog has the same menu; Escape closes the menu but keeps the dialog open.
-    await p.getByRole("button", { name: "Settings", exact: true }).click();
-    const settings = p.getByRole("dialog", { name: "Settings" });
-    await settings.getByRole("heading", { name: "Display" }).waitFor();
+    // Escape closes the menu but keeps the dialog open.
     const inDialog = settings.getByRole("button", { name: "Language: English" });
     await inDialog.click();
     await settings.getByRole("menu").waitFor();
@@ -170,8 +173,10 @@ test("language: Chrome UI default, menu switcher, keyboard, persistence and sync
     await q.setViewportSize({ width: 1440, height: 900 });
     await q.goto(index);
     expect(await readLang(q, "ko")).toEqual(shown("ko"));
+    await openSettings(q, "ko");
     await q.getByRole("button", { name: /^언어: / }).click();
     await q.getByRole("menuitemradio", { name: "English" }).click();
+    await q.getByRole("button", { name: ui.en.close, exact: true }).click();
     expect(await readLang(q, "en")).toEqual(shown("en"));
     await p.waitForFunction(() => document.documentElement.lang === "en", undefined, {
       polling: 100,

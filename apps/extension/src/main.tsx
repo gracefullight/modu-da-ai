@@ -839,9 +839,6 @@ function App() {
               <GearSix />
               {t.settings}
             </button>
-            <div className="flex items-center gap-1">
-              <LanguageMenu up />
-            </div>
           </footer>
         </aside>
       )}
