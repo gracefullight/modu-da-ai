@@ -11,13 +11,13 @@ const placeholders = (manifest) => [
   ...new Set([...JSON.stringify(manifest).matchAll(/__MSG_(\w+)__/g)].map((m) => m[1])),
 ];
 
-test("AMO uses the repository license in the default locale", async () => {
-  const { default_locale: locale } = await json(roots.source, "manifest.json");
+test("AMO uses the repository license in en-US", async () => {
+  // AMO validates custom licenses against its own default locale, independent of the manifest.
   const { version } = await json(roots.source, "../amo-metadata.json");
   const license = await readFile(new URL("../../../LICENSE", import.meta.url), "utf8");
   expect(version).not.toHaveProperty("license");
-  expect(version.custom_license.name[locale]).toBe(license.split("\n")[0]);
-  expect(version.custom_license.text[locale]).toBe(license);
+  expect(version.custom_license.name["en-US"]).toBe(license.split("\n")[0]);
+  expect(version.custom_license.text["en-US"]).toBe(license);
 });
 
 for (const [name, root] of Object.entries(roots)) {
